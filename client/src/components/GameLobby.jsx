@@ -1,53 +1,46 @@
 import React, { useState, useEffect } from 'react';
-import { apiFetch } from '../utils/api';
-import { 
-  Trophy, Swords, Users, Sparkles, Plus, Key, 
-  ArrowRight, ShieldCheck, Zap, RefreshCw, Share2, Check,
-  Wallet, ArrowDownRight, ArrowUpRight, AlertCircle, AlertTriangle,
+import {
+  Plus, Key, Zap, RefreshCw, Share2, Check,
+  Wallet, ArrowDownRight, AlertCircle,
   Gamepad2, Crown, Target, Coins
 } from 'lucide-react';
 
 const GAMES = [
   {
     id: 'ludo',
-    name: 'লুডু প্রো',
-    english: 'Ludo Pro Arena',
+    name: 'Ludo Pro',
     icon: Gamepad2,
-    desc: '১v১ এবং ৪-প্লেয়ার ক্লাসিক বোর্ড। গুটি কাটা ও সেফ স্পট।',
-    color: 'from-amber-500 to-orange-600',
+    desc: '1v1 & 4-Player classic board with safe spots and captures.',
     modes: ['1v1', '4player'],
-    badge: 'জনপ্রিয়'
+    badge: 'POPULAR'
   },
   {
     id: 'chess',
-    name: 'দাবা মাস্টার',
-    english: 'Grandmaster Chess',
+    name: 'Chess Master',
     icon: Crown,
-    desc: '১v১ মস্তিষ্কের কৌশল। চেকমেট বা সময়ের ভিত্তিতে নগদ জয়।',
-    color: 'from-cyan-500 to-blue-600',
+    desc: '1v1 tactical chess. Win by checkmate or timeout.',
     modes: ['1v1'],
-    badge: 'কৌশলী'
+    badge: 'STRATEGY'
   },
   {
     id: 'carrom',
-    name: 'ক্যারাম ক্ল্যাশ',
-    english: 'Carrom Board Clash',
+    name: 'Carrom Clash',
     icon: Target,
-    desc: 'স্ট্রাইকার দিয়ে কয়েন পকেট করুন, রেড কুইন কভার করুন।',
-    color: 'from-emerald-500 to-teal-600',
+    desc: 'Pocket your coins with precision and cover the Red Queen.',
     modes: ['1v1'],
-    badge: 'ক্লাসিক'
+    badge: 'CLASSIC'
   }
 ];
 
 const STAKES = [50, 100, 200, 500, 1000, 2000];
 
-export default function GameLobby({ 
-  currentUser, 
-  socket, 
+export default function GameLobby({
+  currentUser,
+  socket,
   initialGame = 'ludo',
-  onMatchStarted, 
-  onOpenWallet, 
+  gameStatuses = { ludo: 'on', chess: 'on', carrom: 'on', super_ace: 'on', aviator: 'on' },
+  onMatchStarted,
+  onOpenWallet,
   onOpenAuth,
   onLaunchInstantGame
 }) {
@@ -60,7 +53,6 @@ export default function GameLobby({
   const [copiedLink, setCopiedLink] = useState(false);
   const [error, setError] = useState('');
 
-  // Insufficient balance modal state
   const [showInsufficientModal, setShowInsufficientModal] = useState(false);
   const [rechargeShortage, setRechargeShortage] = useState(0);
 
@@ -71,38 +63,25 @@ export default function GameLobby({
     }
   }, [initialGame]);
 
-  // Socket match handlers
   useEffect(() => {
     if (!socket) return;
 
-    socket.on('queue_waiting', () => {
-      setInQueue(true);
-    });
-
-    socket.on('queue_left', () => {
-      setInQueue(false);
-    });
-
+    socket.on('queue_waiting', () => setInQueue(true));
+    socket.on('queue_left', () => setInQueue(false));
     socket.on('room_created', ({ roomId, roomCode, match }) => {
       setCreatedRoom({ roomId, roomCode, match });
     });
-
-    socket.on('room_joined', () => {
-      setError('');
-    });
-
+    socket.on('room_joined', () => setError(''));
     socket.on('player_joined', ({ match }) => {
       if (createdRoom && createdRoom.match.id === match.id) {
         setCreatedRoom(prev => ({ ...prev, match }));
       }
     });
-
-    socket.on('match_started', ({ roomId, match, state }) => {
+    socket.on('match_started', ({ match, state }) => {
       setInQueue(false);
       setCreatedRoom(null);
       onMatchStarted(match, state);
     });
-
     socket.on('error', (err) => {
       setError(typeof err === 'string' ? err : err.message);
       setInQueue(false);
@@ -119,13 +98,26 @@ export default function GameLobby({
     };
   }, [socket, createdRoom, onMatchStarted]);
 
-  // Calculations for 5% commission
   const playersCount = (selectedGame === 'ludo' && selectedMode === '4player') ? 4 : 2;
   const totalPool = selectedStake * playersCount;
   const commission = (totalPool * 0.05).toFixed(2);
   const winnerPayout = (totalPool * 0.95).toFixed(2);
 
+  const checkGameAvailability = (gameId) => {
+    const st = gameStatuses?.[gameId] || 'on';
+    if (st === 'off') {
+      setError('This game is currently disabled by Admin.');
+      return false;
+    }
+    if (st === 'maintenance') {
+      setError('This game is currently under maintenance. Please try again later.');
+      return false;
+    }
+    return true;
+  };
+
   const checkBalanceOrPrompt = () => {
+    if (!checkGameAvailability(selectedGame)) return false;
     if (!currentUser) {
       onOpenAuth();
       return false;
@@ -191,10 +183,13 @@ export default function GameLobby({
   };
 
   const currentBal = currentUser?.balance || 0;
+  const visibleBoardGames = GAMES.filter(g => (gameStatuses?.[g.id] || 'on') !== 'off');
+  const showSuperAce = (gameStatuses?.super_ace || 'on') !== 'off';
+  const showAviator = (gameStatuses?.aviator || 'on') !== 'off';
 
   return (
     <div className="max-w-md mx-auto px-4 pb-28 space-y-4">
-      {/* Top Wallet & Recharge Bar */}
+      {/* Top Wallet & Deposit Bar */}
       <div className="p-3.5 bg-slate-900 border border-slate-800 rounded-3xl flex items-center justify-between shadow-xl">
         <div className="flex items-center gap-2.5">
           <div className="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
@@ -202,10 +197,10 @@ export default function GameLobby({
           </div>
           <div>
             <span className="text-[10px] text-slate-400 font-bold block uppercase tracking-wider">
-              আপনার ব্যালেন্স
+              Your Balance
             </span>
             <span className="text-base font-black text-emerald-400 font-mono leading-none">
-              {currentBal.toFixed(2)} ৳
+              {currentBal.toFixed(2)} BDT
             </span>
           </div>
         </div>
@@ -215,7 +210,7 @@ export default function GameLobby({
           className="px-3.5 py-2 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs rounded-xl shadow-md flex items-center gap-1.5 transition cursor-pointer"
         >
           <ArrowDownRight className="w-4 h-4 stroke-[2.5]" />
-          রিচার্জ করুন
+          Deposit
         </button>
       </div>
 
@@ -225,44 +220,54 @@ export default function GameLobby({
             <AlertCircle className="w-4 h-4 shrink-0" />
             {error}
           </span>
-          <button onClick={() => setError('')} className="font-bold underline text-[11px]">Dismiss</button>
+          <button onClick={() => setError('')} className="font-bold underline text-[11px] cursor-pointer">Dismiss</button>
         </div>
       )}
 
-      {/* 0. Instant Casino Games (Super Ace & Aviator) */}
-      {onLaunchInstantGame && (
+      {/* 0. Instant Casino Games */}
+      {onLaunchInstantGame && (showSuperAce || showAviator) && (
         <div>
           <label className="text-xs font-bold text-amber-400 uppercase tracking-wider block mb-2 px-1">
-            ⚡ ইনস্ট্যান্ট গেমস (তাৎক্ষণিক স্পিন ও ফ্লাইট):
+            ⚡ Instant Games (Fast Spin &amp; Crash):
           </label>
           <div className="grid grid-cols-2 gap-2.5">
-            <button
-              onClick={() => {
-                if (!currentUser) return onOpenAuth('login');
-                onLaunchInstantGame('super_ace');
-              }}
-              className="p-3 rounded-2xl bg-gradient-to-br from-[#1b2e16] to-slate-900 border border-amber-500/40 hover:border-amber-400 text-left flex items-center gap-2.5 transition cursor-pointer shadow-lg"
-            >
-              <span className="text-2xl">👑</span>
-              <div>
-                <span className="text-xs font-black text-white block">Super Ace</span>
-                <span className="text-[10px] text-amber-400 font-medium">৫৳ – ১,০০০৳</span>
-              </div>
-            </button>
+            {showSuperAce && (
+              <button
+                onClick={() => {
+                  if (!checkGameAvailability('super_ace')) return;
+                  if (!currentUser) return onOpenAuth('login');
+                  onLaunchInstantGame('super_ace');
+                }}
+                className="p-3 rounded-2xl bg-gradient-to-br from-[#1b2e16] to-slate-900 border border-amber-500/40 hover:border-amber-400 text-left flex items-center gap-2.5 transition cursor-pointer shadow-lg"
+              >
+                <span className="text-2xl">👑</span>
+                <div>
+                  <span className="text-xs font-black text-white block">Super Ace</span>
+                  <span className="text-[10px] text-amber-400 font-medium">
+                    {gameStatuses?.super_ace === 'maintenance' ? 'MAINTENANCE' : '5 – 1,000 BDT'}
+                  </span>
+                </div>
+              </button>
+            )}
 
-            <button
-              onClick={() => {
-                if (!currentUser) return onOpenAuth('login');
-                onLaunchInstantGame('aviator');
-              }}
-              className="p-3 rounded-2xl bg-gradient-to-br from-[#2a121c] to-slate-900 border border-rose-500/40 hover:border-rose-400 text-left flex items-center gap-2.5 transition cursor-pointer shadow-lg"
-            >
-              <span className="text-2xl">✈️</span>
-              <div>
-                <span className="text-xs font-black text-white block">Aviator</span>
-                <span className="text-[10px] text-rose-400 font-medium">লাইভ মাল্টিপ্লায়ার</span>
-              </div>
-            </button>
+            {showAviator && (
+              <button
+                onClick={() => {
+                  if (!checkGameAvailability('aviator')) return;
+                  if (!currentUser) return onOpenAuth('login');
+                  onLaunchInstantGame('aviator');
+                }}
+                className="p-3 rounded-2xl bg-gradient-to-br from-[#2a121c] to-slate-900 border border-rose-500/40 hover:border-rose-400 text-left flex items-center gap-2.5 transition cursor-pointer shadow-lg"
+              >
+                <span className="text-2xl">✈️</span>
+                <div>
+                  <span className="text-xs font-black text-white block">Aviator</span>
+                  <span className="text-[10px] text-rose-400 font-medium">
+                    {gameStatuses?.aviator === 'maintenance' ? 'MAINTENANCE' : 'Live Multiplier'}
+                  </span>
+                </div>
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -270,11 +275,12 @@ export default function GameLobby({
       {/* 1. Game Selector Pills */}
       <div>
         <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block mb-2 px-1">
-          ১. গেম সিলেক্ট করুন:
+          1. Select Board Game:
         </label>
         <div className="grid grid-cols-3 gap-2">
-          {GAMES.map(g => {
+          {visibleBoardGames.map(g => {
             const isSelected = selectedGame === g.id;
+            const isMaint = gameStatuses?.[g.id] === 'maintenance';
             const IconComp = g.icon;
             return (
               <button
@@ -291,7 +297,9 @@ export default function GameLobby({
               >
                 <IconComp className={`w-6 h-6 ${isSelected ? 'text-amber-400' : 'text-slate-400'}`} />
                 <span className="text-xs font-black truncate w-full">{g.name}</span>
-                <span className="text-[9px] text-amber-400 font-bold">{g.badge}</span>
+                <span className={`text-[9px] font-bold ${isMaint ? 'text-rose-400' : 'text-amber-400'}`}>
+                  {isMaint ? 'MAINT.' : g.badge}
+                </span>
               </button>
             );
           })}
@@ -302,7 +310,7 @@ export default function GameLobby({
       {selectedGame === 'ludo' && (
         <div>
           <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block mb-2 px-1">
-            ২. প্লেয়ার মোড বেছে নিন:
+            2. Select Player Mode:
           </label>
           <div className="grid grid-cols-2 gap-2">
             <button
@@ -313,8 +321,8 @@ export default function GameLobby({
                   : 'border-slate-800 bg-slate-900/60 text-slate-400'
               }`}
             >
-              <div className="text-sm font-black text-white">১ বনাম ১ ডুয়েট</div>
-              <span className="text-[10px] text-slate-400">২ জন মুখোমুখি ম্যাচ</span>
+              <div className="text-sm font-black text-white">1 vs 1 Duel</div>
+              <span className="text-[10px] text-slate-400">2 Players Head-to-Head</span>
             </button>
             <button
               onClick={() => setSelectedMode('4player')}
@@ -324,8 +332,8 @@ export default function GameLobby({
                   : 'border-slate-800 bg-slate-900/60 text-slate-400'
               }`}
             >
-              <div className="text-sm font-black text-white">৪-প্লেয়ার ক্লাসিক</div>
-              <span className="text-[10px] text-slate-400">৪ জন প্লেয়ার / ২ বনাম ২ টিম</span>
+              <div className="text-sm font-black text-white">4-Player Classic</div>
+              <span className="text-[10px] text-slate-400">4 Players / 2v2 Arena</span>
             </button>
           </div>
         </div>
@@ -335,12 +343,11 @@ export default function GameLobby({
       <div className="bg-slate-900 border border-slate-800 rounded-3xl p-4.5 shadow-xl space-y-3.5">
         <div className="flex items-center justify-between">
           <label className="text-xs font-bold text-slate-300 uppercase tracking-wider">
-            ৩. এন্ট্রি ফি ও বাজি নির্ধারণ:
+            3. Select Entry Stake:
           </label>
-          <span className="text-[10px] text-amber-400 font-bold">৫% কমিশন এসক্রো</span>
+          <span className="text-[10px] text-amber-400 font-bold">5% Escrow Fee</span>
         </div>
 
-        {/* Stake Buttons */}
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
           {STAKES.map(stake => (
             <button
@@ -352,42 +359,40 @@ export default function GameLobby({
                   : 'border-slate-800 bg-slate-950/70 text-slate-300 hover:border-slate-700'
               }`}
             >
-              {stake} ৳
+              {stake}
             </button>
           ))}
         </div>
 
-        {/* 5% Breakdown Banner */}
         <div className="p-3 bg-slate-950 rounded-2xl border border-slate-800 flex items-center justify-between text-xs">
           <div>
-            <span className="text-slate-400 text-[10px] block">মোট প্রাইজ পুল</span>
-            <span className="font-mono text-sm font-bold text-white">{totalPool} ৳</span>
+            <span className="text-slate-400 text-[10px] block">Total Prize Pool</span>
+            <span className="font-mono text-sm font-bold text-white">{totalPool} BDT</span>
           </div>
           <div className="border-l border-slate-800 pl-3">
-            <span className="text-slate-400 text-[10px] block">৫% প্ল্যাটফর্ম চার্জ</span>
-            <span className="font-mono text-sm font-bold text-rose-400">-{commission} ৳</span>
+            <span className="text-slate-400 text-[10px] block">5% Platform Fee</span>
+            <span className="font-mono text-sm font-bold text-rose-400">-{commission} BDT</span>
           </div>
           <div className="bg-emerald-500/10 border border-emerald-500/30 px-3 py-1.5 rounded-xl text-right">
-            <span className="text-emerald-400 font-bold text-[10px] block">বিজয়ী পাবে (৯৫%)</span>
-            <span className="text-sm font-black text-emerald-400 font-mono">+{winnerPayout} ৳</span>
+            <span className="text-emerald-400 font-bold text-[10px] block">Winner Gets (95%)</span>
+            <span className="text-sm font-black text-emerald-400 font-mono">+{winnerPayout} BDT</span>
           </div>
         </div>
 
-        {/* Action Buttons */}
         <div className="space-y-2 pt-1">
           {inQueue ? (
             <button
               onClick={handleLeaveQueue}
               className="w-full py-3.5 bg-rose-600 hover:bg-rose-500 text-white font-black text-sm rounded-2xl transition animate-pulse flex items-center justify-center gap-2 cursor-pointer"
             >
-              <RefreshCw className="w-5 h-5 animate-spin" /> প্রতিপক্ষ খোঁজা হচ্ছে... বাতিল করুন
+              <RefreshCw className="w-5 h-5 animate-spin" /> Finding Opponent... Cancel
             </button>
           ) : (
             <button
               onClick={handleJoinQueue}
               className="w-full py-4 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-base rounded-2xl shadow-xl glow-gold transition flex items-center justify-center gap-2 cursor-pointer active:scale-95"
             >
-              <Zap className="w-5 h-5 fill-current" /> দ্রুত খেলুন — {selectedStake} ৳
+              <Zap className="w-5 h-5 fill-current" /> Play Quick Match — {selectedStake} BDT
             </button>
           )}
 
@@ -395,21 +400,21 @@ export default function GameLobby({
             onClick={() => handleCreateRoom(true)}
             className="w-full py-3 bg-slate-800/80 hover:bg-slate-700 text-white font-bold text-xs rounded-2xl border border-slate-700 transition flex items-center justify-center gap-2 cursor-pointer"
           >
-            <Plus className="w-4 h-4 text-amber-400" /> বন্ধুদের জন্য রুম তৈরি করুন
+            <Plus className="w-4 h-4 text-amber-400" /> Create Private Room for Friends
           </button>
         </div>
       </div>
 
-      {/* 4. Join Friend's Room with Code Box */}
+      {/* 4. Join Friend's Room with Code */}
       <div className="p-4 rounded-3xl bg-slate-900 border border-slate-800 shadow-xl space-y-2">
         <span className="text-xs font-bold text-white flex items-center gap-1.5">
-          <Key className="w-4 h-4 text-amber-400" /> রুম কোড দিয়ে সরাসরি জয়েন করুন
+          <Key className="w-4 h-4 text-amber-400" /> Join Friend's Room with Code
         </span>
 
         <form onSubmit={handleJoinByCode} className="flex items-center gap-2">
           <input
             type="text"
-            placeholder="কোড লিখুন (যেমন: 9X2AB4)"
+            placeholder="Enter code (e.g. 9X2AB4)"
             maxLength={6}
             value={roomCodeInput}
             onChange={(e) => setRoomCodeInput(e.target.value.toUpperCase())}
@@ -419,7 +424,7 @@ export default function GameLobby({
             type="submit"
             className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition cursor-pointer shadow-md"
           >
-            জয়েন করুন
+            Join
           </button>
         </form>
       </div>
@@ -433,24 +438,24 @@ export default function GameLobby({
             </div>
 
             <div>
-              <h3 className="text-lg font-black text-white">পর্যাপ্ত ব্যালেন্স নেই</h3>
+              <h3 className="text-lg font-black text-white">Insufficient Balance</h3>
               <p className="text-xs text-slate-400 mt-1">
-                {selectedStake} ৳ এন্ট্রি ফির ম্যাচে অংশ নিতে অ্যাকাউন্টে পর্যাপ্ত টাকা নেই।
+                You need at least {selectedStake} BDT to join this match.
               </p>
             </div>
 
             <div className="p-3.5 bg-slate-950 rounded-2xl border border-slate-800 text-xs space-y-1.5 text-left">
               <div className="flex justify-between text-slate-400">
-                <span>ম্যাচ ফি:</span>
-                <strong className="text-white font-mono">{selectedStake} ৳</strong>
+                <span>Match Entry Fee:</span>
+                <strong className="text-white font-mono">{selectedStake} BDT</strong>
               </div>
               <div className="flex justify-between text-slate-400">
-                <span>আপনার ব্যালেন্স:</span>
-                <strong className="text-amber-400 font-mono">{currentBal.toFixed(2)} ৳</strong>
+                <span>Your Balance:</span>
+                <strong className="text-amber-400 font-mono">{currentBal.toFixed(2)} BDT</strong>
               </div>
               <div className="border-t border-slate-800 pt-1.5 flex justify-between font-bold">
-                <span className="text-rose-400">ঘাটতি:</span>
-                <strong className="text-rose-400 font-mono">+{rechargeShortage.toFixed(2)} ৳</strong>
+                <span className="text-rose-400">Shortage:</span>
+                <strong className="text-rose-400 font-mono">+{rechargeShortage.toFixed(2)} BDT</strong>
               </div>
             </div>
 
@@ -462,22 +467,22 @@ export default function GameLobby({
                 }}
                 className="w-full py-3.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-sm rounded-xl shadow-lg shadow-emerald-500/20 transition cursor-pointer flex items-center justify-center gap-2"
               >
-                <ArrowDownRight className="w-4 h-4 stroke-[2.5]" /> 
-                এখনই রিচার্জ করুন ({selectedStake} ৳)
+                <ArrowDownRight className="w-4 h-4 stroke-[2.5]" />
+                Deposit Now ({selectedStake} BDT)
               </button>
 
               <button
                 onClick={() => setShowInsufficientModal(false)}
-                className="w-full py-2.5 bg-slate-800 hover:bg-slate-750 text-slate-300 text-xs font-bold rounded-xl transition cursor-pointer"
+                className="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl transition cursor-pointer"
               >
-                বাতিল
+                Cancel
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Waiting Room Popup when User creates Room */}
+      {/* Waiting Room Popup */}
       {createdRoom && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
           <div className="bg-slate-900 border border-slate-700 rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl">
@@ -485,13 +490,13 @@ export default function GameLobby({
               <Gamepad2 className="w-7 h-7" />
             </div>
 
-            <h2 className="text-lg font-black text-white mb-1">রুম তৈরি হয়েছে</h2>
+            <h2 className="text-lg font-black text-white mb-1">Private Room Created</h2>
             <p className="text-xs text-slate-400 mb-4">
-              বন্ধুকে নিচের কোডটি শেয়ার করুন। সে যুক্ত হওয়া মাত্রই ম্যাচ শুরু হবে!
+              Share this code with your friend. The match starts automatically as soon as they join!
             </p>
 
             <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800 mb-4">
-              <span className="text-[10px] text-slate-500 block uppercase font-bold mb-1">রুম কোড</span>
+              <span className="text-[10px] text-slate-500 block uppercase font-bold mb-1">Room Code</span>
               <span className="text-3xl font-black font-mono text-amber-400 tracking-widest">
                 {createdRoom.roomCode}
               </span>
@@ -500,18 +505,18 @@ export default function GameLobby({
             <div className="flex gap-2 mb-4">
               <button
                 onClick={copyRoomLink}
-                className="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition"
+                className="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
               >
                 {copiedLink ? <Check className="w-4 h-4 text-emerald-400" /> : <Share2 className="w-4 h-4 text-amber-400" />}
-                {copiedLink ? 'লিঙ্ক কপি হয়েছে!' : 'ইনভাইট লিঙ্ক কপি করুন'}
+                {copiedLink ? 'Link Copied!' : 'Copy Invite Link'}
               </button>
             </div>
 
             <button
               onClick={() => setCreatedRoom(null)}
-              className="w-full py-2.5 bg-slate-950 hover:bg-slate-850 text-slate-400 text-xs font-bold rounded-xl"
+              className="w-full py-2.5 bg-slate-950 hover:bg-slate-800 text-slate-400 text-xs font-bold rounded-xl cursor-pointer"
             >
-              রুম বাতিল করুন
+              Cancel Room
             </button>
           </div>
         </div>

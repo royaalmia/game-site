@@ -155,6 +155,10 @@ class SocketManager {
       // --- Matchmaking & Room Creation ---
       socket.on('join_queue', async ({ userId, gameType, mode = '1v1', stake = 50 }) => {
         try {
+          const settings = db.getSettings();
+          const st = settings.gameStatuses?.[gameType] || 'on';
+          if (st === 'off') return socket.emit('error', `${gameType.toUpperCase()} is currently disabled by Admin.`);
+          if (st === 'maintenance') return socket.emit('error', `${gameType.toUpperCase()} is currently under maintenance.`);
           stake = parseFloat(stake);
           const user = db.findUserById(userId);
           if (!user) return socket.emit('error', 'User not found');
@@ -205,6 +209,10 @@ class SocketManager {
       // Create Custom Room
       socket.on('create_room', async ({ userId, gameType, mode = '1v1', stake = 50, isPrivate = true }) => {
         try {
+          const settings = db.getSettings();
+          const st = settings.gameStatuses?.[gameType] || 'on';
+          if (st === 'off') return socket.emit('error', `${gameType.toUpperCase()} is currently disabled by Admin.`);
+          if (st === 'maintenance') return socket.emit('error', `${gameType.toUpperCase()} is currently under maintenance.`);
           stake = parseFloat(stake);
           const user = db.findUserById(userId);
           if (!user) return socket.emit('error', 'User not found');

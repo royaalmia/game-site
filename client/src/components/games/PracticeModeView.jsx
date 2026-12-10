@@ -139,7 +139,7 @@ export default function PracticeModeView({ currentUser, onLeave }) {
   const [hasRolled, setHasRolled] = useState(false);
   const [winner, setWinner] = useState(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [logs, setLogs] = useState([{ text: 'স্মার্ট এআই বটের সাথে প্র্যাকটিস ম্যাচ শুরু হয়েছে!', time: 'এখন' }]);
+  const [logs, setLogs] = useState([{ text: 'Practice match started against Smart AI Bot!', time: 'Now' }]);
   const [animatingToken, setAnimatingToken] = useState(null);
 
   // Bot Turn Automation with Step-by-Step Hopping
@@ -169,7 +169,7 @@ export default function PracticeModeView({ currentUser, onLeave }) {
         setTimeout(() => {
           setTokensBot(prev => prev.map(t => t.id === yardToken.id ? { ...t, position: 26, stepCount: 0 } : t));
           setAnimatingToken(null);
-          setLogs(l => [{ text: 'বট 🤖 ৬ পেয়ে একটি গুটি মাঠে এনেছে! (বোনাস চাল)', time: 'এখন' }, ...l]);
+          setLogs(l => [{ text: 'Bot 🤖 rolled 6 and deployed a token! (Bonus turn)', time: 'Now' }, ...l]);
           setTurn('bot');
           setHasRolled(false);
         }, 250);
@@ -204,7 +204,7 @@ export default function PracticeModeView({ currentUser, onLeave }) {
                     captured = true;
                     sound.playCapture();
                     setTokensPlayer(p => p.map(x => x.id === pt.id ? { ...x, position: -1, stepCount: 0 } : x));
-                    setLogs(l => [{ text: 'বট 🤖 আপনার গুটি কেটে দিয়েছে!', time: 'এখন' }, ...l]);
+                    setLogs(l => [{ text: 'Bot 🤖 captured your token!', time: 'Now' }, ...l]);
                   }
                 });
               }
@@ -214,13 +214,13 @@ export default function PracticeModeView({ currentUser, onLeave }) {
               setTokensBot(prev => {
                 const nextBot = prev.map(t => t.id === active.id ? { ...t, position: pos, stepCount: targetStep } : t);
                 if (nextBot.every(t => t.position === 105)) {
-                  setWinner('বট 🤖');
+                  setWinner('Bot 🤖');
                 }
                 return nextBot;
               });
 
               setAnimatingToken(null);
-              setLogs(l => [{ text: `বট 🤖 ${roll} চেলে গুটি এগিয়েছে!`, time: 'এখন' }, ...l]);
+              setLogs(l => [{ text: `Bot 🤖 rolled ${roll} and moved a token!`, time: 'Now' }, ...l]);
 
               if (roll === 6 || captured) {
                 setTurn('bot');
@@ -237,7 +237,7 @@ export default function PracticeModeView({ currentUser, onLeave }) {
     }
 
     // No valid move
-    setLogs(l => [{ text: `বট 🤖 ${roll} পেয়েছে (চাল নেই)।`, time: 'এখন' }, ...l]);
+    setLogs(l => [{ text: `Bot 🤖 rolled ${roll} (no valid moves).`, time: 'Now' }, ...l]);
     setTurn('player');
     setHasRolled(false);
     setDice(null);
@@ -257,7 +257,7 @@ export default function PracticeModeView({ currentUser, onLeave }) {
     });
 
     if (!hasMove) {
-      setLogs(l => [{ text: `আপনি ${roll} পেয়েছেন (কোনো চাল নেই)।`, time: 'এখন' }, ...l]);
+      setLogs(l => [{ text: `You rolled ${roll} (no valid moves).`, time: 'Now' }, ...l]);
       setTimeout(() => {
         setTurn('bot');
         setHasRolled(false);
@@ -282,7 +282,7 @@ export default function PracticeModeView({ currentUser, onLeave }) {
       setTimeout(() => {
         setTokensPlayer(prev => prev.map(t => t.id === tokenId ? { ...t, position: 0, stepCount: 0 } : t));
         setAnimatingToken(null);
-        setLogs(l => [{ text: '🎉 আপনি ৬ পেয়ে গুটি মাঠে নামিয়েছেন! (বোনাস চাল)', time: 'এখন' }, ...l]);
+        setLogs(l => [{ text: '🎉 You rolled 6 and deployed a token! (Bonus turn)', time: 'Now' }, ...l]);
         setHasRolled(false);
         setDice(null);
         setTurn('player');
@@ -314,7 +314,7 @@ export default function PracticeModeView({ currentUser, onLeave }) {
                   captured = true;
                   sound.playCapture();
                   setTokensBot(b => b.map(x => x.id === bt.id ? { ...x, position: -1, stepCount: 0 } : x));
-                  setLogs(l => [{ text: '💥 আপনি বটের গুটি কেটে দিয়েছেন! (বোনাস চাল)', time: 'এখন' }, ...l]);
+                  setLogs(l => [{ text: '💥 You captured Bot\'s token! (Bonus turn)', time: 'Now' }, ...l]);
                 }
               });
             }
@@ -327,14 +327,14 @@ export default function PracticeModeView({ currentUser, onLeave }) {
             setTokensPlayer(prev => {
               const nextPl = prev.map(t => t.id === tokenId ? { ...t, position: pos, stepCount: targetStep } : t);
               if (nextPl.every(t => t.position === 105)) {
-                setWinner('আপনি বিজয়ী হয়েছেন! 🏆');
+                setWinner('You Won! 🏆');
                 confetti({ particleCount: 150, spread: 100 });
               }
               return nextPl;
             });
 
             setAnimatingToken(null);
-            setLogs(l => [{ text: `আপনি ${roll} চেলে গুটি এগিয়েছেন!`, time: 'এখন' }, ...l]);
+            setLogs(l => [{ text: `You rolled ${roll} and moved a token!`, time: 'Now' }, ...l]);
 
             if (roll === 6 || captured) {
               setHasRolled(false);
@@ -407,11 +407,11 @@ export default function PracticeModeView({ currentUser, onLeave }) {
             onClick={onLeave}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs font-medium transition cursor-pointer"
           >
-            <ArrowLeft className="w-4 h-4" /> ব্যাক
+            <ArrowLeft className="w-4 h-4" /> Back
           </button>
 
           <div className="flex items-center gap-2 px-3 py-1 bg-amber-500/10 border border-amber-500/30 rounded-full text-amber-400 text-xs font-bold">
-            <Bot className="w-3.5 h-3.5" /> ফ্রি প্র্যাকটিস মোড
+            <Bot className="w-3.5 h-3.5" /> Free Practice Mode
           </div>
 
           <button
@@ -428,14 +428,14 @@ export default function PracticeModeView({ currentUser, onLeave }) {
             <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-white shadow-md ${
               turn === 'player' ? 'bg-[#e52521] border-2 border-red-400' : 'bg-[#fdb813] border-2 border-amber-300'
             }`}>
-              {turn === 'player' ? 'আপনি' : 'বট'}
+              {turn === 'player' ? 'You' : 'Bot'}
             </div>
             <div>
               <span className="text-white font-bold text-sm block">
-                {turn === 'player' ? 'আপনার চাল (লাল গুটি)' : 'এআই বট ভাবছে... (হলুদ গুটি)'}
+                {turn === 'player' ? 'Your Turn (Red Tokens)' : 'AI Bot Thinking... (Yellow Tokens)'}
               </span>
               <span className="text-xs text-amber-400">
-                {winner ? `বিজয়ী: ${winner}` : turn === 'player' ? (hasRolled ? '👉 চাল দিতে গুটি স্পর্শ করুন' : 'ডাইস রোল করুন') : 'বটের চাল চলছে...'}
+                {winner ? `Winner: ${winner}` : turn === 'player' ? (hasRolled ? '👉 Tap a token to move' : 'Roll Dice') : 'Bot is moving...'}
               </span>
             </div>
           </div>
@@ -649,7 +649,7 @@ export default function PracticeModeView({ currentUser, onLeave }) {
           <div className="flex items-center gap-3">
             <RealisticDice value={dice || 1} />
             <div className="flex flex-col">
-              <span className="text-[11px] text-slate-400 font-medium">ডাইস পয়েন্ট</span>
+              <span className="text-[11px] text-slate-400 font-medium">Dice Value</span>
               <span className="text-xl font-black text-amber-400 font-mono">
                 {dice ? `${dice}` : '—'}
               </span>
@@ -665,14 +665,14 @@ export default function PracticeModeView({ currentUser, onLeave }) {
                 : 'bg-slate-800 text-slate-500 cursor-not-allowed opacity-60'
             }`}
           >
-            ডাইস রোল করুন 🎲
+            Roll Dice 🎲
           </button>
         </div>
       </div>
 
       {/* Match Logs */}
       <div className="w-full lg:w-72 bg-slate-900/90 border border-slate-800 rounded-2xl p-3 shadow-xl max-h-[300px] overflow-y-auto no-scrollbar">
-        <span className="text-xs font-bold text-slate-400 block mb-2">ম্যাচ অ্যাক্টিভিটি</span>
+        <span className="text-xs font-bold text-slate-400 block mb-2">Match Activity</span>
         <div className="space-y-1.5 text-[11px] text-slate-400">
           {logs.map((log, idx) => (
             <div key={idx} className="flex items-start gap-1.5 bg-slate-950/40 p-1.5 rounded-lg border border-slate-850">

@@ -90,12 +90,12 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialMode 
             <User className="w-6 h-6" />
           </div>
           <h2 className="text-xl font-black text-white">
-            {isLogin ? 'লগইন করুন' : 'অ্যাকাউন্ট তৈরি করুন'}
+            {isLogin ? 'Sign In' : 'Create Account'}
           </h2>
           <p className="text-xs text-amber-400 font-bold mt-1">
-            {isLogin 
-              ? 'ম্যাচ খেলতে সাইন ইন করুন' 
-              : 'নতুন অ্যাকাউন্ট তৈরি করে খেলা শুরু করুন'}
+            {isLogin
+              ? 'Sign in to play live matches'
+              : 'Create a new account to start playing'}
           </p>
         </div>
 
@@ -115,7 +115,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialMode 
               isLogin ? 'bg-amber-500 text-slate-950 shadow-md font-black' : 'text-slate-400 hover:text-white'
             }`}
           >
-            লগইন
+            Login
           </button>
           <button
             type="button"
@@ -124,7 +124,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialMode 
               !isLogin ? 'bg-amber-500 text-slate-950 shadow-md font-black' : 'text-slate-400 hover:text-white'
             }`}
           >
-            রেজিস্ট্রেশন
+            Register
           </button>
         </div>
 
@@ -132,13 +132,13 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialMode 
           {isLogin ? (
             <>
               <div>
-                <label className="text-slate-300 font-semibold block mb-1">ইমেইল বা ইউজারনেম:</label>
+                <label className="text-slate-300 font-semibold block mb-1">Email or Username:</label>
                 <div className="relative">
                   <User className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" />
                   <input
                     type="text"
                     required
-                    placeholder="আপনার ইমেইল বা ইউজারনেম"
+                    placeholder="Enter your email or username"
                     value={emailOrUsername}
                     onChange={(e) => setEmailOrUsername(e.target.value)}
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-white focus:outline-none focus:border-amber-500"
@@ -146,13 +146,13 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialMode 
                 </div>
               </div>
               <div>
-                <label className="text-slate-300 font-semibold block mb-1">পাসওয়ার্ড:</label>
+                <label className="text-slate-300 font-semibold block mb-1">Password:</label>
                 <div className="relative">
                   <Lock className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" />
                   <input
                     type="password"
                     required
-                    placeholder="পাসওয়ার্ড লিখুন"
+                    placeholder="Enter password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-white focus:outline-none focus:border-amber-500"
@@ -163,13 +163,13 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialMode 
           ) : (
             <>
               <div>
-                <label className="text-slate-300 font-semibold block mb-1">ইউজারনেম:</label>
+                <label className="text-slate-300 font-semibold block mb-1">Username:</label>
                 <div className="relative">
                   <User className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" />
                   <input
                     type="text"
                     required
-                    placeholder="ইউজারনেম দিন"
+                    placeholder="Choose a username"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-white focus:outline-none focus:border-amber-500"
@@ -178,13 +178,13 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialMode 
               </div>
 
               <div>
-                <label className="text-slate-300 font-semibold block mb-1">ইমেইল এড্রেস:</label>
+                <label className="text-slate-300 font-semibold block mb-1">Email Address:</label>
                 <div className="relative">
                   <Mail className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" />
                   <input
                     type="email"
                     required
-                    placeholder="আপনার ইমেইল এড্রেস"
+                    placeholder="Enter your email address"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-white focus:outline-none focus:border-amber-500"
@@ -193,13 +193,13 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialMode 
               </div>
 
               <div>
-                <label className="text-slate-300 font-semibold block mb-1">মোবাইল নম্বর:</label>
+                <label className="text-slate-300 font-semibold block mb-1">Mobile Number:</label>
                 <div className="relative">
                   <Phone className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" />
                   <input
                     type="tel"
                     required
-                    placeholder="০১৭XXXXXXXX"
+                    placeholder="017XXXXXXXX"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-white focus:outline-none focus:border-amber-500 font-mono"
@@ -208,13 +208,13 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialMode 
               </div>
 
               <div>
-                <label className="text-slate-300 font-semibold block mb-1">পাসওয়ার্ড:</label>
+                <label className="text-slate-300 font-semibold block mb-1">Password:</label>
                 <div className="relative">
                   <Lock className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" />
                   <input
                     type="password"
                     required
-                    placeholder="কমপক্ষে ৬ অক্ষর"
+                    placeholder="Minimum 6 characters"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-white focus:outline-none focus:border-amber-500"
@@ -225,7 +225,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialMode 
               {referredBy && (
                 <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>রেফারাল কোড যুক্ত হয়েছে: <strong>{referredBy}</strong></span>
+                  <span>Referral Code Applied: <strong>{referredBy}</strong></span>
                 </div>
               )}
             </>
@@ -236,7 +236,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialMode 
             disabled={loading}
             className="w-full py-3 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-sm rounded-xl shadow-lg glow-gold transition flex items-center justify-center gap-2 cursor-pointer mt-2"
           >
-            {loading ? 'প্রসেসিং হচ্ছে...' : isLogin ? 'লগইন করুন' : 'রেজিস্ট্রেশন সম্পন্ন করুন'}
+            {loading ? 'Processing...' : isLogin ? 'Sign In' : 'Complete Registration'}
             <ArrowRight className="w-4 h-4" />
           </button>
 
@@ -244,24 +244,24 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialMode 
           <div className="text-center pt-3 mt-3 border-t border-slate-800">
             {isLogin ? (
               <p className="text-xs text-slate-400">
-                অ্যাকাউন্ট নেই?{' '}
+                Don&apos;t have an account?{' '}
                 <button
                   type="button"
                   onClick={() => { setIsLogin(false); setError(''); }}
                   className="text-amber-400 hover:text-amber-300 font-bold underline cursor-pointer ml-1"
                 >
-                  রেজিস্ট্রেশন করুন
+                  Register Now
                 </button>
               </p>
             ) : (
               <p className="text-xs text-slate-400">
-                ইতিমধ্যে অ্যাকাউন্ট আছে?{' '}
+                Already have an account?{' '}
                 <button
                   type="button"
                   onClick={() => { setIsLogin(true); setError(''); }}
                   className="text-amber-400 hover:text-amber-300 font-bold underline cursor-pointer ml-1"
                 >
-                  লগইন করুন
+                  Sign In
                 </button>
               </p>
             )}

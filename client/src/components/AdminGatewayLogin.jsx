@@ -20,14 +20,14 @@ export default function AdminGatewayLogin({ onAdminLoginSuccess, onReturnToSite 
       });
 
       if (!res.user || !res.user.isAdmin) {
-        throw new Error('অ্যাক্সেস ডিনাইড: এই অ্যাকাউন্টে অ্যাডমিন পারমিশন নেই।');
+        throw new Error('Access Denied: This account does not have Admin permissions.');
       }
 
       setAuthToken(res.token);
       localStorage.setItem('ludu_user', JSON.stringify(res.user));
       onAdminLoginSuccess(res.user);
     } catch (err) {
-      setError(err.message || 'অ্যাডমিন লগইন ব্যর্থ হয়েছে।');
+      setError(err.message || 'Admin login failed.');
     } finally {
       setLoading(false);
     }
@@ -41,7 +41,7 @@ export default function AdminGatewayLogin({ onAdminLoginSuccess, onReturnToSite 
         className="absolute top-6 left-6 px-4 py-2 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white text-xs font-bold flex items-center gap-2 transition cursor-pointer"
       >
         <ArrowLeft className="w-4 h-4 text-amber-400" />
-        মূল গেমিং সাইটে ফিরুন
+        Back to Gaming Site
       </button>
 
       <div className="max-w-md w-full bg-slate-900 border border-purple-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
@@ -57,7 +57,7 @@ export default function AdminGatewayLogin({ onAdminLoginSuccess, onReturnToSite 
             Super Admin Portal
           </h1>
           <p className="text-xs text-purple-300 font-medium mt-1">
-            সিস্টেম অ্যাডমিনিস্ট্রেশন ও ম্যানেজমেন্ট কনসোল
+            System Administration & Management Console
           </p>
         </div>
 
@@ -72,7 +72,7 @@ export default function AdminGatewayLogin({ onAdminLoginSuccess, onReturnToSite 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs relative z-10">
           <div>
             <label className="text-slate-300 font-bold block mb-1.5">
-              অ্যাডমিন ইমেইল বা ইউজারনেম
+              Admin Email or Username
             </label>
             <div className="relative">
               <Mail className="w-4 h-4 absolute left-3.5 top-3 text-slate-500" />
@@ -81,7 +81,7 @@ export default function AdminGatewayLogin({ onAdminLoginSuccess, onReturnToSite 
                 required
                 value={emailOrUsername}
                 onChange={(e) => setEmailOrUsername(e.target.value)}
-                placeholder="ইমেইল বা ইউজারনেম দিন"
+                placeholder="Enter email or username"
                 className="w-full bg-slate-950 border border-slate-800 focus:border-purple-500 rounded-xl pl-10 pr-3.5 py-2.5 text-white font-mono focus:outline-none transition"
               />
             </div>
@@ -89,7 +89,7 @@ export default function AdminGatewayLogin({ onAdminLoginSuccess, onReturnToSite 
 
           <div>
             <label className="text-slate-300 font-bold block mb-1.5">
-              অ্যাডমিন পাসওয়ার্ড
+              Admin Password
             </label>
             <div className="relative">
               <Lock className="w-4 h-4 absolute left-3.5 top-3 text-slate-500" />
@@ -98,7 +98,7 @@ export default function AdminGatewayLogin({ onAdminLoginSuccess, onReturnToSite 
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="পাসওয়ার্ড লিখুন"
+                placeholder="Enter password"
                 className="w-full bg-slate-950 border border-slate-800 focus:border-purple-500 rounded-xl pl-10 pr-3.5 py-2.5 text-white focus:outline-none transition"
               />
             </div>
@@ -110,7 +110,7 @@ export default function AdminGatewayLogin({ onAdminLoginSuccess, onReturnToSite 
             className="w-full py-3.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-black text-sm rounded-2xl shadow-xl shadow-purple-600/25 transition cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
           >
             <KeyRound className="w-4 h-4" />
-            {loading ? 'যাচাই করা হচ্ছে...' : 'লগইন করুন'}
+            {loading ? 'Verifying...' : 'Sign In'}
           </button>
         </form>
       </div>

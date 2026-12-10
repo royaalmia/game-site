@@ -18,8 +18,8 @@ class WalletService {
     if (!user) throw new Error('User not found.');
 
     const settings = db.getSettings();
-    // In live gaming mode, auto-approve real instant recharge or admin approval
-    const isAutoApprove = settings.autoApproveDeposits !== false;
+    // Deposits require Admin approval by default (autoApproveDeposits must be explicitly true to bypass)
+    const isAutoApprove = settings.autoApproveDeposits === true;
 
     const trx = {
       id: uuidv4(),

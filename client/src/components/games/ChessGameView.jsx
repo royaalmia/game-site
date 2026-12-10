@@ -138,10 +138,10 @@ export default function ChessGameView({ match, gameState, currentUser, socket, o
           </button>
           <div className="flex items-center gap-2">
             <span className="bg-amber-500/10 border border-amber-500/30 px-3 py-1 rounded-full text-amber-400 text-xs font-semibold">
-              Pool: {match.stake * 2} ৳
+              Pool: {match.stake * 2} BDT
             </span>
             <span className="bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-full text-emerald-400 text-xs font-semibold">
-              Win: {(match.stake * 2 * 0.95).toFixed(0)} ৳
+              Win: {(match.stake * 2 * 0.95).toFixed(0)} BDT
             </span>
           </div>
           <button

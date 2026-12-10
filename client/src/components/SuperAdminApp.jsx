@@ -105,7 +105,7 @@ export default function SuperAdminApp({ onBack }) {
           isAdmin: newIsAdmin
         })
       });
-      setMsg(`ইউজার ${newUsername} সফলভাবে তৈরি করা হয়েছে!`);
+      setMsg(`User ${newUsername} created successfully!`);
       setShowCreateUserModal(false);
       setNewUsername('');
       setNewEmail('');
@@ -123,16 +123,51 @@ export default function SuperAdminApp({ onBack }) {
   };
 
   const handleDeleteUser = async (u) => {
-    if (!window.confirm(`আপনি কি নিশ্চিত যে "${u.username}" অ্যাকাউন্টটি স্থায়ীভাবে ডিলিট করতে চান?`)) {
+    if (!window.confirm(`Are you sure you want to permanently delete "${u.username}"?`)) {
       return;
     }
     try {
       await apiFetch(`/api/admin/users/${u.id}`, { method: 'DELETE' });
-      setMsg(`ইউজার ${u.username} মুছে ফেলা হয়েছে।`);
+      setMsg(`User ${u.username} deleted.`);
       fetchAllData();
       setTimeout(() => setMsg(''), 3000);
     } catch (err) {
       alert(err.message);
+    }
+  };
+
+  const handleDownloadBackup = async () => {
+    try {
+      const res = await apiFetch('/api/admin/backup');
+      const blob = new Blob([JSON.stringify(res.backup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ludustar-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setMsg('Full database backup downloaded!');
+      setTimeout(() => setMsg(''), 3000);
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
+  const handleRestoreBackup = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const res = await apiFetch('/api/admin/restore', {
+        method: 'POST',
+        body: JSON.stringify({ backup: parsed })
+      });
+      setMsg(`Restored ${res.users} users & ${res.transactions} transactions!`);
+      fetchAllData();
+      setTimeout(() => setMsg(''), 4000);
+    } catch (err) {
+      alert('Failed to restore backup: ' + err.message);
     }
   };
 
@@ -286,10 +321,10 @@ export default function SuperAdminApp({ onBack }) {
           <button
             onClick={onBack}
             className="p-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition cursor-pointer flex items-center gap-1.5 text-xs font-bold"
-            title="মূল সাইটে ফিরে যান"
+            title="Back to Gaming Site"
           >
             <ArrowLeft className="w-4 h-4 text-amber-400" />
-            <span className="hidden sm:inline">মূল গেমিং সাইটে ফিরুন</span>
+            <span className="hidden sm:inline">Back to Gaming Site</span>
           </button>
 
           <div>
@@ -364,32 +399,130 @@ export default function SuperAdminApp({ onBack }) {
         })}
       </div>
 
-      {/* MODULE: OVERVIEW */}
-      {activeTab === 'overview' && stats && (
+      {/* MODULE: OVERVIEW (GRAPHICAL ANALYTICS) */}
+      {activeTab === 'overview' && stats && (() => {
+        const totalDep = deposits.filter(d => d.status === 'approved').reduce((s, d) => s + (d.amount || 0), 0);
+        const totalWd = withdrawals.filter(w => w.status === 'approved').reduce((s, w) => s + (w.amount || 0), 0);
+        const totalUserBal = users.reduce((s, u) => s + (u.balance || 0), 0);
+        const maxBar = Math.max(100, totalDep, totalWd, stats.totalVolumeWagered, stats.totalCommissionEarned, totalUserBal);
+        const gameCounts = {
+          Ludo: matches.filter(m => m.gameType === 'ludo').length,
+          Chess: matches.filter(m => m.gameType === 'chess').length,
+          Carrom: matches.filter(m => m.gameType === 'carrom').length,
+          'Super Ace': users.reduce((s, u) => s + (u.casinoStats?.super_ace?.totalBet ? 1 : 0), 0),
+          Aviator: users.reduce((s, u) => s + (u.casinoStats?.aviator?.totalBet ? 1 : 0), 0)
+        };
+        const maxGameCount = Math.max(1, ...Object.values(gameCounts));
+
+        return (
         <div className="space-y-6">
+          {/* Top KPI Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-5">
-              <span className="text-xs font-bold text-slate-400 block mb-1">5% Platform Profit</span>
+            <div className="bg-gradient-to-br from-slate-900 to-emerald-950/30 border border-emerald-500/30 rounded-3xl p-4 sm:p-5 shadow-lg">
+              <span className="text-xs font-bold text-slate-400 block mb-1">Platform Profit</span>
               <span className="text-2xl font-black text-emerald-400 font-mono">
-                {stats.totalCommissionEarned.toFixed(2)} ৳
+                {stats.totalCommissionEarned.toFixed(2)} BDT
               </span>
+              <span className="text-[10px] text-emerald-300/70 block mt-1">5% Escrow + House Edge</span>
             </div>
 
-            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-5">
+            <div className="bg-gradient-to-br from-slate-900 to-indigo-950/30 border border-indigo-500/30 rounded-3xl p-4 sm:p-5 shadow-lg">
               <span className="text-xs font-bold text-slate-400 block mb-1">Total Wager Volume</span>
               <span className="text-2xl font-black text-white font-mono">
-                {stats.totalVolumeWagered.toFixed(2)} ৳
+                {stats.totalVolumeWagered.toFixed(2)} BDT
               </span>
+              <span className="text-[10px] text-indigo-300/70 block mt-1">All Games Combined</span>
             </div>
 
-            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-5">
+            <div className="bg-gradient-to-br from-slate-900 to-cyan-950/30 border border-cyan-500/30 rounded-3xl p-4 sm:p-5 shadow-lg">
               <span className="text-xs font-bold text-slate-400 block mb-1">Registered Players</span>
               <span className="text-2xl font-black text-cyan-400 font-mono">{stats.totalUsers}</span>
+              <span className="text-[10px] text-cyan-300/70 block mt-1">Total Wallet: {totalUserBal.toFixed(0)} BDT</span>
             </div>
 
-            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-5">
-              <span className="text-xs font-bold text-slate-400 block mb-1">Completed Matches</span>
-              <span className="text-2xl font-black text-amber-400 font-mono">{stats.totalMatchesPlayed}</span>
+            <div className="bg-gradient-to-br from-slate-900 to-amber-950/30 border border-amber-500/30 rounded-3xl p-4 sm:p-5 shadow-lg">
+              <span className="text-xs font-bold text-slate-400 block mb-1">Pending Approvals</span>
+              <span className="text-2xl font-black text-amber-400 font-mono">
+                {(stats.pendingDepositsCount || 0) + (stats.pendingWithdrawalsCount || 0)}
+              </span>
+              <span className="text-[10px] text-amber-300/70 block mt-1">
+                {stats.pendingDepositsCount || 0} Deposits • {stats.pendingWithdrawalsCount || 0} Withdrawals
+              </span>
+            </div>
+          </div>
+
+          {/* Graphical Charts Row */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {/* Financial Overview Bar Chart */}
+            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-white">Financial Cashflow Analytics</h3>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-bold">LIVE</span>
+              </div>
+              <div className="space-y-3 text-xs">
+                {[
+                  { label: 'Approved Deposits', val: totalDep, color: 'bg-emerald-500', text: 'text-emerald-400' },
+                  { label: 'Approved Withdrawals', val: totalWd, color: 'bg-rose-500', text: 'text-rose-400' },
+                  { label: 'Total Wager Volume', val: stats.totalVolumeWagered, color: 'bg-indigo-500', text: 'text-indigo-400' },
+                  { label: 'User Wallet Liability', val: totalUserBal, color: 'bg-cyan-500', text: 'text-cyan-400' },
+                  { label: 'Platform Net Profit', val: stats.totalCommissionEarned, color: 'bg-amber-500', text: 'text-amber-400' }
+                ].map(item => (
+                  <div key={item.label} className="space-y-1">
+                    <div className="flex justify-between font-bold">
+                      <span className="text-slate-300">{item.label}</span>
+                      <span className={`font-mono ${item.text}`}>{item.val.toFixed(2)} BDT</span>
+                    </div>
+                    <div className="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                      <div
+                        className={`h-full ${item.color} rounded-full transition-all duration-700`}
+                        style={{ width: `${Math.min(100, Math.max(4, (item.val / maxBar) * 100))}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Game Activity & Live Status Chart */}
+            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-white">Game Activity & Live Status</h3>
+                <span className="text-[10px] text-slate-400">Matches & Active Players</span>
+              </div>
+              <div className="space-y-3 text-xs">
+                {[
+                  { id: 'ludo', name: 'Ludo Pro', count: gameCounts.Ludo, color: 'bg-amber-500' },
+                  { id: 'chess', name: 'Chess Master', count: gameCounts.Chess, color: 'bg-cyan-500' },
+                  { id: 'carrom', name: 'Carrom Clash', count: gameCounts.Carrom, color: 'bg-emerald-500' },
+                  { id: 'super_ace', name: 'Super Ace', count: gameCounts['Super Ace'], color: 'bg-yellow-400' },
+                  { id: 'aviator', name: 'Aviator', count: gameCounts.Aviator, color: 'bg-rose-500' }
+                ].map(g => {
+                  const status = settings?.gameStatuses?.[g.id] || 'on';
+                  return (
+                    <div key={g.id} className="space-y-1">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-white">{g.name}</span>
+                          <span className={`text-[9px] px-1.5 py-0.2 rounded font-bold uppercase ${
+                            status === 'on' ? 'bg-emerald-500/20 text-emerald-400' :
+                            status === 'maintenance' ? 'bg-amber-500/20 text-amber-400' :
+                            'bg-rose-500/20 text-rose-400'
+                          }`}>
+                            {status === 'on' ? 'Active' : status === 'maintenance' ? 'Maintenance' : 'Off'}
+                          </span>
+                        </div>
+                        <span className="font-mono text-slate-400">{g.count} sessions</span>
+                      </div>
+                      <div className="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                        <div
+                          className={`h-full ${g.color} rounded-full transition-all duration-700`}
+                          style={{ width: `${Math.min(100, Math.max(8, (g.count / maxGameCount) * 100))}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
@@ -416,7 +549,8 @@ export default function SuperAdminApp({ onBack }) {
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* MODULE: DEPOSITS */}
       {activeTab === 'deposits' && (
@@ -611,7 +745,7 @@ export default function SuperAdminApp({ onBack }) {
                 className="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-xl shadow-md flex items-center gap-1.5 transition cursor-pointer shrink-0"
               >
                 <Plus className="w-4 h-4 stroke-[2.5]" />
-                নতুন ইউজার
+                Add User
               </button>
             </div>
           </div>
@@ -661,14 +795,14 @@ export default function SuperAdminApp({ onBack }) {
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => handleImpersonateUser(u)}
-                          title="এই ইউজারে সরাসরি লগইন করুন"
+                          title="Login as this user"
                           className="px-2 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg font-bold text-[11px] flex items-center gap-1 cursor-pointer transition"
                         >
-                          <LogIn className="w-3.5 h-3.5" /> লগইন
+                          <LogIn className="w-3.5 h-3.5" /> Login
                         </button>
                         <button
                           onClick={() => setBalanceModalUser(u)}
-                          title="ব্যালেন্স পরিবর্তন"
+                          title="Adjust Balance"
                           className="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg font-bold text-[11px] cursor-pointer"
                         >
                           Adjust
@@ -683,7 +817,7 @@ export default function SuperAdminApp({ onBack }) {
                         </button>
                         <button
                           onClick={() => handleDeleteUser(u)}
-                          title="ইউজার ডিলিট করুন"
+                          title="Delete User"
                           className="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 transition cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -733,7 +867,7 @@ export default function SuperAdminApp({ onBack }) {
               </div>
 
               <div>
-                <label className="text-slate-400 font-semibold block mb-1">Announcement Banner (Bangla/English)</label>
+                <label className="text-slate-400 font-semibold block mb-1">Announcement Banner</label>
                 <input
                   type="text"
                   value={settings.announcement || ''}
@@ -742,7 +876,7 @@ export default function SuperAdminApp({ onBack }) {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="text-slate-400 font-semibold block mb-1">bKash Send Money Number</label>
                   <input
@@ -767,15 +901,135 @@ export default function SuperAdminApp({ onBack }) {
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-mono"
                   />
                 </div>
+                <div>
+                  <label className="text-slate-400 font-semibold block mb-1">Rocket Send Money Number</label>
+                  <input
+                    type="text"
+                    value={settings.paymentNumbers?.Rocket || ''}
+                    onChange={(e) => setSettings({
+                      ...settings,
+                      paymentNumbers: { ...(settings.paymentNumbers || {}), Rocket: e.target.value }
+                    })}
+                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-mono"
+                  />
+                </div>
+              </div>
+
+              {/* Payment Method Logos */}
+              <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
+                <div>
+                  <h3 className="text-xs font-black text-white">Payment Method Logos (bKash / Nagad / Rocket)</h3>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    Paste image/SVG logo URLs to display custom logos in Deposit & Withdraw. Leave blank for default brand icons.
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {['bKash', 'Nagad', 'Rocket'].map((method) => (
+                    <div key={method} className="space-y-1.5">
+                      <label className="text-slate-400 font-semibold flex items-center justify-between">
+                        <span>{method} Logo URL</span>
+                        {settings.paymentLogos?.[method] && (
+                          <img
+                            src={settings.paymentLogos[method]}
+                            alt={method}
+                            className="w-5 h-5 rounded object-contain bg-white p-0.5"
+                          />
+                        )}
+                      </label>
+                      <input
+                        type="url"
+                        placeholder={`https://.../logo-${method.toLowerCase()}.png`}
+                        value={settings.paymentLogos?.[method] || ''}
+                        onChange={(e) => setSettings({
+                          ...settings,
+                          paymentLogos: { ...(settings.paymentLogos || {}), [method]: e.target.value }
+                        })}
+                        className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white text-[11px]"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Game Status Control (On / Maintenance / Off) */}
+              <div className="p-4 rounded-2xl bg-slate-950 border border-purple-500/30 space-y-3">
+                <div>
+                  <h3 className="text-xs font-black text-purple-300">
+                    Game Availability & Maintenance Control
+                  </h3>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    Set each game to Active (ON), Maintenance Mode, or Disabled (OFF).
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  {[
+                    { id: 'ludo', label: 'Ludo Pro' },
+                    { id: 'chess', label: 'Chess Master' },
+                    { id: 'carrom', label: 'Carrom Clash' },
+                    { id: 'super_ace', label: 'Super Ace' },
+                    { id: 'aviator', label: 'Aviator' }
+                  ].map((g) => {
+                    const currentStatus = settings.gameStatuses?.[g.id] || 'on';
+                    return (
+                      <div key={g.id} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                        <span className="font-bold text-white">{g.label}</span>
+                        <div className="flex items-center gap-1">
+                          {[
+                            { val: 'on', text: 'ON', cls: 'bg-emerald-500 text-slate-950 border-emerald-400' },
+                            { val: 'maintenance', text: 'Maintenance', cls: 'bg-amber-500 text-slate-950 border-amber-400' },
+                            { val: 'off', text: 'OFF', cls: 'bg-rose-500 text-white border-rose-400' }
+                          ].map((opt) => (
+                            <button
+                              key={opt.val}
+                              type="button"
+                              onClick={() => setSettings({
+                                ...settings,
+                                gameStatuses: { ...(settings.gameStatuses || {}), [g.id]: opt.val },
+                                gamesEnabled: { ...(settings.gamesEnabled || {}), [g.id]: opt.val === 'on' }
+                              })}
+                              className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition cursor-pointer ${
+                                currentStatus === opt.val
+                                  ? opt.cls
+                                  : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'
+                              }`}
+                            >
+                              {opt.text}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Deposit Approval Mode */}
+              <div className="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+                <div>
+                  <span className="font-bold text-white block">Require Admin Approval for Deposits</span>
+                  <span className="text-[10px] text-slate-400">When enabled, user deposits stay Pending until approved by Admin.</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSettings({ ...settings, autoApproveDeposits: !(settings.autoApproveDeposits === true) })}
+                  className={`px-3 py-1.5 rounded-xl text-[11px] font-black cursor-pointer ${
+                    settings.autoApproveDeposits !== true
+                      ? 'bg-emerald-500 text-slate-950'
+                      : 'bg-slate-800 text-amber-400'
+                  }`}
+                >
+                  {settings.autoApproveDeposits !== true ? 'Admin Approval ON' : 'Auto-Approve ON'}
+                </button>
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-950 border border-amber-500/30 space-y-4">
                 <div>
                   <h3 className="text-xs font-black text-amber-400">
-                    🎯 প্রতি ১০০৳ খেলায় ইউজার জয়ের হার (Admin Win % Control)
+                    Win Rate per 100 BDT Wagered (Admin Win % Control)
                   </h3>
                   <p className="text-[11px] text-slate-400 mt-0.5">
-                    যেমন: ৪০% সিলেক্ট করলে ইউজার ১০০৳ খেললে (যেমন ১০৳ করে ১০ বার) ২-৩ বারে মোট ৪০৳ এর মতো জিতবে।
+                    Example: If set to 40%, a player wagering 100 BDT (e.g. 10x at 10 BDT) wins ~40 BDT across 2-3 wins.
                   </p>
                 </div>
 
@@ -783,7 +1037,7 @@ export default function SuperAdminApp({ onBack }) {
                   {/* Super Ace Win % */}
                   <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-white">🃏 Super Ace জয়ের হার (%)</span>
+                      <span className="font-bold text-white">Super Ace Win Rate (%)</span>
                       <span className="font-mono font-black text-amber-400">
                         {settings.casinoRtp?.superAceWinPercent ?? 65}%
                       </span>
@@ -827,7 +1081,7 @@ export default function SuperAdminApp({ onBack }) {
                   {/* Aviator Win % */}
                   <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-white">✈️ Aviator জয়ের হার (%)</span>
+                      <span className="font-bold text-white">Aviator Win Rate (%)</span>
                       <span className="font-mono font-black text-rose-400">
                         {settings.casinoRtp?.aviatorWinPercent ?? 65}%
                       </span>
@@ -876,6 +1130,27 @@ export default function SuperAdminApp({ onBack }) {
               >
                 Save All Settings
               </button>
+
+              {/* Database Backup & Restore */}
+              <div className="p-4 rounded-2xl bg-slate-950 border border-cyan-500/30 space-y-2">
+                <h3 className="text-xs font-black text-cyan-400">User & Database Backup Protection</h3>
+                <p className="text-[11px] text-slate-400">
+                  Download a full JSON backup of all users, balances, and transactions, or restore from a saved file anytime.
+                </p>
+                <div className="flex items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleDownloadBackup}
+                    className="flex-1 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 font-bold text-xs cursor-pointer"
+                  >
+                    Download Backup (.json)
+                  </button>
+                  <label className="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold text-xs text-center cursor-pointer">
+                    Restore Backup
+                    <input type="file" accept=".json" onChange={handleRestoreBackup} className="hidden" />
+                  </label>
+                </div>
+              </div>
             </form>
           )}
         </div>
@@ -970,7 +1245,7 @@ export default function SuperAdminApp({ onBack }) {
           <div className="bg-slate-900 border border-slate-700 rounded-3xl p-6 max-w-md w-full shadow-2xl">
             <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-800">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <UserPlus className="w-5 h-5 text-emerald-400" /> নতুন ইউজার তৈরি করুন
+                <UserPlus className="w-5 h-5 text-emerald-400" /> Create New User
               </h3>
               <button
                 onClick={() => setShowCreateUserModal(false)}
@@ -982,11 +1257,11 @@ export default function SuperAdminApp({ onBack }) {
 
             <form onSubmit={handleCreateUser} className="space-y-3 text-xs">
               <div>
-                <label className="text-slate-300 font-semibold block mb-1">ইউজারনেম:</label>
+                <label className="text-slate-300 font-semibold block mb-1">Username:</label>
                 <input
                   type="text"
                   required
-                  placeholder="যেমন: player10"
+                  placeholder="e.g. player10"
                   value={newUsername}
                   onChange={(e) => setNewUsername(e.target.value)}
                   className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500"
@@ -994,7 +1269,7 @@ export default function SuperAdminApp({ onBack }) {
               </div>
 
               <div>
-                <label className="text-slate-300 font-semibold block mb-1">ইমেইল:</label>
+                <label className="text-slate-300 font-semibold block mb-1">Email:</label>
                 <input
                   type="email"
                   required
@@ -1006,7 +1281,7 @@ export default function SuperAdminApp({ onBack }) {
               </div>
 
               <div>
-                <label className="text-slate-300 font-semibold block mb-1">মোবাইল নম্বর (বিকাশ/নগদ):</label>
+                <label className="text-slate-300 font-semibold block mb-1">Mobile Number (bKash/Nagad):</label>
                 <input
                   type="tel"
                   placeholder="01XXXXXXXXX"
@@ -1018,18 +1293,18 @@ export default function SuperAdminApp({ onBack }) {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-slate-300 font-semibold block mb-1">পাসওয়ার্ড:</label>
+                  <label className="text-slate-300 font-semibold block mb-1">Password:</label>
                   <input
                     type="password"
                     required
-                    placeholder="পাসওয়ার্ড লিখুন"
+                    placeholder="Enter password"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500"
                   />
                 </div>
                 <div>
-                  <label className="text-slate-300 font-semibold block mb-1">প্রারম্ভিক ব্যালেন্স (৳):</label>
+                  <label className="text-slate-300 font-semibold block mb-1">Initial Balance (BDT):</label>
                   <input
                     type="number"
                     min="0"
@@ -1050,7 +1325,7 @@ export default function SuperAdminApp({ onBack }) {
                   className="rounded bg-slate-950 border-slate-800 text-amber-500 focus:ring-0 cursor-pointer"
                 />
                 <label htmlFor="isAdminCheckbox" className="text-slate-300 cursor-pointer">
-                  অ্যাডমিন পারমিশন দিন (Is Admin)
+                  Grant Admin Permission (Is Admin)
                 </label>
               </div>
 
@@ -1060,14 +1335,14 @@ export default function SuperAdminApp({ onBack }) {
                   onClick={() => setShowCreateUserModal(false)}
                   className="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-300 font-bold transition cursor-pointer"
                 >
-                  বাতিল
+                  Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={createUserLoading}
                   className="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black shadow-lg transition cursor-pointer"
                 >
-                  {createUserLoading ? 'তৈরি হচ্ছে...' : 'ইউজার তৈরি করুন'}
+                  {createUserLoading ? 'Creating...' : 'Create User'}
                 </button>
               </div>
             </form>

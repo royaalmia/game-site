@@ -1,7 +1,9 @@
 const fs = require('fs');
 const path = require('path');
 
-const DB_FILE = path.join(__dirname, '..', 'data', 'database.json');
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
+const DB_FILE = path.join(DATA_DIR, 'database.json');
+const BACKUP_FILE = path.join(DATA_DIR, 'database.backup.json');
 
 const defaultData = {
   users: [],
@@ -20,12 +22,18 @@ const defaultData = {
     maxStake: 10000,
     turnTimeLimit: 20,
     maintenanceMode: false,
-    announcement: '🔥 স্বাগতম লুডু স্টার প্রো-তে! বন্ধুদের ইনভাইট করলেই পাচ্ছেন ১০৳ বোনাস!',
+    autoApproveDeposits: false,
+    announcement: 'Welcome to LuduStar Pro! Invite friends and earn 10 BDT instant bonus!',
     supportPhone: '01700-000000',
     paymentNumbers: {
       bKash: '01711-000000 (Personal Send Money)',
       Nagad: '01811-000000 (Personal Send Money)',
       Rocket: '01911-000000 (Personal Send Money)'
+    },
+    paymentLogos: {
+      bKash: '',
+      Nagad: '',
+      Rocket: ''
     },
     gamesEnabled: {
       ludo: true,
@@ -33,6 +41,13 @@ const defaultData = {
       carrom: true,
       super_ace: true,
       aviator: true
+    },
+    gameStatuses: {
+      ludo: 'on',
+      chess: 'on',
+      carrom: 'on',
+      super_ace: 'on',
+      aviator: 'on'
     },
     casinoRtp: {
       superAceWinPercent: 65,
@@ -53,7 +68,11 @@ class Database {
       fs.mkdirSync(dir, { recursive: true });
     }
     if (!fs.existsSync(DB_FILE)) {
-      fs.writeFileSync(DB_FILE, JSON.stringify(defaultData, null, 2), 'utf-8');
+      if (fs.existsSync(BACKUP_FILE)) {
+        fs.copyFileSync(BACKUP_FILE, DB_FILE);
+      } else {
+        fs.writeFileSync(DB_FILE, JSON.stringify(defaultData, null, 2), 'utf-8');
+      }
     }
   }
 
@@ -63,7 +82,16 @@ class Database {
       const parsed = JSON.parse(content);
       return { ...defaultData, ...parsed };
     } catch (err) {
-      console.error('Error reading database, creating fresh one:', err);
+      console.error('Error reading database, checking backup:', err);
+      try {
+        if (fs.existsSync(BACKUP_FILE)) {
+          const backupContent = fs.readFileSync(BACKUP_FILE, 'utf-8');
+          const parsedBackup = JSON.parse(backupContent);
+          return { ...defaultData, ...parsedBackup };
+        }
+      } catch (backupErr) {
+        console.error('Backup recovery failed:', backupErr);
+      }
       return { ...defaultData };
     }
   }
@@ -71,11 +99,30 @@ class Database {
   save() {
     try {
       const tempPath = `${DB_FILE}.tmp`;
-      fs.writeFileSync(tempPath, JSON.stringify(this.data, null, 2), 'utf-8');
+      const payload = JSON.stringify(this.data, null, 2);
+      fs.writeFileSync(tempPath, payload, 'utf-8');
       fs.renameSync(tempPath, DB_FILE);
+      // Maintain rolling backup so user records are never lost on write interruption
+      if (this.data.users && this.data.users.length > 0) {
+        fs.writeFileSync(BACKUP_FILE, payload, 'utf-8');
+      }
     } catch (err) {
       console.error('Error writing database:', err);
     }
+  }
+
+  exportBackup() {
+    this.data = this.load();
+    return this.data;
+  }
+
+  importBackup(backupData) {
+    if (!backupData || !Array.isArray(backupData.users)) {
+      throw new Error('Invalid backup format.');
+    }
+    this.data = { ...defaultData, ...backupData };
+    this.save();
+    return { users: this.data.users.length, transactions: (this.data.transactions || []).length };
   }
 
   // --- Users ---
@@ -345,6 +392,7 @@ class Database {
       ...defaultData.game_settings,
       ...gs,
       gamesEnabled: { ...defaultData.game_settings.gamesEnabled, ...(gs.gamesEnabled || {}) },
+      gameStatuses: { ...defaultData.game_settings.gameStatuses, ...(gs.gameStatuses || {}) },
       casinoRtp: { ...defaultData.game_settings.casinoRtp, ...(gs.casinoRtp || {}) }
     };
   }
@@ -355,6 +403,7 @@ class Database {
       ...current,
       ...updates,
       gamesEnabled: { ...current.gamesEnabled, ...(updates.gamesEnabled || {}) },
+      gameStatuses: { ...current.gameStatuses, ...(updates.gameStatuses || {}) },
       casinoRtp: { ...current.casinoRtp, ...(updates.casinoRtp || {}) }
     };
     this.save();

@@ -320,13 +320,15 @@ router.get('/settings', (req, res) => {
 
 router.put('/settings', (req, res) => {
   try {
-    const { commissionRate, minStake, maxStake, turnTimeLimit, gamesEnabled, casinoRtp, announcement, paymentNumbers } = req.body;
+    const { commissionRate, minStake, maxStake, turnTimeLimit, gamesEnabled, gameStatuses, autoApproveDeposits, casinoRtp, announcement, paymentNumbers, paymentLogos } = req.body;
     const updates = {};
     if (commissionRate !== undefined) updates.commissionRate = parseFloat(commissionRate);
     if (minStake !== undefined) updates.minStake = parseFloat(minStake);
     if (maxStake !== undefined) updates.maxStake = parseFloat(maxStake);
     if (turnTimeLimit !== undefined) updates.turnTimeLimit = parseInt(turnTimeLimit);
     if (gamesEnabled !== undefined) updates.gamesEnabled = gamesEnabled;
+    if (gameStatuses !== undefined) updates.gameStatuses = gameStatuses;
+    if (autoApproveDeposits !== undefined) updates.autoApproveDeposits = Boolean(autoApproveDeposits);
     if (casinoRtp !== undefined) {
       updates.casinoRtp = {
         superAceWinPercent: Math.min(98, Math.max(5, parseFloat(casinoRtp.superAceWinPercent ?? 65))),
@@ -335,16 +337,41 @@ router.put('/settings', (req, res) => {
     }
     if (announcement !== undefined) updates.announcement = announcement;
     if (paymentNumbers !== undefined) updates.paymentNumbers = paymentNumbers;
+    if (paymentLogos !== undefined) updates.paymentLogos = paymentLogos;
 
     const updated = db.updateSettings(updates);
     db.createAuditLog({
       action: 'Settings Updated',
-      target: 'Platform Settings, Commission & Game Win %',
+      target: 'Platform Settings, Game Modes & Win %',
       admin: req.user.username,
       details: `Commission: ${(updated.commissionRate * 100).toFixed(0)}% | Super Ace Win%: ${updated.casinoRtp?.superAceWinPercent}% | Aviator Win%: ${updated.casinoRtp?.aviatorWinPercent}%`
     });
 
     res.json({ success: true, settings: updated });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Database Backup & Restore (Prevents losing any user)
+router.get('/backup', (req, res) => {
+  try {
+    res.json({ success: true, backup: db.exportBackup() });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.post('/restore', (req, res) => {
+  try {
+    const result = db.importBackup(req.body.backup);
+    db.createAuditLog({
+      action: 'Database Restored',
+      target: `${result.users} users restored`,
+      admin: req.user.username,
+      details: 'Manual JSON backup restore'
+    });
+    res.json({ success: true, ...result });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }

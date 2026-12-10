@@ -270,7 +270,7 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
 
     const usingFreeSpin = forceFreeSpin || freeSpinsLeft > 0;
     if (!usingFreeSpin && balance < betAmount) {
-      setErrorMsg('পর্যাপ্ত ব্যালেন্স নেই! অনুগ্রহ করে রিচার্জ করুন।');
+      setErrorMsg('Insufficient balance! Please deposit funds.');
       setAutoSpin(false);
       return;
     }
@@ -309,7 +309,7 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
           setWinningCells(casc.winningPositions);
           runningWin = +(runningWin + casc.stepWin).toFixed(2);
           setLastWin(runningWin);
-          setBannerMsg(`কম্বো x${casc.multiplier}! +${casc.stepWin.toFixed(2)} ৳`);
+          setBannerMsg(`Combo x${casc.multiplier}! +${casc.stepWin.toFixed(2)} BDT`);
 
           if (casc.goldToWild && casc.goldToWild.length > 0) {
             sound.playGoldenWild();
@@ -333,10 +333,10 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
         if (res.totalWin >= betAmount * 3) {
           sound.playWin();
           confetti({ particleCount: 90, spread: 75, origin: { y: 0.65 } });
-          setBannerMsg(`🎉 মেগা উইন! +${res.totalWin.toFixed(2)} ৳`);
+          setBannerMsg(`🎉 MEGA WIN! +${res.totalWin.toFixed(2)} BDT`);
         } else {
           sound.playCashout();
-          setBannerMsg(`✨ জিতেছেন +${res.totalWin.toFixed(2)} ৳`);
+          setBannerMsg(`✨ WON +${res.totalWin.toFixed(2)} BDT`);
         }
       }
 
@@ -344,7 +344,7 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
         sound.playWin();
         confetti({ particleCount: 120, spread: 90, origin: { y: 0.6 } });
         setFreeSpinsLeft((prev) => prev + res.freeSpinsWon);
-        setBannerMsg(`👑 ৩+ স্ক্যাটার! ${res.freeSpinsWon}টি ফ্রি স্পিন!`);
+        setBannerMsg(`👑 3+ SCATTERS! ${res.freeSpinsWon} FREE SPINS!`);
       }
 
       if (autoSpinRef.current) {
@@ -355,7 +355,7 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
     } catch (err) {
       setIsSpinning(false);
       setAutoSpin(false);
-      setErrorMsg(err.message || 'স্পিন করতে সমস্যা হয়েছে');
+      setErrorMsg(err.message || 'Failed to spin. Please try again.');
       if (onBalanceChange) onBalanceChange();
     }
   };
@@ -375,7 +375,7 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
           }}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4" /> ব্যাক
+          <ArrowLeft className="w-4 h-4" /> Back
         </button>
 
         {/* JILI SuperAce Crown Emblem */}
@@ -405,7 +405,7 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
         <div className="flex flex-col items-center mb-2.5">
           {isFreeSpinMode && (
             <div className="mb-1.5 px-3 py-0.5 rounded-full bg-gradient-to-r from-rose-600 to-amber-500 text-white text-[11px] font-black animate-pulse shadow">
-              🔥 ফ্রি স্পিন বাকি: {freeSpinsLeft}
+              🔥 Free Spins Left: {freeSpinsLeft}
             </div>
           )}
           <div className="w-full bg-gradient-to-b from-[#4a250b] via-[#2b1405] to-[#1a0b02] border-2 border-[#d99b38] rounded-2xl py-1.5 px-4 flex items-center justify-around shadow-[inset_0_2px_6px_rgba(0,0,0,0.8)]">
@@ -426,7 +426,7 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
             })}
           </div>
           <span className="text-[10px] text-amber-200/85 mt-1 font-medium">
-            গোল্ডেন কার্ড মিললেই WILD-এ রূপান্তর ও কম্বো মাল্টিপ্লায়ার!
+            Golden Cards transform into WILD with Combo Multipliers!
           </span>
         </div>
 
@@ -455,7 +455,7 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
               {bannerMsg}
             </span>
           ) : (
-            <span className="text-[11px] text-amber-200/60">স্পিন বাটনে চাপ দিয়ে খেলা শুরু করুন</span>
+            <span className="text-[11px] text-amber-200/60">Press Spin to start playing</span>
           )}
         </div>
 
@@ -465,12 +465,12 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
             onClick={() => onOpenWallet && onOpenWallet({ tab: 'deposit' })}
             className="bg-[#120b05]/90 border border-[#b47b2b]/50 rounded-2xl px-3 py-2 flex flex-col cursor-pointer hover:border-amber-400 transition"
           >
-            <span className="text-[10px] text-amber-200/70">ব্যালেন্স</span>
-            <span className="text-sm font-black font-mono text-emerald-400">{balance.toFixed(2)} ৳</span>
+            <span className="text-[10px] text-amber-200/70">Balance</span>
+            <span className="text-sm font-black font-mono text-emerald-400">{balance.toFixed(2)} BDT</span>
           </div>
           <div className="bg-[#120b05]/90 border border-[#b47b2b]/50 rounded-2xl px-3 py-2 flex flex-col text-right">
-            <span className="text-[10px] text-amber-200/70">মোট জয়</span>
-            <span className="text-sm font-black font-mono text-amber-400">{lastWin.toFixed(2)} ৳</span>
+            <span className="text-[10px] text-amber-200/70">Total Win</span>
+            <span className="text-sm font-black font-mono text-amber-400">{lastWin.toFixed(2)} BDT</span>
           </div>
         </div>
 
@@ -486,8 +486,8 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
               -
             </button>
             <div className="px-1.5 text-center min-w-[50px]">
-              <span className="text-[9px] text-amber-200/60 block leading-none">বাজি</span>
-              <span className="text-xs font-black text-amber-400 font-mono">{betAmount} ৳</span>
+              <span className="text-[9px] text-amber-200/60 block leading-none">Bet</span>
+              <span className="text-xs font-black text-amber-400 font-mono">{betAmount} BDT</span>
             </div>
             <button
               onClick={() => setBetIndex((i) => Math.min(BET_OPTIONS.length - 1, i + 1))}
@@ -502,7 +502,7 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => setTurboMode(!turboMode)}
-              title="টার্বো"
+              title="Turbo"
               className={`p-2 rounded-xl border text-xs font-bold transition cursor-pointer ${
                 turboMode
                   ? 'bg-amber-500/25 border-amber-400 text-amber-300'
@@ -514,7 +514,7 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
 
             <button
               onClick={() => setAutoSpin(!autoSpin)}
-              title="অটো স্পিন"
+              title="Auto Spin"
               className={`px-2.5 py-2 rounded-xl border text-[11px] font-bold transition cursor-pointer flex items-center gap-1 ${
                 autoSpin
                   ? 'bg-emerald-500/25 border-emerald-400 text-emerald-300'
@@ -522,7 +522,7 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
               }`}
             >
               <RotateCw className={`w-3.5 h-3.5 ${autoSpin ? 'animate-spin' : ''}`} />
-              <span>অটো</span>
+              <span>Auto</span>
             </button>
           </div>
 
@@ -537,7 +537,7 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
             }`}
           >
             <RotateCw className={`w-5 h-5 stroke-[2.8] ${isSpinning ? 'animate-spin' : ''}`} />
-            <span className="leading-none mt-0.5">{isFreeSpinMode ? 'ফ্রি' : 'স্পিন'}</span>
+            <span className="leading-none mt-0.5">{isFreeSpinMode ? 'FREE' : 'SPIN'}</span>
           </button>
         </div>
       </div>

@@ -32,10 +32,24 @@ router.get('/me', authService.authMiddleware, (req, res) => {
 
 router.put('/profile', authService.authMiddleware, (req, res) => {
   try {
-    const { phone, avatar } = req.body;
+    const { phone, avatar, withdrawMethod, withdrawNumber } = req.body;
     const updates = {};
-    if (phone !== undefined) updates.phone = phone;
+    if (phone !== undefined) updates.phone = String(phone).trim();
     if (avatar !== undefined) updates.avatar = avatar;
+    if (withdrawMethod !== undefined) {
+      const allowed = ['bKash', 'Nagad', 'Rocket'];
+      if (!allowed.includes(withdrawMethod)) {
+        return res.status(400).json({ error: 'Invalid withdrawal method.' });
+      }
+      updates.withdrawMethod = withdrawMethod;
+    }
+    if (withdrawNumber !== undefined) {
+      const cleanNum = String(withdrawNumber).trim();
+      if (cleanNum && !/^01[3-9]\d{8}$/.test(cleanNum)) {
+        return res.status(400).json({ error: 'Please enter a valid 11-digit mobile number (e.g., 017XXXXXXXX).' });
+      }
+      updates.withdrawNumber = cleanNum;
+    }
 
     const updatedUser = db.updateUser(req.user.id, updates);
     const { passwordHash: _, ...safeUser } = updatedUser;

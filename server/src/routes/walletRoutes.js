@@ -7,6 +7,7 @@ const db = require('../db');
 router.get('/summary', authMiddleware, (req, res) => {
   const user = db.findUserById(req.user.id);
   const transactions = db.getTransactions({ userId: req.user.id });
+  const settings = db.getSettings();
 
   res.json({
     balance: user.balance || 0,
@@ -14,7 +15,11 @@ router.get('/summary', authMiddleware, (req, res) => {
     totalWon: user.totalWon || 0,
     matchesPlayed: user.matchesPlayed || 0,
     matchesWon: user.matchesWon || 0,
-    recentTransactions: transactions.slice(0, 20)
+    recentTransactions: transactions.slice(0, 20),
+    paymentNumbers: settings.paymentNumbers || {},
+    paymentLogos: settings.paymentLogos || {},
+    withdrawMethod: user.withdrawMethod || 'bKash',
+    withdrawNumber: user.withdrawNumber || ''
   });
 });
 
@@ -35,7 +40,10 @@ router.post('/deposit', authMiddleware, async (req, res) => {
 
 router.post('/withdraw', authMiddleware, async (req, res) => {
   try {
-    const { method, accountNo, amount } = req.body;
+    const user = db.findUserById(req.user.id);
+    const method = req.body.method || user?.withdrawMethod || 'bKash';
+    const accountNo = req.body.accountNo || user?.withdrawNumber;
+    const { amount } = req.body;
     const trx = await wallet.requestWithdrawal(req.user.id, {
       method,
       accountNo,

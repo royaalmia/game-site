@@ -12,11 +12,11 @@ export default function MobileBottomNav({
   const t = translations[lang] || translations.bn;
 
   const tabs = [
-    { id: 'home', label: 'হোম', icon: Home, requiresAuth: false },
-    { id: 'games', label: 'গেমস', icon: Gamepad2, requiresAuth: true },
-    { id: 'friends', label: 'বন্ধুরা', icon: Users, requiresAuth: true },
-    { id: 'rank', label: 'র‍্যাঙ্ক', icon: Trophy, requiresAuth: false },
-    { id: 'profile', label: 'প্রোফাইল', icon: User, requiresAuth: true }
+    { id: 'home', label: 'Home', icon: Home, requiresAuth: false },
+    { id: 'games', label: 'Games', icon: Gamepad2, requiresAuth: true },
+    { id: 'friends', label: 'Friends', icon: Users, requiresAuth: true },
+    { id: 'rank', label: 'Rank', icon: Trophy, requiresAuth: false },
+    { id: 'profile', label: 'Profile', icon: User, requiresAuth: true }
   ];
 
   const handleTabClick = (tab) => {

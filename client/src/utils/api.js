@@ -32,9 +32,9 @@ export const apiFetch = async (endpoint, options = {}) => {
 
   if (!response.ok) {
     if (response.status === 404 || response.status === 405) {
-      throw new Error('ব্যাকএন্ড সার্ভার এখনও লাইভ করা হয়নি। দয়া করে ব্যাকএন্ড URL কনফিগার করুন।');
+      throw new Error('Backend server endpoint not found. Please ensure the backend server is updated.');
     }
-    throw new Error(data.error || `সার্ভার এরর (${response.status})`);
+    throw new Error(data.error || `Server Error (${response.status})`);
   }
 
   return data;

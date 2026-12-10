@@ -428,15 +428,15 @@ export default function LudoGameView({ match, gameState, currentUser, socket, on
             onClick={onLeave}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs font-medium transition cursor-pointer"
           >
-            <ArrowLeft className="w-4 h-4" /> ব্যাক
+            <ArrowLeft className="w-4 h-4" /> Back
           </button>
           
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1 bg-amber-500/10 border border-amber-500/30 px-3 py-1 rounded-full text-amber-400 text-xs font-semibold">
-              <Trophy className="w-3.5 h-3.5" /> মোট পুল: {match.stake * (players.length || 2)} ৳
+              <Trophy className="w-3.5 h-3.5" /> Total Pool: {match.stake * (players.length || 2)} BDT
             </div>
             <div className="flex items-center gap-1 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-full text-emerald-400 text-xs font-semibold">
-              পুরস্কার: {(match.stake * (players.length || 2) * 0.95).toFixed(0)} ৳
+              Prize: {(match.stake * (players.length || 2) * 0.95).toFixed(0)} BDT
             </div>
           </div>
 
@@ -485,9 +485,9 @@ export default function LudoGameView({ match, gameState, currentUser, socket, on
                 </div>
                 <div className="text-xs text-slate-400 flex items-center gap-1 mt-0.5">
                   {isMyTurn ? (
-                    <span className="text-amber-400 font-semibold animate-pulse">👉 আপনার চালের পালা!</span>
+                    <span className="text-amber-400 font-semibold animate-pulse">👉 Your Turn!</span>
                   ) : (
-                    <span>প্রতিপক্ষের চালের জন্য অপেক্ষা করুন...</span>
+                    <span>Waiting for opponent&apos;s move...</span>
                   )}
                 </div>
               </div>
@@ -763,13 +763,13 @@ export default function LudoGameView({ match, gameState, currentUser, socket, on
           <div className="flex items-center gap-3">
             <RealisticDice value={activeGame?.diceValue || 1} isRolling={rollingAnim} />
             <div className="flex flex-col">
-              <span className="text-[11px] text-slate-400 font-medium">ডাইস পয়েন্ট</span>
+              <span className="text-[11px] text-slate-400 font-medium">Dice Value</span>
               <span className="text-xl font-black text-amber-400 font-mono">
                 {activeGame?.diceValue ? `${activeGame.diceValue}` : '—'}
               </span>
               {activeGame?.hasRolled && isMyTurn && (
                 <span className="text-[11px] text-emerald-400 font-semibold animate-pulse">
-                  👉 চাল দিতে গুটি স্পর্শ করুন
+                  👉 Tap a token to move
                 </span>
               )}
             </div>
@@ -786,9 +786,9 @@ export default function LudoGameView({ match, gameState, currentUser, socket, on
             }`}
           >
             {rollingAnim ? (
-              <span>ডাইস ঘুরছে...</span>
+              <span>Rolling dice...</span>
             ) : (
-              <span>ডাইস রোল করুন 🎲</span>
+              <span>Roll Dice 🎲</span>
             )}
           </button>
         </div>
@@ -799,13 +799,13 @@ export default function LudoGameView({ match, gameState, currentUser, socket, on
         <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 shadow-xl flex flex-col h-[320px]">
           <div className="flex items-center gap-2 pb-2 border-b border-slate-800 text-slate-300 text-xs font-bold">
             <MessageSquare className="w-4 h-4 text-amber-400" />
-            <span>ইন-গেম চ্যাট</span>
+            <span>In-Game Chat</span>
           </div>
 
           <div className="flex-1 overflow-y-auto py-2 space-y-2 text-xs no-scrollbar">
             {chatHistory.length === 0 ? (
               <div className="text-center text-slate-500 text-[11px] py-8">
-                ম্যাচে এখনো কোনো চ্যাট হয়নি। হাই বলুন! 👋
+                No messages yet. Say Hi! 👋
               </div>
             ) : (
               chatHistory.map((m, idx) => (
@@ -820,7 +820,7 @@ export default function LudoGameView({ match, gameState, currentUser, socket, on
 
           {/* Quick Chat Presets */}
           <div className="flex gap-1 overflow-x-auto py-1 no-scrollbar border-t border-slate-800">
-            {['👋 হাই', '👏 দারুণ', '🔥 সাবাশ', '😂 হাহা'].map(text => (
+            {['👋 Hi', '👏 Nice', '🔥 Awesome', '😂 Haha'].map(text => (
               <button
                 key={text}
                 onClick={() => {
@@ -840,7 +840,7 @@ export default function LudoGameView({ match, gameState, currentUser, socket, on
           <form onSubmit={handleSendChat} className="flex gap-1.5 pt-2 border-t border-slate-800">
             <input
               type="text"
-              placeholder="মেসেজ লিখুন..."
+              placeholder="Type a message..."
               value={chatMessage}
               onChange={(e) => setChatMessage(e.target.value)}
               className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
@@ -856,14 +856,14 @@ export default function LudoGameView({ match, gameState, currentUser, socket, on
 
         {/* Game Activity Log */}
         <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 shadow-xl max-h-[220px] overflow-y-auto no-scrollbar">
-          <span className="text-xs font-bold text-slate-400 block mb-2">গেম অ্যাক্টিভিটি</span>
+          <span className="text-xs font-bold text-slate-400 block mb-2">Game Activity</span>
           <div className="space-y-1.5 text-[11px] text-slate-400">
             {activeGame?.logs?.slice(0, 10).map((log, idx) => (
               <div key={idx} className="flex items-start gap-1.5 bg-slate-950/40 p-1.5 rounded-lg border border-slate-850">
                 <span className="text-amber-400">•</span>
                 <span className="flex-1 text-slate-300">{log.text}</span>
               </div>
-            )) || <span className="text-slate-500">কোনো রেকর্ড নেই</span>}
+            )) || <span className="text-slate-500">No records yet</span>}
           </div>
         </div>
       </div>

@@ -9,8 +9,8 @@ export default function FloatingAiChat({ currentUser, onOpenAuth }) {
     {
       id: 'welcome',
       sender: 'ai',
-      text: 'আসসালামু আলাইকুম! আমি লুডুস্টার প্রো-এর স্মার্ট এআই সাপোর্ট অ্যাসিস্ট্যান্ট। আপনাকে কীভাবে সাহায্য করতে পারি?',
-      time: 'এখন'
+      text: 'Hello! I am the LuduStar Pro AI Support Assistant. How can I help you today?',
+      time: 'Now'
     }
   ]);
   const [inputText, setInputText] = useState('');
@@ -23,33 +23,33 @@ export default function FloatingAiChat({ currentUser, onOpenAuth }) {
     }
   }, [messages, isTyping, isOpen]);
 
-  // Intelligent Bengali AI Knowledge Base
+  // Intelligent English AI Knowledge Base
   const generateAiReply = (userQuery) => {
     const q = userQuery.toLowerCase();
 
-    if (q.includes('রিচার্জ') || q.includes('ডিপোজিট') || q.includes('টাকা পাঠাব') || q.includes('ব্যালেন্স')) {
-      return 'টাকা রিচার্জ করতে ওয়ালেটে গিয়ে "রিচার্জ" বাটনে ক্লিক করুন। বিকাশ, নগদ বা রকেটে দেওয়া নম্বরে সেন্ড মানি করে Transaction ID (TrxID) সাবমিট করলেই ৫ মিনিটের মধ্যে ব্যালেন্স যোগ হবে।';
+    if (q.includes('deposit') || q.includes('recharge') || q.includes('balance') || q.includes('add money')) {
+      return 'To deposit, open the Wallet and click "Deposit". Send money to the listed bKash, Nagad, or Rocket number and submit your Transaction ID (TrxID). Admin will verify and credit your balance promptly.';
     }
-    if (q.includes('উত্তোলন') || q.includes('উইথড্র') || q.includes('টাকা তুলব') || q.includes('ক্যাশআউট')) {
-      return 'টাকা তুলতে ওয়ালেট থেকে "উত্তোলন" বাটনে ক্লিক করুন। আপনার বিকাশ বা নগদ নম্বর ও টাকার পরিমাণ লিখে সাবমিট করুন। অ্যাডমিন অনুমোদনের পর সাথে সাথে আপনার নম্বরে টাকা পৌঁছে যাবে।';
+    if (q.includes('withdraw') || q.includes('cashout') || q.includes('payout')) {
+      return 'To withdraw, set your default withdrawal number in your Profile, then go to Wallet > Withdraw. Withdrawals are processed within 15–45 minutes after Admin approval.';
     }
-    if (q.includes('বোনাস') || q.includes('৫০') || q.includes('ফ্রি')) {
-      return 'নতুন একাউন্ট খুললেই সরাসরি ৫০ ৳ ফ্রি ওয়েলকাম ব্যালেন্স পাওয়া যায়! এই ৫০ ৳ দিয়ে আপনি সরাসরি লুডু, দাবা বা ক্যারাম ম্যাচ খেলে জিতে আসল টাকা ইনকাম করতে পারবেন।';
+    if (q.includes('bonus') || q.includes('50') || q.includes('free')) {
+      return 'New accounts receive a 50 BDT Welcome Bonus! You can use it immediately to play Ludo, Chess, or Carrom matches.';
     }
-    if (q.includes('লুডু') || q.includes('খেলব') || q.includes('ম্যাচ') || q.includes('ক্যারাম') || q.includes('দাবা')) {
-      return 'যেকোনো খেলা শুরু করতে হোম স্ক্রিন থেকে লুডু, দাবা বা ক্যারাম সিলেক্ট করুন। এরপর ৫০ ৳ থেকে শুরু করে আপনার পছন্দের স্টেক বেছে নিয়ে "দ্রুত খেলুন" বাটনে চাপলেই ম্যাচ শুরু হবে!';
+    if (q.includes('ludo') || q.includes('play') || q.includes('match') || q.includes('carrom') || q.includes('chess')) {
+      return 'Select Ludo, Chess, or Carrom from the Home screen, choose your entry stake, and tap "Play Quick Match" to start!';
     }
-    if (q.includes('বন্ধু') || q.includes('রুম') || q.includes('কোড')) {
-      return 'বন্ধুদের সাথে খেলতে গেম লবি থেকে "বন্ধুদের জন্য রুম তৈরি করুন" বাটনে চাপ দিয়ে রুম কোডটি বন্ধুকে শেয়ার করুন। বন্ধু কোড সাবমিট করলেই আপনারা একসাথে ম্যাচ খেলতে পারবেন।';
+    if (q.includes('friend') || q.includes('room') || q.includes('code')) {
+      return 'To play with friends, tap "Create Private Room for Friends" in the Game Lobby and share the 6-character room code.';
     }
-    if (q.includes('অভিযোগ') || q.includes('সমস্যা') || q.includes('হেল্প') || q.includes('সাহায্য')) {
-      return 'যেকোনো ব্যক্তিগত সমস্যা বা অভিযোগ জানাতে আপনার প্রোফাইল ট্যাবে যান এবং "২৪/৭ কাস্টমার সাপোর্ট ও হেল্প" এ ক্লিক করে সরাসরি সাপোর্ট টিকিট সাবমিট করুন। আমাদের টিম দ্রুত সমাধান করবে।';
+    if (q.includes('support') || q.includes('help') || q.includes('dispute') || q.includes('issue')) {
+      return 'For any account issue or match dispute, open your Profile tab and tap "24/7 Customer Support & Help" to submit a ticket.';
     }
-    if (q.includes('হ্যালো') || q.includes('হাই') || q.includes('hey') || q.includes('hello')) {
-      return 'হ্যালো! আপনাকে কীভাবে সহায়তা করতে পারি? রিচার্জ, উত্তোলন, ৫০ ৳ বোনাস বা গেম সংক্রান্ত যেকোনো প্রশ্ন করতে পারেন।';
+    if (q.includes('hello') || q.includes('hi') || q.includes('hey')) {
+      return 'Hello! How can I assist you today? Feel free to ask about deposits, withdrawals, bonuses, or game rules.';
     }
 
-    return 'ধন্যবাদ আপনার মেসেজের জন্য! আমাদের ২৪/৭ সাপোর্ট টিম ও এআই সিস্টেম সক্রিয় রয়েছে। আপনি রিচার্জ, উত্তোলন, ৫০ ৳ ওয়েলকাম বোনাস বা গেমের নিয়মাবলী সম্পর্কে যেকোনো প্রশ্ন করতে পারেন।';
+    return 'Thank you for reaching out! Our 24/7 support team is here to help. You can ask about deposits, withdrawals, room codes, or match rules.';
   };
 
   const handleSendMessage = (e) => {
@@ -85,10 +85,10 @@ export default function FloatingAiChat({ currentUser, onOpenAuth }) {
   };
 
   const quickQuestions = [
-    'টাকা রিচার্জ করব কিভাবে?',
-    '৫০ ৳ বোনাস দিয়ে কি খেলা যাবে?',
-    'উত্তোলন করার নিয়ম কি?',
-    'বন্ধুদের সাথে কিভাবে খেলব?'
+    'How do I deposit money?',
+    'How does the 50 BDT bonus work?',
+    'How long do withdrawals take?',
+    'How to play with friends?'
   ];
 
   if (isDismissed) return null;
@@ -105,7 +105,7 @@ export default function FloatingAiChat({ currentUser, onOpenAuth }) {
               sound.playClick();
               setIsDismissed(true);
             }}
-            title="লাইভ চ্যাট বন্ধ করুন (রিফ্রেশ করলে আবার আসবে)"
+            title="Close live chat"
             className="absolute -top-2 -left-2 w-5 h-5 rounded-full bg-slate-900 hover:bg-rose-600 border border-slate-700 hover:border-rose-500 text-slate-300 hover:text-white flex items-center justify-center shadow-md transition z-50 cursor-pointer"
           >
             <X className="w-3 h-3 stroke-[2.5]" />
@@ -116,7 +116,7 @@ export default function FloatingAiChat({ currentUser, onOpenAuth }) {
               sound.playClick();
               setIsOpen(true);
             }}
-            title="২৪/৭ লাইভ সাপোর্ট ও হেল্প"
+            title="24/7 Live Support & Help"
             className="group cursor-pointer transition-transform transform hover:scale-110 active:scale-95"
           >
             <div className="relative w-14 h-14 rounded-full bg-[#0b1c3d] p-1 border-2 border-cyan-400 shadow-[0_8px_20px_rgba(6,182,212,0.5)] flex items-center justify-center overflow-visible">
@@ -166,12 +166,12 @@ export default function FloatingAiChat({ currentUser, onOpenAuth }) {
               </div>
               <div>
                 <span className="text-xs font-black text-white flex items-center gap-1.5">
-                  ২৪/৭ লাইভ এআই সাপোর্ট
+                  24/7 Live AI Support
                   <span className="text-[9px] bg-cyan-500/20 text-cyan-300 px-1.5 py-0.2 rounded font-bold">
-                    সক্রিয়
+                    ONLINE
                   </span>
                 </span>
-                <span className="text-[10px] text-slate-400 block">তাৎক্ষণিক উত্তর ও সহায়তা</span>
+                <span className="text-[10px] text-slate-400 block">Instant Answers &amp; Assistance</span>
               </div>
             </div>
 
@@ -214,7 +214,7 @@ export default function FloatingAiChat({ currentUser, onOpenAuth }) {
                 <div className="w-6 h-6 rounded-full bg-cyan-500/20 border border-cyan-500/40 text-cyan-400 flex items-center justify-center shrink-0">
                   <Bot className="w-3.5 h-3.5 animate-spin" />
                 </div>
-                <span className="text-[11px] animate-pulse">সাপোর্ট অ্যাসিস্ট্যান্ট লিখছে...</span>
+                <span className="text-[11px] animate-pulse">Support assistant is typing...</span>
               </div>
             )}
             <div ref={chatBottomRef} />
@@ -239,7 +239,7 @@ export default function FloatingAiChat({ currentUser, onOpenAuth }) {
           <form onSubmit={handleSendMessage} className="p-2.5 bg-slate-950 border-t border-slate-800 flex gap-1.5">
             <input
               type="text"
-              placeholder="আপনার প্রশ্ন লিখুন..."
+              placeholder="Type your question..."
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               className="flex-1 px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"

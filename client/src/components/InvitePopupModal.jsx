@@ -52,13 +52,13 @@ export default function InvitePopupModal({ invite, onAccept, onDecline }) {
         <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 mb-5 text-xs">
           <div className="flex justify-between items-center mb-1 text-slate-400">
             <span>Match Stake:</span>
-            <span className="font-mono font-bold text-white">{invite.stake} ৳</span>
+            <span className="font-mono font-bold text-white">{invite.stake} BDT</span>
           </div>
           <div className="flex justify-between items-center border-t border-slate-800/80 pt-1.5 font-bold">
             <span className="text-emerald-400 flex items-center gap-1">
               <Trophy className="w-3.5 h-3.5" /> Winner Takes:
             </span>
-            <span className="font-mono text-emerald-400 text-sm">+{invite.payout} ৳</span>
+            <span className="font-mono text-emerald-400 text-sm">+{invite.payout} BDT</span>
           </div>
         </div>
 

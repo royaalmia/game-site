@@ -118,7 +118,7 @@ export default function LeaderboardModal({ isOpen, onClose }) {
 
                     <div className="text-right">
                       <span className="font-mono font-black text-amber-400 text-sm block">
-                        {(player.totalWon || 0).toFixed(0)} ৳
+                        {(player.totalWon || 0).toFixed(0)} BDT
                       </span>
                       <span className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">
                         Total Profit

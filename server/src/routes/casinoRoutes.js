@@ -17,6 +17,13 @@ router.get('/config', (req, res) => {
       super_ace: true,
       aviator: true
     },
+    gameStatuses: settings.gameStatuses || {
+      ludo: 'on',
+      chess: 'on',
+      carrom: 'on',
+      super_ace: 'on',
+      aviator: 'on'
+    },
     minBet: 10,
     maxBet: settings.maxStake || 10000
   });
@@ -30,19 +37,23 @@ router.post('/super-ace/spin', authMiddleware, (req, res) => {
     const isFreeSpin = Boolean(req.body.isFreeSpin);
 
     if (!betAmount || betAmount < 5 || betAmount > 10000) {
-      return res.status(400).json({ error: 'বাজির পরিমাণ ৫ ৳ থেকে ১০,০০০ ৳ এর মধ্যে হতে হবে।' });
+      return res.status(400).json({ error: 'Bet amount must be between 5 and 10,000 BDT.' });
     }
 
     const user = db.findUserById(userId);
-    if (!user) return res.status(404).json({ error: 'ইউজার পাওয়া যায়নি।' });
+    if (!user) return res.status(404).json({ error: 'User not found.' });
 
     const settings = db.getSettings();
-    if (settings.gamesEnabled?.super_ace === false) {
-      return res.status(403).json({ error: 'সুপার এস গেমটি বর্তমানে বন্ধ আছে।' });
+    const saStatus = settings.gameStatuses?.super_ace || (settings.gamesEnabled?.super_ace === false ? 'off' : 'on');
+    if (saStatus === 'off') {
+      return res.status(403).json({ error: 'Super Ace is currently disabled by Admin.' });
+    }
+    if (saStatus === 'maintenance') {
+      return res.status(503).json({ error: 'Super Ace is currently under maintenance. Please try again later.' });
     }
 
     if (!isFreeSpin && (user.balance || 0) < betAmount) {
-      return res.status(400).json({ error: 'পর্যাপ্ত ব্যালেন্স নেই! অনুগ্রহ করে রিচার্জ করুন।' });
+      return res.status(400).json({ error: 'Insufficient balance! Please deposit to continue.' });
     }
 
     const adminWinPercent = settings.casinoRtp?.superAceWinPercent ?? 65;
@@ -89,7 +100,7 @@ router.post('/super-ace/spin', authMiddleware, (req, res) => {
     });
   } catch (err) {
     console.error('Super Ace Spin Error:', err);
-    res.status(500).json({ error: 'স্পিন প্রসেস করতে সমস্যা হয়েছে।' });
+    res.status(500).json({ error: 'Failed to process spin.' });
   }
 });
 

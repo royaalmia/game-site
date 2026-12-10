@@ -179,23 +179,31 @@ class AviatorEngine {
   }
 
   placeBet(userId, slot, amount, autoCashout = null) {
+    const settings = db.getSettings();
+    const avStatus = settings.gameStatuses?.aviator || 'on';
+    if (avStatus === 'off') {
+      throw new Error('Aviator is currently disabled by Admin.');
+    }
+    if (avStatus === 'maintenance') {
+      throw new Error('Aviator is currently under maintenance. Please try again later.');
+    }
     if (this.phase !== 'waiting') {
-      throw new Error('অপেক্ষা করুন! পরবর্তী রাউন্ড শুরু হলে বাজি ধরুন।');
+      throw new Error('Please wait for the next round to place your bet.');
     }
     amount = parseFloat(amount);
     if (!amount || amount < 10 || amount > 10000) {
-      throw new Error('বাজির পরিমাণ ১০ ৳ থেকে ১০,০০০ ৳ এর মধ্যে হতে হবে।');
+      throw new Error('Bet amount must be between 10 and 10,000 BDT.');
     }
 
     const existing = this.activeBets.find(b => b.userId === userId && b.slot === slot);
     if (existing) {
-      throw new Error('এই স্লটে ইতিমধ্যে বাজি ধরা হয়েছে।');
+      throw new Error('You already placed a bet in this slot.');
     }
 
     const user = db.findUserById(userId);
-    if (!user) throw new Error('ইউজার পাওয়া যায়নি।');
+    if (!user) throw new Error('User not found.');
     if ((user.balance || 0) < amount) {
-      throw new Error('পর্যাপ্ত ব্যালেন্স নেই! অনুগ্রহ করে রিচার্জ করুন।');
+      throw new Error('Insufficient balance! Please deposit funds.');
     }
 
     // Deduct balance & record wager in user's casinoStats
@@ -235,10 +243,10 @@ class AviatorEngine {
 
   cancelBet(userId, slot) {
     if (this.phase !== 'waiting') {
-      throw new Error('ফ্লাইট শুরু হয়ে যাওয়ায় বাজি বাতিল করা যাবে না।');
+      throw new Error('Cannot cancel bet after flight has started.');
     }
     const idx = this.activeBets.findIndex(b => b.userId === userId && b.slot === slot);
-    if (idx === -1) throw new Error('কোনো সক্রিয় বাজি পাওয়া যায়নি।');
+    if (idx === -1) throw new Error('No active bet found.');
 
     const bet = this.activeBets[idx];
     this.activeBets.splice(idx, 1);
@@ -265,16 +273,16 @@ class AviatorEngine {
 
   processCashout(userId, slot, forcedMult = null) {
     if (this.phase !== 'flying') {
-      throw new Error('বিমান এখন উড়ছে না!');
+      throw new Error('Plane is not flying right now.');
     }
     const bet = this.activeBets.find(b => b.userId === userId && b.slot === slot && !b.cashedOut);
     if (!bet) {
-      throw new Error('ক্যাশ আউট করার মতো কোনো সক্রিয় বাজি নেই।');
+      throw new Error('No active bet to cash out.');
     }
 
     const mult = forcedMult || this.multiplier;
     if (mult >= this.crashPoint) {
-      throw new Error('দুঃখিত, বিমান উড়ে গেছে!');
+      throw new Error('Sorry, the plane flew away!');
     }
 
     const winAmount = +(bet.amount * mult).toFixed(2);

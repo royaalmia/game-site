@@ -143,7 +143,7 @@ export default function DisputesModal({ isOpen, onClose, currentUser }) {
               </div>
 
               <div>
-                <label className="text-slate-400 font-semibold block mb-1">Description (বিস্তারিত বিবরণ)</label>
+                <label className="text-slate-400 font-semibold block mb-1">Description</label>
                 <textarea
                   required
                   rows={4}

@@ -26,7 +26,14 @@ import { apiFetch, getSocket, setAuthToken } from './utils/api';
 import { translations } from './utils/i18n';
 
 export default function App() {
-  const [lang, setLang] = useState(() => localStorage.getItem('ludu_lang') || 'bn');
+  const [lang, setLang] = useState('en');
+  const [gameStatuses, setGameStatuses] = useState({
+    ludo: 'on',
+    chess: 'on',
+    carrom: 'on',
+    super_ace: 'on',
+    aviator: 'on'
+  });
   const [currentUser, setCurrentUser] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem('ludu_user') || 'null');
@@ -114,7 +121,7 @@ export default function App() {
         setDeferredPrompt(null);
       }
     } else {
-      alert('মোবাইলে ইনস্টল করতে ব্রাউজারের থ্রি-ডট (⋮) মেনু থেকে "Install app" বা "Add to Home screen" চাপুন।');
+      alert('To install on mobile, open your browser menu (⋮) and tap "Install app" or "Add to Home screen".');
     }
   };
 
@@ -182,6 +189,17 @@ export default function App() {
     }
   };
 
+  const fetchGameConfig = async () => {
+    try {
+      const res = await apiFetch('/api/casino/config');
+      if (res?.gameStatuses) {
+        setGameStatuses(res.gameStatuses);
+      }
+    } catch (err) {
+      // keep defaults
+    }
+  };
+
   useEffect(() => {
     const s = getSocket(currentUser?.id);
     setSocket(s);
@@ -191,6 +209,7 @@ export default function App() {
       fetchFriends();
     }
     fetchTournaments();
+    fetchGameConfig();
   }, [currentUser?.id]);
 
   // Global socket events
@@ -284,7 +303,7 @@ export default function App() {
       mode: '1v1',
       stake: 50
     });
-    alert(`Challenge sent to ${friend.username} for 50 ৳! Waiting for them to accept...`);
+    alert(`Challenge sent to ${friend.username} for 50 BDT! Waiting for them to accept...`);
   };
 
   const handleJoinByCodeFromHome = (code) => {
@@ -430,8 +449,18 @@ export default function App() {
                 friends={friends}
                 onlineUserIds={onlineUserIds}
                 tournaments={tournaments}
+                gameStatuses={gameStatuses}
                 lang={lang}
                 onSelectGame={(gameId) => {
+                  const status = gameStatuses?.[gameId] || 'on';
+                  if (status === 'off') {
+                    alert('This game is currently disabled by Admin.');
+                    return;
+                  }
+                  if (status === 'maintenance') {
+                    alert('This game is currently under maintenance. Please try again later.');
+                    return;
+                  }
                   if (!currentUser) {
                     handleOpenAuth('login');
                     return;
@@ -460,6 +489,7 @@ export default function App() {
                   currentUser={currentUser}
                   socket={socket}
                   initialGame={selectedGameForLobby}
+                  gameStatuses={gameStatuses}
                   onMatchStarted={handleMatchStarted}
                   onOpenWallet={handleOpenWallet}
                   onOpenAuth={handleOpenAuth}
@@ -566,16 +596,16 @@ export default function App() {
               🎁
             </div>
             <span className="inline-block px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold text-xs mb-2">
-              ওয়েলকাম বোনাস ক্রেডিট
+              Welcome Bonus Credited
             </span>
             <h3 className="text-xl font-black text-white leading-tight">
-              অভিনন্দন {welcomeBonusUser.username}!
+              Congratulations, {welcomeBonusUser.username}!
             </h3>
             <p className="text-sm text-slate-300 mt-2 leading-relaxed">
-              আপনি নতুন অ্যাকাউন্ট খোলার জন্য <span className="text-emerald-400 font-black text-base">৫০ ৳ ফ্রি ব্যালেন্স</span> পেয়েছেন!
+              You have received <span className="text-emerald-400 font-black text-base">50 BDT Free Bonus</span> for creating your new account!
             </p>
             <div className="mt-4 p-3 rounded-2xl bg-slate-950 border border-slate-800 text-xs text-slate-400">
-              এই ব্যালেন্স দিয়ে এখনই লুডু, দাবা বা ক্যারামে ৫০ ৳ এন্ট্রি ফি দিয়ে ম্যাচ খেলা শুরু করতে পারবেন।
+              Use this balance to join Ludo, Chess, or Carrom matches starting at 50 BDT entry fee.
             </div>
             <button
               onClick={() => {
@@ -584,7 +614,7 @@ export default function App() {
               }}
               className="w-full mt-5 py-3.5 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-sm rounded-2xl shadow-xl glow-gold transition cursor-pointer"
             >
-              এখনই গেম খেলুন (৫০ ৳ দিয়ে শুরু) ➔
+              Play Now (Start with 50 BDT) →
             </button>
           </div>
         </div>

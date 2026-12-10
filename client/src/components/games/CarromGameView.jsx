@@ -89,7 +89,7 @@ export default function CarromGameView({ match, gameState, currentUser, socket, 
             onClick={onLeave}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/80 border border-amber-900/50 text-slate-300 text-xs font-bold hover:bg-slate-800 transition"
           >
-            <ArrowLeft className="w-4 h-4" /> প্রস্থান
+            <ArrowLeft className="w-4 h-4" /> Exit
           </button>
           <div className="flex items-center gap-1.5 font-mono text-xs px-3 py-1 rounded-xl bg-slate-900/90 text-amber-400 border border-amber-800/40 font-bold shadow-md">
             <Clock className="w-3.5 h-3.5" /> {timeLeft}s
@@ -129,10 +129,10 @@ export default function CarromGameView({ match, gameState, currentUser, socket, 
               🪙🪙
             </div>
             <span className="text-lg sm:text-xl font-black text-amber-300 font-mono tracking-tight drop-shadow-md">
-              {match.stake * 2} ৳
+              {match.stake * 2} BDT
             </span>
             <span className="text-[10px] text-amber-400/80 font-bold uppercase tracking-wider">
-              বোর্ড প্রাইজ
+              Board Prize
             </span>
           </div>
 
@@ -351,7 +351,7 @@ export default function CarromGameView({ match, gameState, currentUser, socket, 
           <div className="grid grid-cols-2 gap-3">
             <div>
               <div className="flex justify-between text-[11px] text-slate-400 mb-0.5 font-bold">
-                <span>লক্ষ্য এঙ্গেল</span>
+                <span>Aim Angle</span>
                 <span className="text-amber-400 font-mono">{angle}°</span>
               </div>
               <input
@@ -367,7 +367,7 @@ export default function CarromGameView({ match, gameState, currentUser, socket, 
 
             <div>
               <div className="flex justify-between text-[11px] text-slate-400 mb-0.5 font-bold">
-                <span>স্ট্রাইক পাওয়ার</span>
+                <span>Strike Power</span>
                 <span className="text-emerald-400 font-mono">{power}%</span>
               </div>
               <input
@@ -391,7 +391,7 @@ export default function CarromGameView({ match, gameState, currentUser, socket, 
                 : 'bg-slate-800 text-slate-500 cursor-not-allowed opacity-60'
             }`}
           >
-            <Zap className="w-4 h-4" /> {isMyTurn ? 'স্ট্রাইক করুন! ➔' : 'প্রতিপক্ষের চালের জন্য অপেক্ষা করুন...'}
+            <Zap className="w-4 h-4" /> {isMyTurn ? 'Strike Now! →' : 'Waiting for opponent...'}
           </button>
         </div>
       </div>
@@ -400,7 +400,7 @@ export default function CarromGameView({ match, gameState, currentUser, socket, 
       <div className="w-full max-w-[440px] lg:w-72 mt-3 lg:mt-0">
         <div className="bg-slate-950/80 border border-slate-800 rounded-2xl flex flex-col h-64 shadow-lg overflow-hidden">
           <div className="px-3 py-2 border-b border-slate-800 bg-slate-900/60 flex items-center justify-between text-xs font-bold text-slate-300">
-            <span className="flex items-center gap-1.5"><Sparkles className="w-3.5 h-3.5 text-amber-400" /> লাইভ চ্যাট</span>
+            <span className="flex items-center gap-1.5"><Sparkles className="w-3.5 h-3.5 text-amber-400" /> Live Chat</span>
             <span className="text-[10px] text-emerald-400 font-mono">LIVE</span>
           </div>
 

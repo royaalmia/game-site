@@ -219,7 +219,7 @@ function AviatorFlightCanvas({ phase, multiplier, crashPoint, waitTimeLeft, bets
         {phase === 'waiting' && (
           <div className="text-center space-y-2 px-6">
             <span className="text-xs font-bold uppercase tracking-widest text-amber-400 block">
-              পরবর্তী রাউন্ড শুরু হচ্ছে
+              Starting next round
             </span>
             <span className="text-3xl font-black font-mono text-white block">{waitTimeLeft}s</span>
             <div className="w-44 h-1.5 bg-slate-800 rounded-full overflow-hidden mx-auto">
@@ -240,7 +240,7 @@ function AviatorFlightCanvas({ phase, multiplier, crashPoint, waitTimeLeft, bets
         {phase === 'crashed' && (
           <div className="text-center">
             <span className="text-sm font-black uppercase tracking-wider text-rose-400 block mb-1">
-              বিমান উড়ে গেছে!
+              Flew Away!
             </span>
             <span className="text-5xl sm:text-6xl font-black font-mono text-[#e11d48] drop-shadow-[0_0_24px_rgba(225,29,72,0.8)]">
               {Number(crashPoint || multiplier).toFixed(2)}x
@@ -296,35 +296,35 @@ function BetPanel({
   };
 
   let btnClass = 'bg-gradient-to-b from-[#2ecc71] to-[#218838] hover:brightness-110 text-white shadow-[0_0_18px_rgba(40,167,69,0.45)] border border-emerald-400/50';
-  let btnTopText = 'বাজি ধরুন';
-  let btnSubText = `${amount.toFixed(2)} ৳`;
+  let btnTopText = 'Place Bet';
+  let btnSubText = `${amount.toFixed(2)} BDT`;
   let disabled = false;
 
   if (phase === 'waiting' && myBet) {
     btnClass = 'bg-gradient-to-b from-rose-500 to-rose-700 hover:brightness-110 text-white shadow-[0_0_15px_rgba(225,29,72,0.45)]';
-    btnTopText = 'বাতিল করুন';
-    btnSubText = `${myBet.amount.toFixed(2)} ৳`;
+    btnTopText = 'Cancel';
+    btnSubText = `${myBet.amount.toFixed(2)} BDT`;
   } else if (phase === 'flying') {
     if (myBet && !myBet.cashedOut) {
       const liveWin = (myBet.amount * multiplier).toFixed(2);
       btnClass = 'bg-gradient-to-b from-amber-300 via-amber-500 to-orange-600 hover:brightness-110 text-slate-950 shadow-[0_0_22px_rgba(245,158,11,0.75)] animate-pulse';
-      btnTopText = 'ক্যাশ আউট';
-      btnSubText = `${liveWin} ৳`;
+      btnTopText = 'Cash Out';
+      btnSubText = `${liveWin} BDT`;
     } else if (myBet && myBet.cashedOut) {
       btnClass = 'bg-emerald-950/70 border border-emerald-500/40 text-emerald-300';
-      btnTopText = `জিতেছেন @ ${myBet.cashoutMultiplier}x`;
-      btnSubText = `+${myBet.winAmount.toFixed(2)} ৳`;
+      btnTopText = `Won @ ${myBet.cashoutMultiplier}x`;
+      btnSubText = `+${myBet.winAmount.toFixed(2)} BDT`;
       disabled = true;
     } else {
       btnClass = 'bg-[#25262c] text-slate-500 border border-[#32333b]';
-      btnTopText = 'উড়ছে...';
-      btnSubText = 'পরবর্তী রাউন্ড';
+      btnTopText = 'Flying...';
+      btnSubText = 'Next Round';
       disabled = true;
     }
   } else if (phase === 'crashed') {
     btnClass = 'bg-[#25262c] text-slate-500 border border-[#32333b]';
-    btnTopText = 'অপেক্ষা করুন';
-    btnSubText = 'নতুন রাউন্ড';
+    btnTopText = 'Please Wait';
+    btnSubText = 'New Round';
     disabled = true;
   }
 
@@ -339,7 +339,7 @@ function BetPanel({
               modeTab === 'bet' ? 'bg-[#2c2d35] text-white' : 'text-slate-400'
             }`}
           >
-            বাজি
+            Bet
           </button>
           <button
             onClick={() => setModeTab('auto')}
@@ -347,7 +347,7 @@ function BetPanel({
               modeTab === 'auto' ? 'bg-[#2c2d35] text-white' : 'text-slate-400'
             }`}
           >
-            অটো
+            Auto
           </button>
         </div>
       </div>
@@ -415,7 +415,7 @@ function BetPanel({
               onChange={(e) => setAutoCashoutEnabled(e.target.checked)}
               className="accent-emerald-500 w-4 h-4"
             />
-            <span>অটো ক্যাশ আউট</span>
+            <span>Auto Cash Out</span>
           </label>
           <div className="flex items-center gap-1 bg-[#121316] border border-[#2c2d35] rounded-full px-2.5 py-0.5">
             <input
@@ -516,7 +516,7 @@ export default function AviatorGameView({ currentUser, socket, onLeave, onBalanc
       if (userId === currentUser?.id) {
         sound.playCashout();
         confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 } });
-        setWinBanner(`🎉 ক্যাশ আউট সফল! +${winAmount.toFixed(2)} ৳ (${m}x)`);
+        setWinBanner(`🎉 Cashed Out! +${winAmount.toFixed(2)} BDT (${m}x)`);
         if (newBalance !== undefined) setBalance(newBalance);
         if (onBalanceChange) onBalanceChange();
         setTimeout(() => setWinBanner(''), 3000);
@@ -606,7 +606,7 @@ export default function AviatorGameView({ currentUser, socket, onLeave, onBalanc
             onClick={() => onOpenWallet && onOpenWallet({ tab: 'deposit' })}
             className="px-3 py-1 rounded-full bg-[#1b1c20] border border-[#2c2d35] text-xs font-mono font-black text-emerald-400 cursor-pointer"
           >
-            {balance.toFixed(2)} ৳
+            {balance.toFixed(2)} BDT
           </button>
           <button
             onClick={() => setSoundEnabled(!soundEnabled)}
@@ -677,9 +677,9 @@ export default function AviatorGameView({ currentUser, socket, onLeave, onBalanc
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-1 bg-[#121316] p-0.5 rounded-full border border-[#2c2d35]">
             {[
-              { id: 'all', label: 'সকল বাজি' },
-              { id: 'mine', label: 'আমার বাজি' },
-              { id: 'top', label: 'শীর্ষ' }
+              { id: 'all', label: 'All Bets' },
+              { id: 'mine', label: 'My Bets' },
+              { id: 'top', label: 'Top' }
             ].map((t) => (
               <button
                 key={t.id}
@@ -694,16 +694,16 @@ export default function AviatorGameView({ currentUser, socket, onLeave, onBalanc
           </div>
 
           <div className="text-right">
-            <span className="text-[10px] text-slate-400 block">মোট জয়</span>
-            <span className="text-xs font-mono font-black text-emerald-400">{totalRoundWin.toFixed(2)} ৳</span>
+            <span className="text-[10px] text-slate-400 block">Total Won</span>
+            <span className="text-xs font-mono font-black text-emerald-400">{totalRoundWin.toFixed(2)} BDT</span>
           </div>
         </div>
 
         {/* Live Progress Strip */}
         <div className="mb-2.5">
           <div className="flex items-center justify-between text-[10px] text-slate-400 mb-1">
-            <span>{cashedCount}/{bets.length} ক্যাশ আউট</span>
-            <span>লাইভ রাউন্ড</span>
+            <span>{cashedCount}/{bets.length} Cashed Out</span>
+            <span>Live Round</span>
           </div>
           <div className="w-full h-1 bg-[#121316] rounded-full overflow-hidden">
             <div
@@ -715,7 +715,7 @@ export default function AviatorGameView({ currentUser, socket, onLeave, onBalanc
 
         <div className="space-y-1 max-h-52 overflow-y-auto no-scrollbar text-xs">
           {filteredBets.length === 0 ? (
-            <div className="text-center text-slate-500 py-4 text-[11px]">কোনো বাজি নেই</div>
+            <div className="text-center text-slate-500 py-4 text-[11px]">No bets placed yet</div>
           ) : (
             filteredBets.map((b) => (
               <div
@@ -727,14 +727,14 @@ export default function AviatorGameView({ currentUser, socket, onLeave, onBalanc
                 }`}
               >
                 <span className="font-bold text-slate-300 truncate max-w-[110px]">
-                  {b.userId === currentUser?.id ? `${b.username} (আপনি)` : b.username}
+                  {b.userId === currentUser?.id ? `${b.username} (You)` : b.username}
                 </span>
-                <span className="font-mono text-slate-400">{b.amount} ৳</span>
+                <span className="font-mono text-slate-400">{b.amount} BDT</span>
                 <span className="font-mono font-bold text-sky-400">
                   {b.cashedOut ? `${b.cashoutMultiplier}x` : '—'}
                 </span>
                 <span className="font-mono font-black text-emerald-400 min-w-[60px] text-right">
-                  {b.cashedOut ? `${b.winAmount.toFixed(2)} ৳` : '—'}
+                  {b.cashedOut ? `${b.winAmount.toFixed(2)} BDT` : '—'}
                 </span>
               </div>
             ))

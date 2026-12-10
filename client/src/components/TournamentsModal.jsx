@@ -113,7 +113,7 @@ export default function TournamentsModal({ isOpen, onClose, currentUser, onJoine
                     <div className="text-right">
                       <span className="text-[10px] text-slate-400 uppercase tracking-wider block">Grand Prize Pool</span>
                       <span className="font-mono text-xl font-black text-emerald-400">
-                        {t.prizePool} ৳
+                        {t.prizePool} BDT
                       </span>
                     </div>
                   </div>
@@ -137,7 +137,7 @@ export default function TournamentsModal({ isOpen, onClose, currentUser, onJoine
 
                   <div className="flex items-center justify-between pt-2 border-t border-slate-900">
                     <span className="text-xs text-slate-400">
-                      Entry Fee: <strong className="text-white font-mono">{t.entryFee} ৳</strong>
+                      Entry Fee: <strong className="text-white font-mono">{t.entryFee} BDT</strong>
                     </span>
 
                     {isJoined ? (
@@ -150,7 +150,7 @@ export default function TournamentsModal({ isOpen, onClose, currentUser, onJoine
                         disabled={joiningId === t.id || t.status !== 'upcoming'}
                         className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-xs shadow-lg glow-gold transition disabled:opacity-50"
                       >
-                        {joiningId === t.id ? 'Joining...' : `Join for ${t.entryFee} ৳`}
+                        {joiningId === t.id ? 'Joining...' : `Join for ${t.entryFee} BDT`}
                       </button>
                     )}
                   </div>
