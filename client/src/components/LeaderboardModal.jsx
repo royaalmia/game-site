@@ -39,7 +39,7 @@ export default function LeaderboardModal({ isOpen, onClose }) {
               <h2 className="text-base font-black text-white flex items-center gap-2">
                 Hall of Fame & Leaderboard <Flame className="w-4 h-4 text-orange-500 animate-pulse" />
               </h2>
-              <span className="text-xs text-slate-400">Top earning players on LuduStar Pro</span>
+              <span className="text-xs text-slate-400">Top earning players on bd999.live</span>
             </div>
           </div>
           <button 

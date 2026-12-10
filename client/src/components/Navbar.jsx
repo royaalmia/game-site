@@ -33,9 +33,9 @@ export default function Navbar({
           </div>
           <div>
             <span className="font-black text-base sm:text-lg text-white tracking-wide block leading-none">
-              Ludu<span className="text-amber-400">Star</span> <span className="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded border border-amber-500/30 font-bold ml-0.5">PRO</span>
+              BD<span className="text-amber-400">999</span> <span className="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded border border-amber-500/30 font-bold ml-0.5">.LIVE</span>
             </span>
-            <span className="text-[10px] text-slate-400 font-medium">Real Money Gaming Arena</span>
+            <span className="text-[10px] text-slate-400 font-medium">bd999.live • Gaming Arena</span>
           </div>
         </div>
 

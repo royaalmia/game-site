@@ -1,5 +1,5 @@
 // Minimal Cache-Falling-Back-to-Network Service Worker for PWA
-const CACHE_NAME = 'ludustar-cache-v1';
+const CACHE_NAME = 'bd999-cache-v1';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

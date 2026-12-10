@@ -23,7 +23,7 @@ const defaultData = {
     turnTimeLimit: 20,
     maintenanceMode: false,
     autoApproveDeposits: false,
-    announcement: 'Welcome to LuduStar Pro! Invite friends and earn 10 BDT instant bonus!',
+    announcement: 'Welcome to bd999.live! Invite friends and earn 10 BDT instant bonus!',
     supportPhone: '01700-000000',
     paymentNumbers: {
       bKash: '01711-000000 (Personal Send Money)',

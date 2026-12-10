@@ -143,7 +143,7 @@ export default function SuperAdminApp({ onBack }) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `ludustar-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `bd999-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
       setMsg('Full database backup downloaded!');

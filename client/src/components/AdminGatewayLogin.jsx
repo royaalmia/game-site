@@ -54,7 +54,7 @@ export default function AdminGatewayLogin({ onAdminLoginSuccess, onReturnToSite 
             <ShieldCheck className="w-7 h-7" />
           </div>
           <h1 className="text-xl font-black text-white tracking-wide">
-            Super Admin Portal
+            BD999.live Admin Portal
           </h1>
           <p className="text-xs text-purple-300 font-medium mt-1">
             System Administration & Management Console

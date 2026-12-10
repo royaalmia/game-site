@@ -24,7 +24,7 @@ export default function PlayerProfileExpanded({
   const [msg, setMsg] = useState('');
   const [errMsg, setErrMsg] = useState('');
 
-  const playerId = user?.id ? `LUDU-${user.id.slice(0, 6).toUpperCase()}` : 'LUDU-849201';
+  const playerId = user?.id ? `BD999-${user.id.slice(0, 6).toUpperCase()}` : 'BD999-849201';
 
   const fetchHistory = async () => {
     setLoading(true);

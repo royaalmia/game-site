@@ -9,7 +9,7 @@ export default function FloatingAiChat({ currentUser, onOpenAuth }) {
     {
       id: 'welcome',
       sender: 'ai',
-      text: 'Hello! I am the LuduStar Pro AI Support Assistant. How can I help you today?',
+      text: 'Hello! I am the BD999.live AI Support Assistant. How can I help you today?',
       time: 'Now'
     }
   ]);
