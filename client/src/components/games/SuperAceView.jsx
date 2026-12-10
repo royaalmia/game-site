@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
-import { ArrowLeft, Volume2, VolumeX, Zap, RotateCw, Sparkles, Crown } from 'lucide-react';
+import { ArrowLeft, Volume2, VolumeX, Zap, RotateCw } from 'lucide-react';
 import { apiFetch } from '../../utils/api';
 import { sound } from '../../utils/sound';
 
@@ -39,101 +39,196 @@ const INITIAL_DEMO_GRID = [
   ]
 ];
 
+// High-Detail Vector Playing Card Artwork matching JILI Super Ace
+function CardSvgArt({ symbol, isGold }) {
+  if (symbol === 'WILD') {
+    return (
+      <svg viewBox="0 0 80 106" className="w-full h-full">
+        <defs>
+          <linearGradient id="wildBg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#fef08a" />
+            <stop offset="50%" stopColor="#f59e0b" />
+            <stop offset="100%" stopColor="#b45309" />
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="76" height="102" rx="8" fill="url(#wildBg)" stroke="#fffbeb" strokeWidth="2.5" />
+        {/* Jester Hat */}
+        <path d="M16,58 C12,38 24,22 32,34 C36,16 44,16 48,34 C56,22 68,38 64,58 Z" fill="#dc2626" stroke="#fef08a" strokeWidth="2" />
+        <path d="M28,58 C32,34 40,20 40,20 C40,20 48,34 52,58 Z" fill="#facc15" />
+        <circle cx="16" cy="30" r="4.5" fill="#fef08a" />
+        <circle cx="40" cy="18" r="5" fill="#fef08a" />
+        <circle cx="64" cy="30" r="4.5" fill="#fef08a" />
+        {/* Banner */}
+        <rect x="8" y="64" width="64" height="22" rx="5" fill="#7f1d1d" stroke="#fde047" strokeWidth="2" />
+        <text x="40" y="79" textAnchor="middle" fill="#fef08a" fontSize="14" fontWeight="900" fontFamily="serif">
+          WILD
+        </text>
+      </svg>
+    );
+  }
+
+  if (symbol === 'SCATTER') {
+    return (
+      <svg viewBox="0 0 80 106" className="w-full h-full">
+        <defs>
+          <linearGradient id="scatBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#991b1b" />
+            <stop offset="100%" stopColor="#450a0a" />
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="76" height="102" rx="8" fill="url(#scatBg)" stroke="#fbbf24" strokeWidth="3" />
+        {/* Royal Gold Crown */}
+        <path d="M14,62 L18,30 L32,46 L40,24 L48,46 L62,30 L66,62 Z" fill="#fbbf24" stroke="#fef9c3" strokeWidth="1.5" />
+        <circle cx="18" cy="28" r="3.5" fill="#fef08a" />
+        <circle cx="40" cy="22" r="4.5" fill="#fef08a" />
+        <circle cx="62" cy="28" r="3.5" fill="#fef08a" />
+        <circle cx="40" cy="48" r="4" fill="#ef4444" stroke="#fef08a" strokeWidth="1" />
+        <rect x="6" y="68" width="68" height="20" rx="5" fill="#b45309" stroke="#fde047" strokeWidth="1.5" />
+        <text x="40" y="82" textAnchor="middle" fill="#ffffff" fontSize="10.5" fontWeight="900" letterSpacing="0.5">
+          SCATTER
+        </text>
+      </svg>
+    );
+  }
+
+  const cardFill = isGold ? 'url(#goldCardGrad)' : 'url(#whiteCardGrad)';
+  const cardStroke = isGold ? '#fde047' : '#cbd5e1';
+
+  return (
+    <svg viewBox="0 0 80 106" className="w-full h-full">
+      <defs>
+        <linearGradient id="whiteCardGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="100%" stopColor="#eef2f6" />
+        </linearGradient>
+        <linearGradient id="goldCardGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#fef9c3" />
+          <stop offset="35%" stopColor="#facc15" />
+          <stop offset="70%" stopColor="#d97706" />
+          <stop offset="100%" stopColor="#fde047" />
+        </linearGradient>
+      </defs>
+
+      <rect x="1.5" y="1.5" width="77" height="103" rx="7" fill={cardFill} stroke={cardStroke} strokeWidth="2" />
+      <rect x="5" y="5" width="70" height="96" rx="4" fill="none" stroke={isGold ? '#92400e' : '#e2e8f0'} strokeWidth="1" opacity="0.6" />
+
+      {symbol === 'A' && (
+        <>
+          <text x="10" y="21" fill={isGold ? '#451a03' : '#0f172a'} fontSize="15" fontWeight="900" fontFamily="serif">A</text>
+          {/* Large Gold/Black Ace of Spades */}
+          <path
+            d="M40,26 C26,42 18,52 18,62 C18,71 25,76 32,76 C35,76 38,74 39,72 L35,84 L45,84 L41,72 C42,74 45,76 48,76 C55,76 62,71 62,62 C62,52 54,42 40,26 Z"
+            fill="#1e293b"
+            stroke="#fbbf24"
+            strokeWidth="2.5"
+          />
+          <text x="40" y="62" textAnchor="middle" fill="#fde047" fontSize="11" fontWeight="900" fontFamily="serif">ACE</text>
+          <text x="70" y="96" textAnchor="end" fill={isGold ? '#451a03' : '#0f172a'} fontSize="15" fontWeight="900" fontFamily="serif">A</text>
+        </>
+      )}
+
+      {symbol === 'K' && (
+        <>
+          <text x="10" y="21" fill="#991b1b" fontSize="15" fontWeight="900" fontFamily="serif">K</text>
+          {/* Royal King Portrait */}
+          <rect x="20" y="24" width="40" height="58" rx="4" fill="#fef3c7" stroke="#b45309" strokeWidth="1.5" />
+          <path d="M24,40 L28,28 L35,34 L40,26 L45,34 L52,28 L56,40 Z" fill="#f59e0b" stroke="#78350f" strokeWidth="1" />
+          <circle cx="40" cy="49" r="9" fill="#fed7aa" stroke="#9a3412" strokeWidth="1" />
+          <path d="M32,53 Q40,62 48,53" fill="#78350f" />
+          <path d="M24,82 L28,60 L52,60 L56,82 Z" fill="#b91c1c" />
+          <rect x="37" y="60" width="6" height="22" fill="#facc15" />
+          <text x="70" y="96" textAnchor="end" fill="#991b1b" fontSize="15" fontWeight="900" fontFamily="serif">K</text>
+        </>
+      )}
+
+      {symbol === 'Q' && (
+        <>
+          <text x="10" y="21" fill="#be123c" fontSize="15" fontWeight="900" fontFamily="serif">Q</text>
+          {/* Royal Queen Portrait */}
+          <rect x="20" y="24" width="40" height="58" rx="4" fill="#ffe4e6" stroke="#be123c" strokeWidth="1.5" />
+          <path d="M26,38 L30,27 L40,33 L50,27 L54,38 Z" fill="#fbbf24" stroke="#881337" strokeWidth="1" />
+          <circle cx="40" cy="48" r="8.5" fill="#fed7aa" stroke="#9f1239" strokeWidth="1" />
+          <path d="M25,82 L30,58 L50,58 L55,82 Z" fill="#e11d48" />
+          <circle cx="40" cy="64" r="3" fill="#fef08a" />
+          <text x="70" y="96" textAnchor="end" fill="#be123c" fontSize="15" fontWeight="900" fontFamily="serif">Q</text>
+        </>
+      )}
+
+      {symbol === 'J' && (
+        <>
+          <text x="10" y="21" fill="#1d4ed8" fontSize="15" fontWeight="900" fontFamily="serif">J</text>
+          {/* Royal Jack Portrait */}
+          <rect x="20" y="24" width="40" height="58" rx="4" fill="#dbeafe" stroke="#1d4ed8" strokeWidth="1.5" />
+          <path d="M25,38 Q40,24 55,38 Z" fill="#1e40af" />
+          <circle cx="40" cy="48" r="8.5" fill="#fed7aa" stroke="#1e3a8a" strokeWidth="1" />
+          <path d="M25,82 L29,58 L51,58 L55,82 Z" fill="#2563eb" />
+          <path d="M36,58 L40,72 L44,58" fill="#fbbf24" />
+          <text x="70" y="96" textAnchor="end" fill="#1d4ed8" fontSize="15" fontWeight="900" fontFamily="serif">J</text>
+        </>
+      )}
+
+      {symbol === 'SPADE' && (
+        <>
+          <text x="10" y="20" fill="#0f172a" fontSize="13" fontWeight="900">♠</text>
+          <path
+            d="M40,28 C27,43 20,52 20,61 C20,69 26,74 33,74 C36,74 38,72 39,70 L36,82 L44,82 L41,70 C42,72 44,74 47,74 C54,74 60,69 60,61 C60,52 53,43 40,28 Z"
+            fill="#0f172a"
+          />
+          <text x="70" y="96" textAnchor="end" fill="#0f172a" fontSize="13" fontWeight="900">♠</text>
+        </>
+      )}
+
+      {symbol === 'HEART' && (
+        <>
+          <text x="10" y="20" fill="#dc2626" fontSize="13" fontWeight="900">♥</text>
+          <path
+            d="M40,78 C40,78 18,62 18,45 C18,36 25,30 33,30 C37,30 40,33 40,36 C40,33 43,30 47,30 C55,30 62,36 62,45 C62,62 40,78 40,78 Z"
+            fill="#dc2626"
+          />
+          <text x="70" y="96" textAnchor="end" fill="#dc2626" fontSize="13" fontWeight="900">♥</text>
+        </>
+      )}
+
+      {symbol === 'DIAMOND' && (
+        <>
+          <text x="10" y="20" fill="#ea580c" fontSize="13" fontWeight="900">♦</text>
+          <polygon points="40,26 60,53 40,80 20,53" fill="#ea580c" />
+          <polygon points="40,33 52,53 40,73 28,53" fill="#fb923c" opacity="0.4" />
+          <text x="70" y="96" textAnchor="end" fill="#ea580c" fontSize="13" fontWeight="900">♦</text>
+        </>
+      )}
+
+      {symbol === 'CLUB' && (
+        <>
+          <text x="10" y="20" fill="#059669" fontSize="13" fontWeight="900">♣</text>
+          <circle cx="40" cy="39" r="11" fill="#047857" />
+          <circle cx="28" cy="56" r="11" fill="#047857" />
+          <circle cx="52" cy="56" r="11" fill="#047857" />
+          <path d="M37,56 L34,80 L46,80 L43,56 Z" fill="#047857" />
+          <text x="70" y="96" textAnchor="end" fill="#059669" fontSize="13" fontWeight="900">♣</text>
+        </>
+      )}
+    </svg>
+  );
+}
+
 function PlayingCardTile({ cell, isWinning, isSpinning }) {
   const { symbol, isGold, transformedFromGold } = cell;
 
-  const isWild = symbol === 'WILD';
-  const isScatter = symbol === 'SCATTER';
-
-  const bgClass = isWild
-    ? 'bg-gradient-to-br from-amber-300 via-yellow-400 to-amber-600 border-2 border-yellow-200 shadow-[0_0_15px_rgba(251,191,36,0.85)]'
-    : isScatter
-    ? 'bg-gradient-to-br from-rose-600 via-red-600 to-amber-500 border-2 border-amber-300 shadow-[0_0_15px_rgba(244,63,94,0.75)]'
-    : isGold
-    ? 'bg-gradient-to-br from-yellow-200 via-amber-400 to-yellow-600 border-2 border-yellow-100 shadow-[0_0_10px_rgba(251,191,36,0.5)]'
-    : 'bg-gradient-to-b from-white to-slate-100 border border-slate-300 shadow-md';
-
-  const renderCardArt = () => {
-    if (isWild) {
-      return (
-        <div className="flex flex-col items-center justify-center leading-none">
-          <span className="text-xl sm:text-2xl drop-shadow">🃏</span>
-          <span className="text-[9px] sm:text-[10px] font-black text-slate-950 tracking-wider bg-white/80 px-1.5 rounded mt-0.5">
-            WILD
-          </span>
-        </div>
-      );
-    }
-    if (isScatter) {
-      return (
-        <div className="flex flex-col items-center justify-center leading-none">
-          <span className="text-xl sm:text-2xl drop-shadow">👑</span>
-          <span className="text-[8px] sm:text-[9px] font-black text-amber-100 tracking-wider mt-0.5">
-            SCATTER
-          </span>
-        </div>
-      );
-    }
-    if (symbol === 'A') {
-      return (
-        <div className="flex flex-col items-center justify-center leading-none">
-          <span className={`text-lg sm:text-xl font-black ${isGold ? 'text-slate-950' : 'text-slate-900'}`}>A</span>
-          <span className="text-xl sm:text-2xl text-amber-500 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">♠</span>
-          <span className="text-[8px] font-black tracking-widest text-amber-700">ACE</span>
-        </div>
-      );
-    }
-    if (symbol === 'K') {
-      return (
-        <div className="flex flex-col items-center justify-center leading-none">
-          <span className="text-sm sm:text-base font-black text-amber-700 self-start pl-1 leading-none">K</span>
-          <span className="text-xl sm:text-2xl">🤴</span>
-        </div>
-      );
-    }
-    if (symbol === 'Q') {
-      return (
-        <div className="flex flex-col items-center justify-center leading-none">
-          <span className="text-sm sm:text-base font-black text-rose-700 self-start pl-1 leading-none">Q</span>
-          <span className="text-xl sm:text-2xl">👸</span>
-        </div>
-      );
-    }
-    if (symbol === 'J') {
-      return (
-        <div className="flex flex-col items-center justify-center leading-none">
-          <span className="text-sm sm:text-base font-black text-blue-700 self-start pl-1 leading-none">J</span>
-          <span className="text-xl sm:text-2xl">💂</span>
-        </div>
-      );
-    }
-    if (symbol === 'SPADE') {
-      return <span className="text-2xl sm:text-3xl text-slate-900 drop-shadow-sm">♠</span>;
-    }
-    if (symbol === 'HEART') {
-      return <span className="text-2xl sm:text-3xl text-red-600 drop-shadow-sm">♥</span>;
-    }
-    if (symbol === 'DIAMOND') {
-      return <span className="text-2xl sm:text-3xl text-orange-500 drop-shadow-sm">♦</span>;
-    }
-    return <span className="text-2xl sm:text-3xl text-emerald-700 drop-shadow-sm">♣</span>;
-  };
-
   return (
     <div
-      className={`relative aspect-[3/4] w-full rounded-lg sm:rounded-xl flex items-center justify-center select-none transition-all duration-200 overflow-hidden ${bgClass} ${
+      className={`relative aspect-[3/4] w-full rounded-lg sm:rounded-xl select-none transition-all duration-200 overflow-hidden ${
         isWinning
-          ? 'scale-105 ring-3 ring-amber-400 brightness-110 z-20 animate-pulse'
+          ? 'scale-105 ring-3 ring-yellow-300 brightness-115 z-20 shadow-[0_0_20px_rgba(250,204,21,0.95)]'
           : transformedFromGold
-          ? 'animate-bounce z-20'
-          : ''
-      } ${isSpinning ? 'opacity-60 scale-95 blur-[1px]' : 'opacity-100'}`}
+          ? 'animate-bounce z-20 shadow-[0_0_18px_rgba(250,204,21,0.9)]'
+          : 'shadow-[0_4px_10px_rgba(0,0,0,0.45)]'
+      } ${isSpinning ? 'opacity-65 scale-95 blur-[1px]' : 'opacity-100'}`}
     >
-      {/* Card corner pip */}
-      {isGold && !isWild && (
-        <span className="absolute top-0.5 right-1 text-[8px] font-black text-amber-900">★</span>
+      <CardSvgArt symbol={symbol} isGold={isGold} />
+      {isGold && symbol !== 'WILD' && (
+        <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/25 to-transparent pointer-events-none animate-pulse" />
       )}
-      {renderCardArt()}
     </div>
   );
 }
@@ -207,7 +302,6 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
       setGrid(res.initialGrid);
       setIsSpinning(false);
 
-      // Play cascades step by step
       if (res.cascades && res.cascades.length > 0) {
         let runningWin = 0;
         for (const casc of res.cascades) {
@@ -253,7 +347,6 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
         setBannerMsg(`👑 ৩+ স্ক্যাটার! ${res.freeSpinsWon}টি ফ্রি স্পিন!`);
       }
 
-      // Auto spin / Auto Free Spin continuation
       if (autoSpinRef.current) {
         setTimeout(() => {
           handleSpin();
@@ -273,8 +366,8 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
 
   return (
     <div className="max-w-lg mx-auto px-2 pb-10">
-      {/* Top Header */}
-      <div className="flex items-center justify-between mb-3">
+      {/* Top Bar */}
+      <div className="flex items-center justify-between mb-2">
         <button
           onClick={() => {
             setAutoSpin(false);
@@ -285,9 +378,17 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
           <ArrowLeft className="w-4 h-4" /> ব্যাক
         </button>
 
-        <div className="flex items-center gap-1.5 bg-gradient-to-r from-amber-500/20 to-yellow-500/20 border border-amber-500/40 px-3 py-1 rounded-full">
-          <Crown className="w-4 h-4 text-amber-400" />
-          <span className="text-xs font-black text-amber-300 tracking-wide">SuperAce</span>
+        {/* JILI SuperAce Crown Emblem */}
+        <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-[#3a1f04] via-[#5e3407] to-[#3a1f04] border border-amber-400/60 shadow-lg">
+          <svg viewBox="0 0 36 28" className="w-5 h-4">
+            <path d="M4,24 L6,10 L14,16 L18,4 L22,16 L30,10 L32,24 Z" fill="#facc15" stroke="#dc2626" strokeWidth="1.5" />
+            <circle cx="6" cy="9" r="2.2" fill="#fef08a" />
+            <circle cx="18" cy="3" r="2.5" fill="#fef08a" />
+            <circle cx="30" cy="9" r="2.2" fill="#fef08a" />
+          </svg>
+          <span className="text-xs font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 to-amber-500">
+            SuperAce
+          </span>
         </div>
 
         <button
@@ -298,39 +399,39 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
         </button>
       </div>
 
-      {/* Main Casino Cabinet Frame */}
-      <div className="rounded-3xl bg-gradient-to-b from-[#0b2922] via-[#071f1a] to-[#051411] border-4 border-amber-500/60 shadow-[0_20px_50px_rgba(0,0,0,0.9)] overflow-hidden p-3 sm:p-4">
-        {/* Multiplier Bar */}
-        <div className="flex flex-col items-center mb-3">
+      {/* Ornate JILI Slot Machine Cabinet */}
+      <div className="relative rounded-3xl bg-gradient-to-b from-[#0f382e] via-[#09241e] to-[#051411] border-4 border-[#c98b2e] shadow-[0_20px_50px_rgba(0,0,0,0.95),inset_0_0_25px_rgba(245,158,11,0.2)] overflow-hidden p-2.5 sm:p-4">
+        {/* Top Wooden/Bronze Multiplier Plaque */}
+        <div className="flex flex-col items-center mb-2.5">
           {isFreeSpinMode && (
-            <div className="mb-1.5 px-3 py-0.5 rounded-full bg-gradient-to-r from-rose-600 to-amber-500 text-white text-[11px] font-black animate-pulse">
+            <div className="mb-1.5 px-3 py-0.5 rounded-full bg-gradient-to-r from-rose-600 to-amber-500 text-white text-[11px] font-black animate-pulse shadow">
               🔥 ফ্রি স্পিন বাকি: {freeSpinsLeft}
             </div>
           )}
-          <div className="w-full bg-[#1a0d08]/90 border-2 border-amber-500/50 rounded-2xl py-1.5 px-4 flex items-center justify-around shadow-inner">
+          <div className="w-full bg-gradient-to-b from-[#4a250b] via-[#2b1405] to-[#1a0b02] border-2 border-[#d99b38] rounded-2xl py-1.5 px-4 flex items-center justify-around shadow-[inset_0_2px_6px_rgba(0,0,0,0.8)]">
             {multBar.map((m) => {
               const active = activeMultiplier === m;
               return (
                 <span
                   key={m}
-                  className={`font-black text-base sm:text-lg px-2.5 py-0.5 rounded-xl transition-all ${
+                  className={`font-black font-serif text-lg sm:text-xl px-3 py-0.5 rounded-xl transition-all ${
                     active
-                      ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 scale-115 shadow-[0_0_15px_rgba(251,191,36,0.9)]'
+                      ? 'bg-gradient-to-b from-yellow-200 via-amber-400 to-orange-500 text-slate-950 scale-115 shadow-[0_0_18px_rgba(251,191,36,0.95)]'
                       : 'text-amber-500/60'
                   }`}
                 >
-                  x{m}
+                  ×{m}
                 </span>
               );
             })}
           </div>
-          <span className="text-[10px] text-amber-200/80 mt-1 font-medium">
-            ✨ গোল্ডেন কার্ড মিললেই WILD-এ রূপান্তর ও মাল্টিপ্লায়ার বৃদ্ধি!
+          <span className="text-[10px] text-amber-200/85 mt-1 font-medium">
+            গোল্ডেন কার্ড মিললেই WILD-এ রূপান্তর ও কম্বো মাল্টিপ্লায়ার!
           </span>
         </div>
 
-        {/* 5x4 Card Grid */}
-        <div className="grid grid-cols-5 gap-1.5 sm:gap-2 p-2 rounded-2xl bg-[#04120f] border-2 border-amber-600/40 shadow-inner">
+        {/* 5x4 Felt Reel Frame */}
+        <div className="grid grid-cols-5 gap-1.5 sm:gap-2 p-2 rounded-2xl bg-gradient-to-b from-[#071f1a] to-[#03100d] border-2 border-[#b47b2b]/80 shadow-[inset_0_4px_15px_rgba(0,0,0,0.85)]">
           {grid.map((column, colIdx) => (
             <div key={colIdx} className="flex flex-col gap-1.5 sm:gap-2">
               {column.map((cell, rowIdx) => (
@@ -350,9 +451,11 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
           {errorMsg ? (
             <span className="text-xs font-bold text-rose-400">{errorMsg}</span>
           ) : bannerMsg ? (
-            <span className="text-sm font-black text-amber-300 animate-bounce">{bannerMsg}</span>
+            <span className="text-sm font-black text-yellow-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] animate-bounce">
+              {bannerMsg}
+            </span>
           ) : (
-            <span className="text-[11px] text-emerald-300/70">স্পিন বাটনে চাপ দিয়ে খেলা শুরু করুন</span>
+            <span className="text-[11px] text-amber-200/60">স্পিন বাটনে চাপ দিয়ে খেলা শুরু করুন</span>
           )}
         </div>
 
@@ -360,50 +463,50 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
         <div className="grid grid-cols-2 gap-2 mt-1 mb-3">
           <div
             onClick={() => onOpenWallet && onOpenWallet({ tab: 'deposit' })}
-            className="bg-slate-950/80 border border-amber-500/30 rounded-2xl px-3 py-2 flex flex-col cursor-pointer hover:border-amber-400 transition"
+            className="bg-[#120b05]/90 border border-[#b47b2b]/50 rounded-2xl px-3 py-2 flex flex-col cursor-pointer hover:border-amber-400 transition"
           >
-            <span className="text-[10px] text-slate-400">আপনার ব্যালেন্স</span>
+            <span className="text-[10px] text-amber-200/70">ব্যালেন্স</span>
             <span className="text-sm font-black font-mono text-emerald-400">{balance.toFixed(2)} ৳</span>
           </div>
-          <div className="bg-slate-950/80 border border-amber-500/30 rounded-2xl px-3 py-2 flex flex-col text-right">
-            <span className="text-[10px] text-slate-400">সর্বশেষ জয়</span>
+          <div className="bg-[#120b05]/90 border border-[#b47b2b]/50 rounded-2xl px-3 py-2 flex flex-col text-right">
+            <span className="text-[10px] text-amber-200/70">মোট জয়</span>
             <span className="text-sm font-black font-mono text-amber-400">{lastWin.toFixed(2)} ৳</span>
           </div>
         </div>
 
-        {/* Bottom Controls */}
-        <div className="flex items-center justify-between gap-2">
+        {/* Bottom Mahogany & Gold Control Deck */}
+        <div className="flex items-center justify-between gap-2 bg-[#160b04]/90 border border-[#b47b2b]/40 rounded-2xl p-2">
           {/* Bet Stepper */}
-          <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-2xl p-1.5">
+          <div className="flex items-center gap-1.5 bg-[#0b0602] border border-amber-500/30 rounded-xl p-1">
             <button
               onClick={() => setBetIndex((i) => Math.max(0, i - 1))}
               disabled={isSpinning || betIndex === 0}
-              className="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-black text-sm disabled:opacity-40 cursor-pointer"
+              className="w-7 h-7 rounded-lg bg-amber-900/50 hover:bg-amber-800 text-amber-200 font-black text-sm disabled:opacity-40 cursor-pointer"
             >
               -
             </button>
-            <div className="px-2 text-center min-w-[54px]">
-              <span className="text-[9px] text-slate-400 block leading-none">বাজি</span>
+            <div className="px-1.5 text-center min-w-[50px]">
+              <span className="text-[9px] text-amber-200/60 block leading-none">বাজি</span>
               <span className="text-xs font-black text-amber-400 font-mono">{betAmount} ৳</span>
             </div>
             <button
               onClick={() => setBetIndex((i) => Math.min(BET_OPTIONS.length - 1, i + 1))}
               disabled={isSpinning || betIndex === BET_OPTIONS.length - 1}
-              className="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-black text-sm disabled:opacity-40 cursor-pointer"
+              className="w-7 h-7 rounded-lg bg-amber-900/50 hover:bg-amber-800 text-amber-200 font-black text-sm disabled:opacity-40 cursor-pointer"
             >
               +
             </button>
           </div>
 
-          {/* Turbo & Auto Buttons */}
+          {/* Turbo & Auto */}
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => setTurboMode(!turboMode)}
-              title="টার্বো স্পিড"
-              className={`p-2.5 rounded-2xl border text-xs font-bold transition cursor-pointer ${
+              title="টার্বো"
+              className={`p-2 rounded-xl border text-xs font-bold transition cursor-pointer ${
                 turboMode
-                  ? 'bg-amber-500/20 border-amber-400 text-amber-300'
-                  : 'bg-slate-900 border-slate-700 text-slate-400'
+                  ? 'bg-amber-500/25 border-amber-400 text-amber-300'
+                  : 'bg-[#0b0602] border-amber-900/50 text-amber-200/60'
               }`}
             >
               <Zap className="w-4 h-4" />
@@ -412,10 +515,10 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
             <button
               onClick={() => setAutoSpin(!autoSpin)}
               title="অটো স্পিন"
-              className={`px-2.5 py-2.5 rounded-2xl border text-[11px] font-bold transition cursor-pointer flex items-center gap-1 ${
+              className={`px-2.5 py-2 rounded-xl border text-[11px] font-bold transition cursor-pointer flex items-center gap-1 ${
                 autoSpin
-                  ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
-                  : 'bg-slate-900 border-slate-700 text-slate-400'
+                  ? 'bg-emerald-500/25 border-emerald-400 text-emerald-300'
+                  : 'bg-[#0b0602] border-amber-900/50 text-amber-200/60'
               }`}
             >
               <RotateCw className={`w-3.5 h-3.5 ${autoSpin ? 'animate-spin' : ''}`} />
@@ -423,18 +526,18 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
             </button>
           </div>
 
-          {/* Giant Golden SPIN Button */}
+          {/* 3D Golden Circular SPIN Button */}
           <button
             onClick={() => handleSpin()}
             disabled={isSpinning}
-            className={`w-16 h-16 rounded-full font-black text-xs shadow-[0_8px_25px_rgba(245,158,11,0.5)] border-2 border-yellow-200 flex flex-col items-center justify-center transition transform active:scale-90 cursor-pointer ${
+            className={`w-15 h-15 rounded-full font-black text-[11px] shadow-[0_6px_20px_rgba(245,158,11,0.6),inset_0_2px_4px_rgba(255,255,255,0.8)] border-2 border-yellow-200 flex flex-col items-center justify-center transition transform active:scale-90 cursor-pointer ${
               isSpinning
                 ? 'bg-slate-700 text-slate-400 border-slate-600'
-                : 'bg-gradient-to-br from-yellow-300 via-amber-500 to-orange-600 hover:brightness-110 text-slate-950'
+                : 'bg-gradient-to-b from-yellow-300 via-amber-500 to-orange-600 hover:brightness-110 text-slate-950'
             }`}
           >
-            <Sparkles className={`w-5 h-5 ${isSpinning ? 'animate-spin' : ''}`} />
-            <span className="mt-0.5">{isFreeSpinMode ? 'ফ্রি' : 'স্পিন'}</span>
+            <RotateCw className={`w-5 h-5 stroke-[2.8] ${isSpinning ? 'animate-spin' : ''}`} />
+            <span className="leading-none mt-0.5">{isFreeSpinMode ? 'ফ্রি' : 'স্পিন'}</span>
           </button>
         </div>
       </div>
