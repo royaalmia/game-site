@@ -48,7 +48,8 @@ export default function GameLobby({
   initialGame = 'ludo',
   onMatchStarted, 
   onOpenWallet, 
-  onOpenAuth 
+  onOpenAuth,
+  onLaunchInstantGame
 }) {
   const [selectedGame, setSelectedGame] = useState(initialGame || 'ludo');
   const [selectedMode, setSelectedMode] = useState('1v1');
@@ -225,6 +226,44 @@ export default function GameLobby({
             {error}
           </span>
           <button onClick={() => setError('')} className="font-bold underline text-[11px]">Dismiss</button>
+        </div>
+      )}
+
+      {/* 0. Instant Casino Games (Super Ace & Aviator) */}
+      {onLaunchInstantGame && (
+        <div>
+          <label className="text-xs font-bold text-amber-400 uppercase tracking-wider block mb-2 px-1">
+            ⚡ ইনস্ট্যান্ট গেমস (তাৎক্ষণিক স্পিন ও ফ্লাইট):
+          </label>
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              onClick={() => {
+                if (!currentUser) return onOpenAuth('login');
+                onLaunchInstantGame('super_ace');
+              }}
+              className="p-3 rounded-2xl bg-gradient-to-br from-[#1b2e16] to-slate-900 border border-amber-500/40 hover:border-amber-400 text-left flex items-center gap-2.5 transition cursor-pointer shadow-lg"
+            >
+              <span className="text-2xl">👑</span>
+              <div>
+                <span className="text-xs font-black text-white block">Super Ace</span>
+                <span className="text-[10px] text-amber-400 font-medium">৫৳ – ১,০০০৳</span>
+              </div>
+            </button>
+
+            <button
+              onClick={() => {
+                if (!currentUser) return onOpenAuth('login');
+                onLaunchInstantGame('aviator');
+              }}
+              className="p-3 rounded-2xl bg-gradient-to-br from-[#2a121c] to-slate-900 border border-rose-500/40 hover:border-rose-400 text-left flex items-center gap-2.5 transition cursor-pointer shadow-lg"
+            >
+              <span className="text-2xl">✈️</span>
+              <div>
+                <span className="text-xs font-black text-white block">Aviator</span>
+                <span className="text-[10px] text-rose-400 font-medium">লাইভ মাল্টিপ্লায়ার</span>
+              </div>
+            </button>
+          </div>
         </div>
       )}
 

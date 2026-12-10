@@ -10,6 +10,8 @@ import PracticeModeView from './components/games/PracticeModeView';
 import LudoGameView from './components/games/LudoGameView';
 import ChessGameView from './components/games/ChessGameView';
 import CarromGameView from './components/games/CarromGameView';
+import SuperAceView from './components/games/SuperAceView';
+import AviatorGameView from './components/games/AviatorGameView';
 import WalletModal from './components/WalletModal';
 import AuthModal from './components/AuthModal';
 import FriendsModal from './components/FriendsModal';
@@ -378,6 +380,27 @@ export default function App() {
           />
         )}
 
+        {/* 2b. Super Ace Instant Slot Game */}
+        {view === 'super_ace' && currentUser && (
+          <SuperAceView
+            currentUser={currentUser}
+            onLeave={() => setView('main')}
+            onBalanceChange={refreshUser}
+            onOpenWallet={handleOpenWallet}
+          />
+        )}
+
+        {/* 2c. Aviator Live Crash Game */}
+        {view === 'aviator' && currentUser && (
+          <AviatorGameView
+            currentUser={currentUser}
+            socket={socket}
+            onLeave={() => setView('main')}
+            onBalanceChange={refreshUser}
+            onOpenWallet={handleOpenWallet}
+          />
+        )}
+
         {/* 3. Main Mobile Views (Driven by Bottom Navigation) */}
         {view === 'main' && (
           <>
@@ -392,6 +415,10 @@ export default function App() {
                 onSelectGame={(gameId) => {
                   if (!currentUser) {
                     handleOpenAuth('login');
+                    return;
+                  }
+                  if (gameId === 'super_ace' || gameId === 'aviator') {
+                    setView(gameId);
                     return;
                   }
                   setSelectedGameForLobby(gameId);
@@ -417,6 +444,7 @@ export default function App() {
                   onMatchStarted={handleMatchStarted}
                   onOpenWallet={handleOpenWallet}
                   onOpenAuth={handleOpenAuth}
+                  onLaunchInstantGame={(gameId) => setView(gameId)}
                 />
               </div>
             )}

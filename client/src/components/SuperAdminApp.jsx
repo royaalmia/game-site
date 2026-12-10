@@ -769,6 +769,107 @@ export default function SuperAdminApp({ onBack }) {
                 </div>
               </div>
 
+              <div className="p-4 rounded-2xl bg-slate-950 border border-amber-500/30 space-y-4">
+                <div>
+                  <h3 className="text-xs font-black text-amber-400">
+                    🎯 প্রতি ১০০৳ খেলায় ইউজার জয়ের হার (Admin Win % Control)
+                  </h3>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    যেমন: ৪০% সিলেক্ট করলে ইউজার ১০০৳ খেললে (যেমন ১০৳ করে ১০ বার) ২-৩ বারে মোট ৪০৳ এর মতো জিতবে।
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {/* Super Ace Win % */}
+                  <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-white">🃏 Super Ace জয়ের হার (%)</span>
+                      <span className="font-mono font-black text-amber-400">
+                        {settings.casinoRtp?.superAceWinPercent ?? 65}%
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min="10"
+                      max="95"
+                      step="5"
+                      value={settings.casinoRtp?.superAceWinPercent ?? 65}
+                      onChange={(e) => setSettings({
+                        ...settings,
+                        casinoRtp: {
+                          ...(settings.casinoRtp || {}),
+                          superAceWinPercent: parseInt(e.target.value)
+                        }
+                      })}
+                      className="w-full accent-amber-500 cursor-pointer"
+                    />
+                    <div className="flex items-center justify-between gap-1">
+                      {[20, 40, 50, 65, 80].map((pct) => (
+                        <button
+                          key={pct}
+                          type="button"
+                          onClick={() => setSettings({
+                            ...settings,
+                            casinoRtp: { ...(settings.casinoRtp || {}), superAceWinPercent: pct }
+                          })}
+                          className={`flex-1 py-1 rounded-lg text-[10px] font-mono font-bold border transition cursor-pointer ${
+                            (settings.casinoRtp?.superAceWinPercent ?? 65) === pct
+                              ? 'bg-amber-500 text-slate-950 border-amber-400'
+                              : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'
+                          }`}
+                        >
+                          {pct}%
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Aviator Win % */}
+                  <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-white">✈️ Aviator জয়ের হার (%)</span>
+                      <span className="font-mono font-black text-rose-400">
+                        {settings.casinoRtp?.aviatorWinPercent ?? 65}%
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min="10"
+                      max="95"
+                      step="5"
+                      value={settings.casinoRtp?.aviatorWinPercent ?? 65}
+                      onChange={(e) => setSettings({
+                        ...settings,
+                        casinoRtp: {
+                          ...(settings.casinoRtp || {}),
+                          aviatorWinPercent: parseInt(e.target.value)
+                        }
+                      })}
+                      className="w-full accent-rose-500 cursor-pointer"
+                    />
+                    <div className="flex items-center justify-between gap-1">
+                      {[20, 40, 50, 65, 80].map((pct) => (
+                        <button
+                          key={pct}
+                          type="button"
+                          onClick={() => setSettings({
+                            ...settings,
+                            casinoRtp: { ...(settings.casinoRtp || {}), aviatorWinPercent: pct }
+                          })}
+                          className={`flex-1 py-1 rounded-lg text-[10px] font-mono font-bold border transition cursor-pointer ${
+                            (settings.casinoRtp?.aviatorWinPercent ?? 65) === pct
+                              ? 'bg-rose-500 text-white border-rose-400'
+                              : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'
+                          }`}
+                        >
+                          {pct}%
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <button
                 type="submit"
                 className="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl shadow-lg transition cursor-pointer"

@@ -4,6 +4,7 @@ const wallet = require('./wallet');
 const LudoEngine = require('./games/LudoEngine');
 const ChessEngine = require('./games/ChessEngine');
 const CarromEngine = require('./games/CarromEngine');
+const AviatorEngine = require('./games/AviatorEngine');
 
 class SocketManager {
   constructor(io) {
@@ -13,6 +14,7 @@ class SocketManager {
     this.socketUsers = new Map(); // socketId -> userId
     this.matchQueue = []; // [{ userId, username, avatar, gameType, mode, stake, socketId }]
     this.lobbyChat = [];
+    this.aviator = new AviatorEngine(io);
   }
 
   getOnlineUserIds() {
@@ -28,6 +30,8 @@ class SocketManager {
   }
 
   init() {
+    this.aviator.start();
+
     this.io.on('connection', (socket) => {
       let currentUserId = null;
 
@@ -371,6 +375,38 @@ class SocketManager {
           }
         } catch (err) {
           socket.emit('game_error', err.message);
+        }
+      });
+
+      // --- Aviator Real-Time Events ---
+      socket.on('aviator_get_state', () => {
+        socket.emit('aviator_state', this.aviator.getState());
+      });
+
+      socket.on('aviator_place_bet', ({ userId, slot = 0, amount, autoCashout }) => {
+        try {
+          const result = this.aviator.placeBet(userId, slot, amount, autoCashout);
+          socket.emit('aviator_bet_placed', result);
+        } catch (err) {
+          socket.emit('aviator_error', err.message);
+        }
+      });
+
+      socket.on('aviator_cancel_bet', ({ userId, slot = 0 }) => {
+        try {
+          const result = this.aviator.cancelBet(userId, slot);
+          socket.emit('aviator_bet_cancelled', { slot, ...result });
+        } catch (err) {
+          socket.emit('aviator_error', err.message);
+        }
+      });
+
+      socket.on('aviator_cashout', ({ userId, slot = 0 }) => {
+        try {
+          const result = this.aviator.processCashout(userId, slot);
+          socket.emit('aviator_cashout_done', { slot, ...result });
+        } catch (err) {
+          socket.emit('aviator_error', err.message);
         }
       });
 

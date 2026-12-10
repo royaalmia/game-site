@@ -30,7 +30,13 @@ const defaultData = {
     gamesEnabled: {
       ludo: true,
       chess: true,
-      carrom: true
+      carrom: true,
+      super_ace: true,
+      aviator: true
+    },
+    casinoRtp: {
+      superAceWinPercent: 65,
+      aviatorWinPercent: 65
     }
   }
 };
@@ -333,11 +339,24 @@ class Database {
 
   // --- Settings ---
   getSettings() {
-    return this.data.game_settings;
+    this.data = this.load();
+    const gs = this.data.game_settings || {};
+    return {
+      ...defaultData.game_settings,
+      ...gs,
+      gamesEnabled: { ...defaultData.game_settings.gamesEnabled, ...(gs.gamesEnabled || {}) },
+      casinoRtp: { ...defaultData.game_settings.casinoRtp, ...(gs.casinoRtp || {}) }
+    };
   }
 
   updateSettings(updates) {
-    this.data.game_settings = { ...this.data.game_settings, ...updates };
+    const current = this.getSettings();
+    this.data.game_settings = {
+      ...current,
+      ...updates,
+      gamesEnabled: { ...current.gamesEnabled, ...(updates.gamesEnabled || {}) },
+      casinoRtp: { ...current.casinoRtp, ...(updates.casinoRtp || {}) }
+    };
     this.save();
     return this.data.game_settings;
   }

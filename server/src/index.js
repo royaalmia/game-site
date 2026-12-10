@@ -16,6 +16,7 @@ const adminRoutes = require('./routes/adminRoutes');
 const friendsRoutes = require('./routes/friendsRoutes');
 const complaintRoutes = require('./routes/complaintRoutes');
 const tournamentRoutes = require('./routes/tournamentRoutes');
+const casinoRoutes = require('./routes/casinoRoutes');
 
 const app = express();
 const server = http.createServer(app);
@@ -51,6 +52,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/friends', friendsRoutes);
 app.use('/api/complaints', complaintRoutes);
 app.use('/api/tournaments', tournamentRoutes);
+app.use('/api/casino', casinoRoutes);
 
 // General status healthcheck
 app.get('/api/health', (req, res) => {

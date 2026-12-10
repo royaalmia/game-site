@@ -1,0 +1,96 @@
+const express = require('express');
+const { v4: uuidv4 } = require('uuid');
+const db = require('../db');
+const { authenticateToken } = require('../auth');
+const { spinSuperAce } = require('../games/SuperAceEngine');
+
+const router = express.Router();
+
+// Public game availability config (does not leak RTP percentages)
+router.get('/config', (req, res) => {
+  const settings = db.getSettings();
+  res.json({
+    gamesEnabled: settings.gamesEnabled || {
+      ludo: true,
+      chess: true,
+      carrom: true,
+      super_ace: true,
+      aviator: true
+    },
+    minBet: 10,
+    maxBet: settings.maxStake || 10000
+  });
+});
+
+// Super Ace Spin Endpoint
+router.post('/super-ace/spin', authenticateToken, (req, res) => {
+  try {
+    const userId = req.user.id;
+    const betAmount = parseFloat(req.body.betAmount || 10);
+    const isFreeSpin = Boolean(req.body.isFreeSpin);
+
+    if (!betAmount || betAmount < 5 || betAmount > 10000) {
+      return res.status(400).json({ error: 'বাজির পরিমাণ ৫ ৳ থেকে ১০,০০০ ৳ এর মধ্যে হতে হবে।' });
+    }
+
+    const user = db.findUserById(userId);
+    if (!user) return res.status(404).json({ error: 'ইউজার পাওয়া যায়নি।' });
+
+    const settings = db.getSettings();
+    if (settings.gamesEnabled?.super_ace === false) {
+      return res.status(403).json({ error: 'সুপার এস গেমটি বর্তমানে বন্ধ আছে।' });
+    }
+
+    if (!isFreeSpin && (user.balance || 0) < betAmount) {
+      return res.status(400).json({ error: 'পর্যাপ্ত ব্যালেন্স নেই! অনুগ্রহ করে রিচার্জ করুন।' });
+    }
+
+    const adminWinPercent = settings.casinoRtp?.superAceWinPercent ?? 65;
+    const prevStats = user.casinoStats || {};
+    const saStats = prevStats.super_ace || { totalBet: 0, totalWon: 0 };
+
+    // Run Super Ace Engine with Admin Win % per 100 Tk budget
+    const spinResult = spinSuperAce(betAmount, adminWinPercent, isFreeSpin, saStats);
+
+    const wagerCost = isFreeSpin ? 0 : betAmount;
+    const newBalance = +(((user.balance || 0) - wagerCost) + spinResult.totalWin).toFixed(2);
+
+    const updatedStats = {
+      ...prevStats,
+      super_ace: {
+        totalBet: +(saStats.totalBet + wagerCost).toFixed(2),
+        totalWon: +(saStats.totalWon + spinResult.totalWin).toFixed(2)
+      }
+    };
+
+    db.updateUser(userId, {
+      balance: newBalance,
+      totalWins: spinResult.totalWin > 0 ? (user.totalWins || 0) + 1 : (user.totalWins || 0),
+      casinoStats: updatedStats
+    });
+
+    if (spinResult.totalWin > 0) {
+      db.createTransaction({
+        id: uuidv4(),
+        userId,
+        type: 'casino_win',
+        amount: spinResult.totalWin,
+        fee: 0,
+        status: 'approved',
+        note: `Super Ace Win (Bet: ${wagerCost} ৳, Max Mult: x${spinResult.maxMultiplier})`,
+        createdAt: new Date().toISOString()
+      });
+    }
+
+    res.json({
+      success: true,
+      ...spinResult,
+      newBalance
+    });
+  } catch (err) {
+    console.error('Super Ace Spin Error:', err);
+    res.status(500).json({ error: 'স্পিন প্রসেস করতে সমস্যা হয়েছে।' });
+  }
+});
+
+module.exports = router;

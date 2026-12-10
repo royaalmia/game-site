@@ -331,6 +331,68 @@ export default function HomeDashboard({
               <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
             </div>
           </div>
+
+          {/* SUPER ACE CARD */}
+          <div 
+            onClick={() => handleGameClick('super_ace')}
+            className="p-4 rounded-3xl bg-gradient-to-r from-slate-900 via-[#151c12] to-slate-900 border border-amber-500/30 hover:border-amber-400/70 shadow-xl transition-all cursor-pointer flex items-center justify-between group"
+          >
+            <div className="flex items-center gap-3.5">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500/25 to-yellow-500/15 border border-amber-400/50 flex items-center justify-center text-2xl shadow-sm group-hover:scale-105 transition-transform">
+                👑
+              </div>
+              <div>
+                <div className="flex items-center gap-2 mb-0.5">
+                  <h3 className="font-bold text-white text-sm">সুপার এস (Super Ace)</h3>
+                  <span className="text-[9px] px-1.5 py-0.2 rounded font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                    হট
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-400">গোল্ডেন কার্ড, ওয়াইল্ড ও x10 কম্বো</p>
+                <div className="flex items-center gap-2 mt-1">
+                  <span className="text-[10px] bg-slate-950 px-2 py-0.5 rounded font-mono text-amber-400 font-bold border border-slate-800">
+                    ৫ ৳ – ১,০০০ ৳
+                  </span>
+                  <span className="text-[10px] text-amber-300 font-medium">তাৎক্ষণিক স্পিন</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 flex items-center justify-center shadow-md transition-colors shrink-0">
+              <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+            </div>
+          </div>
+
+          {/* AVIATOR CARD */}
+          <div 
+            onClick={() => handleGameClick('aviator')}
+            className="p-4 rounded-3xl bg-gradient-to-r from-slate-900 via-[#1d1118] to-slate-900 border border-rose-500/30 hover:border-rose-400/70 shadow-xl transition-all cursor-pointer flex items-center justify-between group"
+          >
+            <div className="flex items-center gap-3.5">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500/25 to-red-600/15 border border-rose-500/50 flex items-center justify-center text-2xl shadow-sm group-hover:scale-105 transition-transform">
+                ✈️
+              </div>
+              <div>
+                <div className="flex items-center gap-2 mb-0.5">
+                  <h3 className="font-bold text-white text-sm">এভিয়েটর (Aviator)</h3>
+                  <span className="text-[9px] px-1.5 py-0.2 rounded font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                    লাইভ
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-400">উড়ন্ত প্লেন ও রিয়েল-টাইম ক্যাশ আউট</p>
+                <div className="flex items-center gap-2 mt-1">
+                  <span className="text-[10px] bg-slate-950 px-2 py-0.5 rounded font-mono text-rose-400 font-bold border border-slate-800">
+                    ১০ ৳ – ১০,০০০ ৳
+                  </span>
+                  <span className="text-[10px] text-emerald-400 font-medium">২x – ২৫x+</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="w-9 h-9 rounded-xl bg-[#e11d48] hover:bg-rose-500 text-white flex items-center justify-center shadow-md transition-colors shrink-0">
+              <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+            </div>
+          </div>
         </div>
       </div>
 
