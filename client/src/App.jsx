@@ -42,9 +42,28 @@ export default function App() {
   });
 
   // Mobile Bottom Navigation Tab: 'home' | 'games' | 'friends' | 'rank' | 'profile'
-  const [activeTab, setActiveTab] = useState('home');
-  const [view, setView] = useState('main'); // 'main' | 'game' | 'practice'
+  const [activeTab, setActiveTab] = useState(() => {
+    const saved = sessionStorage.getItem('ludu_active_tab');
+    return saved || 'home';
+  });
+  const [view, setView] = useState(() => {
+    const savedView = sessionStorage.getItem('ludu_active_view');
+    const hasUser = Boolean(localStorage.getItem('ludu_user'));
+    if (savedView === 'practice') return 'practice';
+    if (hasUser && (savedView === 'super_ace' || savedView === 'aviator')) return savedView;
+    return 'main';
+  }); // 'main' | 'game' | 'practice' | 'super_ace' | 'aviator'
   const [selectedGameForLobby, setSelectedGameForLobby] = useState('ludo');
+
+  useEffect(() => {
+    sessionStorage.setItem('ludu_active_tab', activeTab);
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (view !== 'game') {
+      sessionStorage.setItem('ludu_active_view', view);
+    }
+  }, [view]);
 
   const [currentMatch, setCurrentMatch] = useState(null);
   const [gameState, setGameState] = useState(null);
