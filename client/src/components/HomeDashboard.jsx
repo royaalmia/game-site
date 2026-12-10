@@ -6,7 +6,7 @@ import HomeSlider from './HomeSlider';
 import { 
   Sparkles, Zap, Trophy, Users, Swords, 
   Flame, Gift, ArrowRight, ShieldCheck, Download, Bot,
-  Wallet, ArrowDownRight, ArrowUpRight, LogIn, UserPlus,
+  Wallet, ArrowDownRight, ArrowUpRight, LogIn, UserPlus, Plus,
   CheckCircle, Play, Key, ChevronRight, Gamepad2, Crown, Target, Award
 } from 'lucide-react';
 
