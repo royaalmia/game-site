@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { apiFetch } from '../utils/api';
-import { 
-  Users, UserPlus, Check, X, Swords, 
-  Search, ShieldCheck, Clock, CheckCircle2, AlertCircle 
+import {
+  Users, UserPlus, Check, X, Swords,
+  Search, ShieldCheck, Clock, CheckCircle2, AlertCircle, Copy, Gift
 } from 'lucide-react';
 
 export default function FriendsModal({ 
@@ -20,6 +20,15 @@ export default function FriendsModal({
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState('');
   const [error, setError] = useState('');
+  const [copiedRef, setCopiedRef] = useState(false);
+
+  const copyReferral = () => {
+    if (!currentUser?.referralCode) return;
+    const inviteUrl = `${window.location.origin}?ref=${currentUser.referralCode}`;
+    navigator.clipboard.writeText(inviteUrl);
+    setCopiedRef(true);
+    setTimeout(() => setCopiedRef(false), 2000);
+  };
 
   const fetchFriendsAndRequests = async () => {
     try {
@@ -135,6 +144,25 @@ export default function FriendsModal({
 
         {/* Content */}
         <div className="p-4 sm:p-5 overflow-y-auto flex-1">
+          {/* Referral Link Card */}
+          <div className="mb-4 p-3.5 bg-gradient-to-r from-amber-500/10 via-slate-950 to-slate-950 border border-amber-500/30 rounded-2xl flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <span className="text-xs font-black text-white flex items-center gap-1.5">
+                <Gift className="w-3.5 h-3.5 text-amber-400 shrink-0" /> Refer Friends &amp; Earn 10 BDT
+              </span>
+              <span className="text-[11px] font-mono text-amber-400 block truncate mt-0.5">
+                Code: {currentUser?.referralCode || 'BD999'}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={copyReferral}
+              className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs flex items-center gap-1 shadow-md cursor-pointer shrink-0"
+            >
+              {copiedRef ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              {copiedRef ? 'Copied!' : 'Copy Link'}
+            </button>
+          </div>
           {msg && (
             <div className="mb-3 p-2.5 bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs rounded-xl flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0" /> {msg}

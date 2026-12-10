@@ -154,6 +154,10 @@ export default function App() {
   };
 
   const handleTabChange = (tabId) => {
+    if (tabId === 'recharge') {
+      handleOpenWallet({ tab: 'deposit' });
+      return;
+    }
     if (['games', 'friends', 'profile'].includes(tabId) && !currentUser) {
       handleOpenAuth('login');
       return;
@@ -510,14 +514,6 @@ export default function App() {
               />
             )}
 
-            {/* TAB: RANK (Leaderboard) */}
-            {activeTab === 'rank' && (
-              <LeaderboardModal
-                isOpen={true}
-                onClose={() => setActiveTab('home')}
-              />
-            )}
-
             {/* TAB: PROFILE */}
             {activeTab === 'profile' && currentUser && (
               <PlayerProfileExpanded
@@ -527,6 +523,7 @@ export default function App() {
                 onBack={() => setActiveTab('home')}
                 onLogout={handleLogout}
                 onUserUpdate={refreshUser}
+                onOpenWallet={handleOpenWallet}
                 onOpenDisputes={() => setDisputesModalOpen(true)}
               />
             )}

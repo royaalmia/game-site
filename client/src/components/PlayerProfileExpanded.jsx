@@ -1,30 +1,45 @@
 import React, { useState, useEffect } from 'react';
 import { apiFetch } from '../utils/api';
 import { sound } from '../utils/sound';
-import { 
-  Copy, Check, ArrowLeft, Volume2, Shield, Headphones, ChevronRight, ArrowDownRight, ArrowUpRight, Sparkles 
+import {
+  ArrowLeft, User, ArrowDownRight, ArrowUpRight, History,
+  Headphones, ChevronRight, Volume2, LogOut, CheckCircle2, AlertTriangle
 } from 'lucide-react';
 
-export default function PlayerProfileExpanded({ 
-  user, 
-  onBack, 
+export default function PlayerProfileExpanded({
+  user,
+  onBack,
   onLogout,
   onUserUpdate,
-  onOpenDisputes 
+  onOpenWallet,
+  onOpenDisputes
 }) {
-  const [activeTab, setActiveTab] = useState('stats'); // 'stats' | 'transactions' | 'history' | 'settings'
+  // 'menu' | 'myprofile' | 'history'
+  const [section, setSection] = useState('menu');
+  const [historyTab, setHistoryTab] = useState('transactions'); // 'transactions' | 'matches'
   const [historyData, setHistoryData] = useState(null);
   const [transactions, setTransactions] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [copiedCode, setCopiedCode] = useState(false);
-  const [withdrawMethod, setWithdrawMethod] = useState(user?.withdrawMethod || 'bKash');
-  const [withdrawNumber, setWithdrawNumber] = useState(user?.withdrawNumber || '');
-  const [savingWithdraw, setSavingWithdraw] = useState(false);
-  const [soundOn, setSoundOn] = useState(true);
+  const [loading, setLoading] = useState(false);
+
+  // My Profile fields
+  const [fullName, setFullName] = useState(user?.fullName || user?.username || '');
+  const [phone, setPhone] = useState(user?.phone || '');
+  const [dob, setDob] = useState(user?.dob || '');
+  const [address, setAddress] = useState(user?.address || '');
+  const [saving, setSaving] = useState(false);
+
+  const [soundOn, setSoundOn] = useState(sound.enabled !== false);
   const [msg, setMsg] = useState('');
   const [errMsg, setErrMsg] = useState('');
 
   const playerId = user?.id ? `BD999-${user.id.slice(0, 6).toUpperCase()}` : 'BD999-849201';
+
+  useEffect(() => {
+    setFullName(user?.fullName || user?.username || '');
+    setPhone(user?.phone || '');
+    setDob(user?.dob || '');
+    setAddress(user?.address || '');
+  }, [user?.fullName, user?.username, user?.phone, user?.dob, user?.address]);
 
   const fetchHistory = async () => {
     setLoading(true);
@@ -43,330 +58,172 @@ export default function PlayerProfileExpanded({
   };
 
   useEffect(() => {
-    fetchHistory();
-  }, []);
+    if (section === 'history') {
+      fetchHistory();
+    }
+  }, [section]);
 
-  const copyReferral = () => {
-    if (!user?.referralCode) return;
-    const inviteUrl = `${window.location.origin}?ref=${user.referralCode}`;
-    navigator.clipboard.writeText(inviteUrl);
-    setCopiedCode(true);
-    setTimeout(() => setCopiedCode(false), 2000);
-  };
-
-  const handleSaveWithdrawAccount = async (e) => {
+  const handleSaveProfile = async (e) => {
     e.preventDefault();
     setMsg('');
     setErrMsg('');
-    setSavingWithdraw(true);
+    setSaving(true);
     try {
       await apiFetch('/api/auth/profile', {
         method: 'PUT',
-        body: JSON.stringify({ withdrawMethod, withdrawNumber })
+        body: JSON.stringify({ fullName, phone, dob, address })
       });
-      setMsg('Default withdrawal account saved!');
+      setMsg('Profile details saved successfully!');
       if (onUserUpdate) onUserUpdate();
       setTimeout(() => setMsg(''), 3000);
     } catch (err) {
-      setErrMsg(err.message || 'Failed to save withdrawal number.');
+      setErrMsg(err.message || 'Failed to update profile.');
     } finally {
-      setSavingWithdraw(false);
+      setSaving(false);
     }
   };
 
-  const winRate = user?.matchesPlayed > 0 
-    ? ((user.matchesWon || 0) / user.matchesPlayed * 100).toFixed(0) 
-    : '0';
-
-  const userLevel = Math.max(1, Math.floor((user?.matchesPlayed || 0) / 5) + 1);
-  const xpPercent = Math.min(100, (((user?.matchesPlayed || 0) % 5) / 5) * 100);
-
   return (
-    <div className="max-w-md mx-auto px-4 pb-24 space-y-4">
+    <div className="max-w-md mx-auto px-4 pb-28 space-y-4">
       {/* Header bar */}
       <div className="flex items-center justify-between">
         <button
-          onClick={onBack}
+          onClick={() => (section === 'menu' ? onBack() : setSection('menu'))}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 text-xs font-bold hover:bg-slate-800 cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4" /> Home
+          <ArrowLeft className="w-4 h-4" /> {section === 'menu' ? 'Home' : 'Back to Profile'}
         </button>
 
-        <span className="text-xs font-black text-slate-400 uppercase tracking-wider">Player Profile</span>
+        <span className="text-xs font-black text-slate-400 uppercase tracking-wider">
+          {section === 'myprofile' ? 'My Profile' : section === 'history' ? 'History' : 'Player Profile'}
+        </span>
       </div>
 
       {msg && (
-        <div className="p-2.5 bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold rounded-xl text-center">
-          {msg}
+        <div className="p-2.5 bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold rounded-xl flex items-center justify-center gap-1.5">
+          <CheckCircle2 className="w-4 h-4" /> {msg}
         </div>
       )}
       {errMsg && (
-        <div className="p-2.5 bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-bold rounded-xl text-center">
-          {errMsg}
+        <div className="p-2.5 bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-bold rounded-xl flex items-center justify-center gap-1.5">
+          <AlertTriangle className="w-4 h-4" /> {errMsg}
         </div>
       )}
 
-      {/* Profile Identity Card */}
-      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-2xl relative overflow-hidden">
-        <div className="flex items-center gap-4 relative z-10">
-          <div className="relative">
-            <div className="w-14 h-14 rounded-2xl border border-amber-400/50 bg-gradient-to-br from-slate-800 to-slate-950 flex items-center justify-center shadow-lg">
-              <span className="text-lg font-black text-amber-400 tracking-tight">
-                {(user?.username || 'PL').slice(0, 2).toUpperCase()}
-              </span>
-            </div>
-            <span className="absolute -bottom-1 -right-1 px-1.5 py-0.2 rounded-md bg-amber-500 text-slate-950 font-black text-[9px] shadow">
-              LVL {userLevel}
-            </span>
-          </div>
-
-          <div className="flex-1">
-            <h2 className="text-base font-black text-white">{user?.username}</h2>
-            <span className="font-mono text-[11px] text-amber-400 font-bold block">{playerId}</span>
-            <span className="text-[10px] text-slate-400 block">{user?.email}</span>
-          </div>
-
-          <div className="text-right">
-            <span className="text-[10px] text-slate-400 block">Wallet</span>
-            <span className="font-mono text-base font-black text-emerald-400">
-              {(user?.balance || 0).toFixed(2)} BDT
-            </span>
-          </div>
+      {/* Profile Identity Summary Card */}
+      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-4.5 shadow-xl flex items-center gap-3.5">
+        <div className="w-14 h-14 rounded-2xl border border-amber-400/50 bg-gradient-to-br from-slate-800 to-slate-950 flex items-center justify-center shadow-lg shrink-0">
+          <span className="text-lg font-black text-amber-400 tracking-tight">
+            {(user?.username || 'PL').slice(0, 2).toUpperCase()}
+          </span>
         </div>
 
-        {/* Level XP Bar */}
-        <div className="mt-4 pt-3 border-t border-slate-800">
-          <div className="flex justify-between items-center text-[10px] text-slate-400 mb-1">
-            <span>Level {userLevel} Veteran</span>
-            <span className="font-bold text-amber-400">{xpPercent.toFixed(0)}% to Level {userLevel + 1}</span>
-          </div>
-          <div className="w-full bg-slate-950 h-1.5 rounded-full overflow-hidden">
-            <div 
-              className="bg-gradient-to-r from-amber-500 to-orange-500 h-full rounded-full transition-all duration-300"
-              style={{ width: `${xpPercent}%` }}
-            />
-          </div>
+        <div className="flex-1 min-w-0">
+          <h2 className="text-base font-black text-white truncate">{user?.fullName || user?.username}</h2>
+          <span className="font-mono text-[11px] text-amber-400 font-bold block">{playerId}</span>
+          <span className="text-[11px] text-slate-400 block truncate">{user?.email}</span>
+        </div>
+
+        <div className="text-right shrink-0">
+          <span className="text-[10px] text-slate-400 block uppercase font-bold">Balance</span>
+          <span className="font-mono text-base font-black text-emerald-400">
+            {(user?.balance || 0).toFixed(2)} BDT
+          </span>
         </div>
       </div>
 
-      {/* 24/7 Customer Support & Disputes Card */}
-      <div 
-        onClick={onOpenDisputes}
-        className="bg-gradient-to-r from-purple-950/70 via-slate-900 to-slate-950 border border-purple-500/30 hover:border-purple-500/60 p-4 rounded-3xl flex items-center justify-between cursor-pointer shadow-lg transition transform active:scale-98"
-      >
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-purple-500/20 text-purple-400 border border-purple-500/30 flex items-center justify-center shadow-inner">
-            <Headphones className="w-5 h-5" />
-          </div>
-          <div>
-            <span className="font-black text-white text-xs block">24/7 Customer Support & Help</span>
-            <span className="text-[11px] text-purple-300 block">Click here to submit deposits, issues or disputes</span>
-          </div>
-        </div>
-        <ChevronRight className="w-4 h-4 text-purple-400 shrink-0" />
-      </div>
-
-      {/* 4 Tabs: Stats | Transactions | Matches | Settings */}
-      <div className="grid grid-cols-4 p-1.5 bg-slate-900 border border-slate-800 rounded-2xl text-[11px] font-bold gap-1">
-        {[
-          { id: 'stats', label: 'Stats' },
-          { id: 'transactions', label: 'Transactions' },
-          { id: 'history', label: 'Matches' },
-          { id: 'settings', label: 'Settings' }
-        ].map(tab => (
+      {/* SECTION 1: CARD-TYPE MENU */}
+      {section === 'menu' && (
+        <div className="space-y-2.5">
+          {/* Card 1: My Profile */}
           <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={`py-2 rounded-xl transition cursor-pointer ${
-              activeTab === tab.id ? 'bg-amber-500 text-slate-950 shadow-md' : 'text-slate-400 hover:text-white'
-            }`}
+            onClick={() => setSection('myprofile')}
+            className="w-full p-4 bg-slate-900 hover:bg-slate-800/80 border border-slate-800 rounded-2xl flex items-center justify-between text-left transition cursor-pointer shadow-md"
           >
-            {tab.label}
+            <div className="flex items-center gap-3.5">
+              <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
+                <User className="w-5 h-5" />
+              </div>
+              <div>
+                <span className="text-sm font-black text-white block">My Profile</span>
+                <span className="text-[11px] text-slate-400">Name, Email, Phone, Date of Birth &amp; Address</span>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-slate-500 shrink-0" />
           </button>
-        ))}
-      </div>
 
-      {/* TAB 1: OVERVIEW & STATS */}
-      {activeTab === 'stats' && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-3 gap-2 text-center">
-            <div className="p-3 bg-slate-900 border border-slate-800 rounded-2xl">
-              <span className="text-[10px] text-slate-400 block mb-0.5">Win Rate</span>
-              <span className="font-mono text-base font-black text-cyan-400">{winRate}%</span>
+          {/* Card 2: Recharge */}
+          <button
+            onClick={() => onOpenWallet && onOpenWallet({ tab: 'deposit' })}
+            className="w-full p-4 bg-slate-900 hover:bg-slate-800/80 border border-slate-800 rounded-2xl flex items-center justify-between text-left transition cursor-pointer shadow-md"
+          >
+            <div className="flex items-center gap-3.5">
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
+                <ArrowDownRight className="w-5 h-5" />
+              </div>
+              <div>
+                <span className="text-sm font-black text-white block">Recharge</span>
+                <span className="text-[11px] text-slate-400">Deposit funds via bKash, Nagad or Rocket</span>
+              </div>
             </div>
-            <div className="p-3 bg-slate-900 border border-slate-800 rounded-2xl">
-              <span className="text-[10px] text-slate-400 block mb-0.5">Matches Won</span>
-              <span className="font-mono text-base font-black text-emerald-400">{user?.matchesWon || 0}</span>
+            <ChevronRight className="w-4 h-4 text-slate-500 shrink-0" />
+          </button>
+
+          {/* Card 3: Withdraws */}
+          <button
+            onClick={() => onOpenWallet && onOpenWallet({ tab: 'withdraw' })}
+            className="w-full p-4 bg-slate-900 hover:bg-slate-800/80 border border-slate-800 rounded-2xl flex items-center justify-between text-left transition cursor-pointer shadow-md"
+          >
+            <div className="flex items-center gap-3.5">
+              <div className="w-10 h-10 rounded-xl bg-orange-500/15 border border-orange-500/30 text-orange-400 flex items-center justify-center shrink-0">
+                <ArrowUpRight className="w-5 h-5" />
+              </div>
+              <div>
+                <span className="text-sm font-black text-white block">Withdraws</span>
+                <span className="text-[11px] text-slate-400">Cash out winnings (15–45 min processing)</span>
+              </div>
             </div>
-            <div className="p-3 bg-slate-900 border border-slate-800 rounded-2xl">
-              <span className="text-[10px] text-slate-400 block mb-0.5">Total Winnings</span>
-              <span className="font-mono text-base font-black text-amber-400">
-                {(user?.totalWon || 0).toFixed(0)} BDT
-              </span>
+            <ChevronRight className="w-4 h-4 text-slate-500 shrink-0" />
+          </button>
+
+          {/* Card 4: History */}
+          <button
+            onClick={() => setSection('history')}
+            className="w-full p-4 bg-slate-900 hover:bg-slate-800/80 border border-slate-800 rounded-2xl flex items-center justify-between text-left transition cursor-pointer shadow-md"
+          >
+            <div className="flex items-center gap-3.5">
+              <div className="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 flex items-center justify-center shrink-0">
+                <History className="w-5 h-5" />
+              </div>
+              <div>
+                <span className="text-sm font-black text-white block">History</span>
+                <span className="text-[11px] text-slate-400">Transactions, deposits, withdrawals &amp; matches</span>
+              </div>
             </div>
-          </div>
+            <ChevronRight className="w-4 h-4 text-slate-500 shrink-0" />
+          </button>
 
-          <form onSubmit={handleSaveWithdrawAccount} className="p-4 bg-slate-900 border border-slate-800 rounded-3xl space-y-3">
-            <div>
-              <span className="text-xs font-bold text-white block">Default Withdrawal Account</span>
-              <span className="text-[11px] text-slate-400 block">
-                Set your preferred mobile wallet number. Withdrawals will default to this number.
-              </span>
+          {/* Card 5: 24/7 Support */}
+          <button
+            onClick={onOpenDisputes}
+            className="w-full p-4 bg-slate-900 hover:bg-slate-800/80 border border-purple-500/30 rounded-2xl flex items-center justify-between text-left transition cursor-pointer shadow-md"
+          >
+            <div className="flex items-center gap-3.5">
+              <div className="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-400 flex items-center justify-center shrink-0">
+                <Headphones className="w-5 h-5" />
+              </div>
+              <div>
+                <span className="text-sm font-black text-white block">24/7 Customer Support</span>
+                <span className="text-[11px] text-slate-400">Submit support tickets or match disputes</span>
+              </div>
             </div>
+            <ChevronRight className="w-4 h-4 text-slate-500 shrink-0" />
+          </button>
 
-            <div className="grid grid-cols-3 gap-2">
-              {['bKash', 'Nagad', 'Rocket'].map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => setWithdrawMethod(m)}
-                  className={`py-2 rounded-xl border text-xs font-bold transition cursor-pointer ${
-                    withdrawMethod === m
-                      ? 'border-amber-400 bg-amber-500/15 text-amber-300'
-                      : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-white'
-                  }`}
-                >
-                  {m}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex gap-2">
-              <input
-                type="text"
-                required
-                placeholder="01XXXXXXXXX"
-                value={withdrawNumber}
-                onChange={(e) => setWithdrawNumber(e.target.value)}
-                className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-500"
-              />
-              <button
-                type="submit"
-                disabled={savingWithdraw}
-                className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition cursor-pointer disabled:opacity-50"
-              >
-                {savingWithdraw ? 'Saving...' : 'Save'}
-              </button>
-            </div>
-          </form>
-
-          <div className="p-4 bg-slate-900 border border-slate-800 rounded-3xl flex items-center justify-between">
-            <div>
-              <span className="text-xs font-bold text-white block">Refer Friends (Earn 10 BDT Bonus)</span>
-              <span className="text-[11px] font-mono text-amber-400">{user?.referralCode}</span>
-            </div>
-            <button
-              onClick={copyReferral}
-              className="px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-black text-xs flex items-center gap-1 shadow-md cursor-pointer"
-            >
-              {copiedCode ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-              {copiedCode ? 'Copied' : 'Copy Link'}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* TAB 2: TRANSACTION HISTORY */}
-      {activeTab === 'transactions' && (
-        <div className="space-y-2.5">
-          {loading ? (
-            <div className="text-center py-10 text-slate-500 text-xs">Loading transactions...</div>
-          ) : transactions.length === 0 ? (
-            <div className="text-center py-12 text-slate-500 text-xs bg-slate-900 border border-slate-800 rounded-2xl">
-              No transactions recorded yet.
-            </div>
-          ) : (
-            transactions.map((t) => {
-              const isCredit = ['deposit', 'match_win', 'casino_win', 'referral_bonus'].includes(t.type);
-              return (
-                <div key={t.id} className="p-3.5 bg-slate-900 border border-slate-800 rounded-2xl flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2.5">
-                    <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                      isCredit ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'
-                    }`}>
-                      {isCredit ? <ArrowDownRight className="w-4 h-4" /> : <ArrowUpRight className="w-4 h-4" />}
-                    </div>
-                    <div>
-                      <span className="font-bold text-white capitalize block">
-                        {t.type.replace(/_/g, ' ')} {t.paymentMethod ? `(${t.paymentMethod})` : ''}
-                      </span>
-                      <span className="text-[10px] text-slate-400 block truncate max-w-[175px]">
-                        {t.trxId ? `TrxID: ${t.trxId}` : t.accountNo ? `Acct: ${t.accountNo}` : t.note}
-                      </span>
-                      <span className="text-[9px] text-slate-500 font-mono">
-                        {new Date(t.createdAt).toLocaleString()}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="text-right">
-                    <span className={`font-mono font-black block ${isCredit ? 'text-emerald-400' : 'text-rose-400'}`}>
-                      {isCredit ? '+' : '-'}{(t.amount || 0).toFixed(2)} BDT
-                    </span>
-                    <span className={`inline-block mt-0.5 px-1.5 py-0.2 rounded text-[9px] font-bold uppercase ${
-                      t.status === 'approved' ? 'bg-emerald-500/20 text-emerald-400' :
-                      t.status === 'rejected' ? 'bg-rose-500/20 text-rose-400' :
-                      'bg-amber-500/20 text-amber-400'
-                    }`}>
-                      {t.status}
-                    </span>
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
-      )}
-
-      {/* TAB 3: MATCH HISTORY */}
-      {activeTab === 'history' && (
-        <div className="space-y-2.5">
-          {!historyData?.matches?.length ? (
-            <div className="text-center py-12 text-slate-500 text-xs bg-slate-900 border border-slate-800 rounded-2xl">
-              No matches played yet.
-            </div>
-          ) : (
-            historyData.matches.map(m => {
-              const isWon = m.winnerUserId === user?.id;
-              const net = isWon ? `+${(m.winnerPayout - m.stake).toFixed(0)}` : `-${m.stake}`;
-
-              return (
-                <div key={m.id} className="p-3.5 bg-slate-900 border border-slate-800 rounded-2xl flex items-center justify-between text-xs">
-                  <div>
-                    <div className="flex items-center gap-1.5 mb-0.5">
-                      <span className="font-black text-white uppercase">{m.gameType}</span>
-                      <span className="text-[9px] px-1.5 py-0.2 rounded font-bold bg-slate-800 text-slate-400">
-                        {m.mode}
-                      </span>
-                    </div>
-                    <span className="text-[10px] text-slate-500 font-mono block">
-                      Stake: {m.stake} BDT • {new Date(m.startedAt || m.createdAt).toLocaleDateString()}
-                    </span>
-                  </div>
-
-                  <div className="text-right">
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase inline-block mb-0.5 ${
-                      isWon ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'
-                    }`}>
-                      {isWon ? 'WON' : 'LOST'}
-                    </span>
-                    <span className={`font-mono font-bold block text-xs ${isWon ? 'text-emerald-400' : 'text-slate-400'}`}>
-                      {net} BDT
-                    </span>
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
-      )}
-
-      {/* TAB 4: ACCOUNT SETTINGS & SECURITY */}
-      {activeTab === 'settings' && (
-        <div className="space-y-4 text-xs">
-          <div className="p-3.5 bg-slate-900 border border-slate-800 rounded-2xl flex items-center justify-between">
-            <span className="font-bold text-white flex items-center gap-2">
-              <Volume2 className="w-4 h-4 text-amber-400" /> Sound Effects & Audio
+          {/* Sound Toggle */}
+          <div className="p-3.5 bg-slate-900 border border-slate-800 rounded-2xl flex items-center justify-between text-xs">
+            <span className="font-bold text-white flex items-center gap-2.5">
+              <Volume2 className="w-4 h-4 text-amber-400" /> Game Sound Effects
             </span>
             <button
               onClick={() => {
@@ -377,34 +234,204 @@ export default function PlayerProfileExpanded({
                 soundOn ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-400'
               }`}
             >
-              {soundOn ? 'Enabled' : 'Muted'}
+              {soundOn ? 'ON' : 'OFF'}
             </button>
           </div>
 
-          <div className="p-3.5 bg-slate-900 border border-slate-800 rounded-2xl space-y-1">
-            <span className="font-bold text-white flex items-center gap-2">
-              <Shield className="w-4 h-4 text-cyan-400" /> Account Security
-            </span>
-            <span className="text-[11px] text-slate-400 block">Device: Web & Mobile Browser Session</span>
-            <span className="text-[10px] text-emerald-400 font-mono">Encrypted JWT Session Active</span>
+          {/* Logout Button inside Profile */}
+          <button
+            onClick={onLogout}
+            className="w-full py-3.5 bg-rose-600/15 hover:bg-rose-600/25 text-rose-400 border border-rose-500/30 rounded-2xl font-black text-xs transition cursor-pointer flex items-center justify-center gap-2"
+          >
+            <LogOut className="w-4 h-4" /> Logout
+          </button>
+        </div>
+      )}
+
+      {/* SECTION 2: MY PROFILE (Name, Email, Phone, DOB, Address) */}
+      {section === 'myprofile' && (
+        <form onSubmit={handleSaveProfile} className="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-3.5 text-xs shadow-xl">
+          <h3 className="text-sm font-black text-white">Personal Information</h3>
+
+          <div>
+            <label className="text-slate-400 font-semibold block mb-1">Full Name</label>
+            <input
+              type="text"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder="Enter your full name"
+              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-amber-500"
+            />
           </div>
 
-          <div 
-            onClick={onOpenDisputes}
-            className="p-3.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-2xl flex items-center justify-between cursor-pointer transition"
-          >
-            <span className="font-bold text-white flex items-center gap-2">
-              <Headphones className="w-4 h-4 text-purple-400" /> 24/7 Customer Support & Help
-            </span>
-            <span className="text-[11px] text-purple-400 font-bold">Open &rarr;</span>
+          <div>
+            <label className="text-slate-400 font-semibold block mb-1">Email Address</label>
+            <input
+              type="email"
+              value={user?.email || ''}
+              disabled
+              className="w-full bg-slate-950/60 border border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-400 cursor-not-allowed"
+            />
+          </div>
+
+          <div>
+            <label className="text-slate-400 font-semibold block mb-1">Phone Number</label>
+            <input
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="01XXXXXXXXX"
+              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white font-mono focus:outline-none focus:border-amber-500"
+            />
+          </div>
+
+          <div>
+            <label className="text-slate-400 font-semibold block mb-1">Date of Birth</label>
+            <input
+              type="date"
+              value={dob}
+              onChange={(e) => setDob(e.target.value)}
+              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-amber-500"
+            />
+          </div>
+
+          <div>
+            <label className="text-slate-400 font-semibold block mb-1">Address</label>
+            <textarea
+              rows={2}
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              placeholder="Enter your city / address"
+              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-amber-500"
+            />
           </div>
 
           <button
-            onClick={onLogout}
-            className="w-full py-3 bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 border border-rose-600/30 rounded-2xl font-black text-xs transition cursor-pointer"
+            type="submit"
+            disabled={saving}
+            className="w-full py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black rounded-xl shadow-lg transition cursor-pointer disabled:opacity-50"
           >
-            Sign Out
+            {saving ? 'Saving...' : 'Save Profile'}
           </button>
+        </form>
+      )}
+
+      {/* SECTION 3: HISTORY (Transactions & Matches) */}
+      {section === 'history' && (
+        <div className="space-y-3">
+          <div className="grid grid-cols-2 p-1 bg-slate-900 border border-slate-800 rounded-2xl text-xs font-bold gap-1">
+            <button
+              onClick={() => setHistoryTab('transactions')}
+              className={`py-2 rounded-xl transition cursor-pointer ${
+                historyTab === 'transactions' ? 'bg-amber-500 text-slate-950' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Transactions
+            </button>
+            <button
+              onClick={() => setHistoryTab('matches')}
+              className={`py-2 rounded-xl transition cursor-pointer ${
+                historyTab === 'matches' ? 'bg-amber-500 text-slate-950' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Matches
+            </button>
+          </div>
+
+          {historyTab === 'transactions' && (
+            <div className="space-y-2.5">
+              {loading ? (
+                <div className="text-center py-10 text-slate-500 text-xs">Loading transactions...</div>
+              ) : transactions.length === 0 ? (
+                <div className="text-center py-12 text-slate-500 text-xs bg-slate-900 border border-slate-800 rounded-2xl">
+                  No transactions recorded yet.
+                </div>
+              ) : (
+                transactions.map((t) => {
+                  const isCredit = ['deposit', 'match_win', 'casino_win', 'referral_bonus', 'daily_bonus'].includes(t.type);
+                  return (
+                    <div key={t.id} className="p-3.5 bg-slate-900 border border-slate-800 rounded-2xl flex items-center justify-between text-xs">
+                      <div className="flex items-center gap-2.5">
+                        <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                          isCredit ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'
+                        }`}>
+                          {isCredit ? <ArrowDownRight className="w-4 h-4" /> : <ArrowUpRight className="w-4 h-4" />}
+                        </div>
+                        <div>
+                          <span className="font-bold text-white capitalize block">
+                            {t.type.replace(/_/g, ' ')} {t.paymentMethod ? `(${t.paymentMethod})` : ''}
+                          </span>
+                          <span className="text-[10px] text-slate-400 block truncate max-w-[175px]">
+                            {t.trxId ? `TrxID: ${t.trxId}` : t.accountNo ? `Acct: ${t.accountNo}` : t.note}
+                          </span>
+                          <span className="text-[9px] text-slate-500 font-mono">
+                            {new Date(t.createdAt).toLocaleString()}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="text-right">
+                        <span className={`font-mono font-black block ${isCredit ? 'text-emerald-400' : 'text-rose-400'}`}>
+                          {isCredit ? '+' : '-'}{(t.amount || 0).toFixed(2)} BDT
+                        </span>
+                        <span className={`inline-block mt-0.5 px-1.5 py-0.2 rounded text-[9px] font-bold uppercase ${
+                          t.status === 'approved' || t.status === 'completed' ? 'bg-emerald-500/20 text-emerald-400' :
+                          t.status === 'rejected' ? 'bg-rose-500/20 text-rose-400' :
+                          'bg-amber-500/20 text-amber-400'
+                        }`}>
+                          {t.status}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          )}
+
+          {historyTab === 'matches' && (
+            <div className="space-y-2.5">
+              {loading ? (
+                <div className="text-center py-10 text-slate-500 text-xs">Loading matches...</div>
+              ) : !historyData?.matches?.length ? (
+                <div className="text-center py-12 text-slate-500 text-xs bg-slate-900 border border-slate-800 rounded-2xl">
+                  No matches played yet.
+                </div>
+              ) : (
+                historyData.matches.map(m => {
+                  const isWon = m.winnerUserId === user?.id;
+                  const net = isWon ? `+${(m.winnerPayout - m.stake).toFixed(0)}` : `-${m.stake}`;
+
+                  return (
+                    <div key={m.id} className="p-3.5 bg-slate-900 border border-slate-800 rounded-2xl flex items-center justify-between text-xs">
+                      <div>
+                        <div className="flex items-center gap-1.5 mb-0.5">
+                          <span className="font-black text-white uppercase">{m.gameType}</span>
+                          <span className="text-[9px] px-1.5 py-0.2 rounded font-bold bg-slate-800 text-slate-400">
+                            {m.mode}
+                          </span>
+                        </div>
+                        <span className="text-[10px] text-slate-500 font-mono block">
+                          Stake: {m.stake} BDT • {new Date(m.startedAt || m.createdAt).toLocaleDateString()}
+                        </span>
+                      </div>
+
+                      <div className="text-right">
+                        <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase inline-block mb-0.5 ${
+                          isWon ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'
+                        }`}>
+                          {isWon ? 'WON' : 'LOST'}
+                        </span>
+                        <span className={`font-mono font-bold block text-xs ${isWon ? 'text-emerald-400' : 'text-slate-400'}`}>
+                          {net} BDT
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>

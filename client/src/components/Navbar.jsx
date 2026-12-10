@@ -1,109 +1,75 @@
 import React from 'react';
-import { 
-  Wallet, User, LogOut, Plus, LogIn, 
-  Users, Trophy, Swords, HelpCircle, ArrowDownRight, ArrowUpRight, Gamepad2, Download 
-} from 'lucide-react';
+import { Wallet, LogIn, Plus, Gamepad2 } from 'lucide-react';
 
-export default function Navbar({ 
-  currentUser, 
+export default function Navbar({
+  currentUser,
   onlineCount = 1,
-  onOpenAuth, 
-  onOpenWallet, 
-  onOpenProfile, 
-  onOpenFriends,
-  onOpenLeaderboard,
-  onOpenTournaments,
-  onOpenDisputes,
-  onLogout,
-  onInstallPwa
+  onOpenAuth,
+  onOpenWallet,
+  onOpenProfile
 }) {
   return (
-    <header className="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80 px-3 sm:px-6 py-2.5 flex items-center justify-between">
-      {/* Brand Logo & Online Badge */}
-      <div className="flex items-center gap-3">
-        <div 
+    <header className="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80 px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      {/* Brand Logo */}
+      <div className="flex items-center gap-2.5 min-w-0">
+        <div
           onClick={() => {
             window.history.pushState({}, '', '/');
             window.location.reload();
           }}
-          className="flex items-center gap-2 cursor-pointer group"
+          className="flex items-center gap-2 cursor-pointer group shrink-0"
         >
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-500 flex items-center justify-center text-slate-950 shadow-lg glow-gold group-hover:scale-105 transition-transform">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-orange-500 flex items-center justify-center text-slate-950 shadow-lg glow-gold group-hover:scale-105 transition-transform">
             <Gamepad2 className="w-5 h-5 stroke-[2.5]" />
           </div>
-          <div>
-            <span className="font-black text-base sm:text-lg text-white tracking-wide block leading-none">
-              BD<span className="text-amber-400">999</span> <span className="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded border border-amber-500/30 font-bold ml-0.5">.LIVE</span>
+          <div className="whitespace-nowrap">
+            <span className="font-black text-base sm:text-lg text-white tracking-wide flex items-center gap-1 leading-none">
+              BD<span className="text-amber-400">999</span>
+              <span className="text-[9px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded border border-amber-500/30 font-bold">
+                .LIVE
+              </span>
             </span>
-            <span className="text-[10px] text-slate-400 font-medium">bd999.live • Gaming Arena</span>
           </div>
         </div>
 
-        {/* Live Online Dot */}
         <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-800 text-[10px] text-slate-400 font-mono">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
           <span>{onlineCount} Online</span>
         </div>
       </div>
 
-      {/* Right Controls */}
-      <div className="flex items-center gap-2 sm:gap-3">
+      {/* Right Controls (Clean & Uncluttered) */}
+      <div className="flex items-center gap-2 shrink-0">
         {currentUser ? (
           <>
-            {/* Wallet Balance Badge with Direct Deposit / Withdraw */}
-            <div className="flex items-center gap-1.5 bg-slate-900 border border-slate-800 p-1 pl-2.5 rounded-2xl shadow-sm">
-              <div 
+            <div className="flex items-center gap-2 bg-slate-900 border border-slate-800 pl-3 pr-1.5 py-1 rounded-2xl shadow-sm">
+              <button
                 onClick={() => onOpenWallet({ tab: 'history' })}
-                className="flex flex-col text-left cursor-pointer pr-1"
-                title="Click to view transaction history"
+                className="flex items-center gap-1.5 text-left cursor-pointer"
+                title="View Wallet & History"
               >
-                <span className="text-[9px] text-slate-400 uppercase font-bold tracking-wider">Balance</span>
-                <span className="text-xs font-black font-mono text-emerald-400">
+                <Wallet className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <span className="text-xs font-black font-mono text-emerald-400 whitespace-nowrap">
                   {(currentUser.balance || 0).toFixed(2)} BDT
                 </span>
-              </div>
-
-              {/* Direct 1-click Deposit button */}
-              <button 
-                onClick={() => onOpenWallet({ tab: 'deposit' })}
-                title="Deposit Funds"
-                className="px-2 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px] shadow-sm flex items-center gap-1 transition cursor-pointer"
-              >
-                <ArrowDownRight className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span className="hidden sm:inline">Deposit</span>
               </button>
 
-              {/* Direct 1-click Withdraw button */}
-              <button 
-                onClick={() => onOpenWallet({ tab: 'withdraw' })}
-                title="Withdraw Funds"
-                className="px-2 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 hover:text-white font-bold text-[11px] border border-slate-700 flex items-center gap-1 transition cursor-pointer"
+              <button
+                onClick={() => onOpenWallet({ tab: 'deposit' })}
+                title="Recharge Balance"
+                className="px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px] flex items-center gap-1 transition cursor-pointer"
               >
-                <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span className="hidden sm:inline">Withdraw</span>
+                <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+                <span>Recharge</span>
               </button>
             </div>
 
-            {/* Profile Button */}
             <button
               onClick={onOpenProfile}
-              className="flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 px-2.5 py-1.5 rounded-2xl text-xs font-bold text-white transition cursor-pointer"
+              title="Profile"
+              className="w-9 h-9 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-center font-black text-amber-400 text-xs transition cursor-pointer shrink-0"
             >
-              <img 
-                src={currentUser.avatar || 'https://api.dicebear.com/7.x/bottts/svg?seed=user'} 
-                alt="av" 
-                className="w-5 h-5 rounded-full" 
-              />
-              <span className="hidden sm:inline">{currentUser.username}</span>
-            </button>
-
-            {/* Logout */}
-            <button
-              onClick={onLogout}
-              title="Sign Out"
-              className="p-2 text-slate-400 hover:text-rose-400 hover:bg-slate-900 rounded-xl transition cursor-pointer"
-            >
-              <LogOut className="w-4 h-4" />
+              {(currentUser.username || 'PL').slice(0, 2).toUpperCase()}
             </button>
           </>
         ) : (

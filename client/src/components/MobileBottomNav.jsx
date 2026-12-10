@@ -1,27 +1,23 @@
 import React from 'react';
-import { Home, Gamepad2, Users, Trophy, User } from 'lucide-react';
-import { translations } from '../utils/i18n';
+import { Home, Gamepad2, Users, Wallet, User } from 'lucide-react';
 
-export default function MobileBottomNav({ 
-  currentTab, 
-  onChangeTab, 
+export default function MobileBottomNav({
+  currentTab,
+  onChangeTab,
   currentUser,
-  onOpenAuth,
-  lang = 'bn' 
+  onOpenAuth
 }) {
-  const t = translations[lang] || translations.bn;
-
   const tabs = [
     { id: 'home', label: 'Home', icon: Home, requiresAuth: false },
     { id: 'games', label: 'Games', icon: Gamepad2, requiresAuth: true },
+    { id: 'recharge', label: 'Recharge', icon: Wallet, requiresAuth: true },
     { id: 'friends', label: 'Friends', icon: Users, requiresAuth: true },
-    { id: 'rank', label: 'Rank', icon: Trophy, requiresAuth: false },
     { id: 'profile', label: 'Profile', icon: User, requiresAuth: true }
   ];
 
   const handleTabClick = (tab) => {
     if (tab.requiresAuth && !currentUser) {
-      if (onOpenAuth) onOpenAuth();
+      if (onOpenAuth) onOpenAuth('login');
       return;
     }
     onChangeTab(tab.id);
@@ -38,8 +34,8 @@ export default function MobileBottomNav({
             key={tab.id}
             onClick={() => handleTabClick(tab)}
             className={`flex flex-col items-center justify-center w-16 h-12 rounded-2xl transition-all duration-200 select-none cursor-pointer ${
-              isActive 
-                ? 'text-amber-400 scale-105' 
+              isActive
+                ? 'text-amber-400 scale-105'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >

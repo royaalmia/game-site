@@ -32,9 +32,12 @@ router.get('/me', authService.authMiddleware, (req, res) => {
 
 router.put('/profile', authService.authMiddleware, (req, res) => {
   try {
-    const { phone, avatar, withdrawMethod, withdrawNumber } = req.body;
+    const { fullName, phone, dob, address, avatar, withdrawMethod, withdrawNumber } = req.body;
     const updates = {};
+    if (fullName !== undefined) updates.fullName = String(fullName).trim();
     if (phone !== undefined) updates.phone = String(phone).trim();
+    if (dob !== undefined) updates.dob = String(dob).trim();
+    if (address !== undefined) updates.address = String(address).trim();
     if (avatar !== undefined) updates.avatar = avatar;
     if (withdrawMethod !== undefined) {
       const allowed = ['bKash', 'Nagad', 'Rocket'];
