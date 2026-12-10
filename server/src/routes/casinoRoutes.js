@@ -1,7 +1,7 @@
 const express = require('express');
 const { v4: uuidv4 } = require('uuid');
 const db = require('../db');
-const { authenticateToken } = require('../auth');
+const { authMiddleware } = require('../auth');
 const { spinSuperAce } = require('../games/SuperAceEngine');
 
 const router = express.Router();
@@ -23,7 +23,7 @@ router.get('/config', (req, res) => {
 });
 
 // Super Ace Spin Endpoint
-router.post('/super-ace/spin', authenticateToken, (req, res) => {
+router.post('/super-ace/spin', authMiddleware, (req, res) => {
   try {
     const userId = req.user.id;
     const betAmount = parseFloat(req.body.betAmount || 10);
