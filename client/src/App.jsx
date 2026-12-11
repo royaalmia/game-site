@@ -410,7 +410,7 @@ export default function App() {
   // 🎮 Main Public Gaming Portal (Zero Admin traces visible)
   // ========================================================
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-amber-500 selection:text-slate-900">
+    <div className="min-h-screen bg-[#040507] text-slate-100 flex flex-col font-sans selection:bg-blue-500 selection:text-white">
       {/* Top Clean Navbar (No Admin Button) */}
       <Navbar
         currentUser={currentUser}

@@ -1,22 +1,163 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import confetti from 'canvas-confetti';
 import { sound } from '../utils/sound';
 import { apiFetch } from '../utils/api';
 import HomeSlider from './HomeSlider';
 import {
-  Sparkles, Zap, Users, Swords,
-  Gift, ShieldCheck, Bot,
-  ArrowDownRight, ArrowUpRight, LogIn, Plus,
-  Play, Key, Gamepad2, Crown, Target, Award
+  Sparkles, Users, Flame, Gift, ShieldCheck, Bot,
+  ArrowDownRight, ArrowUpRight, LogIn, Plus, Play, Key, Award, Zap
 } from 'lucide-react';
 
 const RECENT_WINNERS = [
-  { name: 'Tanvir', game: 'Ludo 1v1', amount: 190 },
-  { name: 'Sakib', game: 'Chess 1v1', amount: 380 },
-  { name: 'Rakibul', game: 'Carrom 1v1', amount: 95 },
-  { name: 'Ashik Rahman', game: 'Ludo 4-Player', amount: 475 },
-  { name: 'Farhan', game: 'Ludo 1v1', amount: 950 },
-  { name: 'Mehedi', game: 'Chess 1v1', amount: 190 }
+  { name: 'Tanvir', game: 'Aviator', amount: 1450 },
+  { name: 'Sakib', game: 'Super Ace', amount: 880 },
+  { name: 'Rakibul', game: 'Ludo 1v1', amount: 190 },
+  { name: 'Ashik', game: 'Ludo 4-Player', amount: 475 },
+  { name: 'Farhan', game: 'Chess 1v1', amount: 950 },
+  { name: 'Mehedi', game: 'Carrom 1v1', amount: 380 }
+];
+
+function GameArtwork({ id }) {
+  if (id === 'aviator') {
+    return (
+      <div className="relative h-28 w-full overflow-hidden rounded-t-2xl bg-gradient-to-br from-[#1b0812] via-[#2c0b18] to-[#0a0c14] flex items-center justify-center">
+        <svg viewBox="0 0 220 110" className="w-full h-full">
+          <defs>
+            <linearGradient id="avCurve" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" stopColor="#e11d48" stopOpacity="0.05" />
+              <stop offset="100%" stopColor="#e11d48" stopOpacity="0.45" />
+            </linearGradient>
+          </defs>
+          <path d="M10,95 Q95,90 175,28 L175,95 Z" fill="url(#avCurve)" />
+          <path d="M10,95 Q95,90 175,28" fill="none" stroke="#f43f5e" strokeWidth="3.5" strokeLinecap="round" />
+          {/* Red Spribe-style plane */}
+          <g transform="translate(168,26) rotate(-18)">
+            <ellipse cx="0" cy="0" rx="18" ry="5.5" fill="#e11d48" />
+            <path d="M-4,-4 L4,-14 L10,-4 Z" fill="#fb7185" />
+            <path d="M-16,0 L-22,-8 L-12,-2 Z" fill="#be123c" />
+            <circle cx="8" cy="-1" r="2.2" fill="#ffe4e6" />
+          </g>
+          <text x="16" y="34" fill="#ffffff" fontSize="19" fontWeight="900" fontFamily="monospace">4.82x</text>
+        </svg>
+        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-rose-600 text-white text-[9px] font-black tracking-wider shadow">
+          LIVE CRASH
+        </span>
+      </div>
+    );
+  }
+
+  if (id === 'super_ace') {
+    return (
+      <div className="relative h-28 w-full overflow-hidden rounded-t-2xl bg-gradient-to-br from-[#0b2e22] via-[#0e3f2d] to-[#091318] flex items-center justify-center">
+        <svg viewBox="0 0 220 110" className="w-full h-full">
+          {/* Fan of 3 playing cards */}
+          <g transform="translate(65,24) rotate(-14)">
+            <rect width="38" height="54" rx="6" fill="#fef3c7" stroke="#f59e0b" strokeWidth="2" />
+            <text x="7" y="20" fill="#1e293b" fontSize="13" fontWeight="900">K♠</text>
+          </g>
+          <g transform="translate(115,18) rotate(14)">
+            <rect width="38" height="54" rx="6" fill="#ffffff" stroke="#cbd5e1" strokeWidth="2" />
+            <text x="7" y="20" fill="#dc2626" fontSize="13" fontWeight="900">Q♥</text>
+          </g>
+          <g transform="translate(90,14)">
+            <rect width="42" height="60" rx="7" fill="url(#goldCard)" stroke="#fde047" strokeWidth="2.5" />
+            <text x="8" y="22" fill="#451a03" fontSize="15" fontWeight="900">A♠</text>
+            <text x="13" y="45" fill="#451a03" fontSize="18" fontWeight="900">★</text>
+          </g>
+          <defs>
+            <linearGradient id="goldCard" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#fde047" />
+              <stop offset="100%" stopColor="#d97706" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 text-[9px] font-black tracking-wider shadow">
+          HOT SLOTS
+        </span>
+      </div>
+    );
+  }
+
+  if (id === 'ludo') {
+    return (
+      <div className="relative h-28 w-full overflow-hidden rounded-t-2xl bg-gradient-to-br from-[#1f1638] via-[#17213a] to-[#0b101d] flex items-center justify-center">
+        <svg viewBox="0 0 220 110" className="w-full h-full">
+          <g transform="translate(72,17)">
+            <rect width="76" height="76" rx="10" fill="#0f172a" stroke="#334155" strokeWidth="2" />
+            <rect x="4" y="4" width="30" height="30" rx="5" fill="#ef4444" />
+            <rect x="42" y="4" width="30" height="30" rx="5" fill="#22c55e" />
+            <rect x="4" y="42" width="30" height="30" rx="5" fill="#3b82f6" />
+            <rect x="42" y="42" width="30" height="30" rx="5" fill="#eab308" />
+            <polygon points="38,28 48,38 38,48 28,38" fill="#ffffff" />
+          </g>
+          {/* 3D Dice */}
+          <g transform="translate(152,58) rotate(12)">
+            <rect width="26" height="26" rx="6" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.5" />
+            <circle cx="8" cy="8" r="2.2" fill="#0f172a" />
+            <circle cx="18" cy="8" r="2.2" fill="#0f172a" />
+            <circle cx="8" cy="18" r="2.2" fill="#0f172a" />
+            <circle cx="18" cy="18" r="2.2" fill="#0f172a" />
+            <circle cx="13" cy="13" r="2.2" fill="#ef4444" />
+          </g>
+        </svg>
+        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-blue-600 text-white text-[9px] font-black tracking-wider shadow">
+          POPULAR
+        </span>
+      </div>
+    );
+  }
+
+  if (id === 'chess') {
+    return (
+      <div className="relative h-28 w-full overflow-hidden rounded-t-2xl bg-gradient-to-br from-[#0e1f38] via-[#13294b] to-[#090d16] flex items-center justify-center">
+        <svg viewBox="0 0 220 110" className="w-full h-full">
+          {/* Checkerboard base */}
+          <g transform="translate(65,18)">
+            <rect width="90" height="74" rx="8" fill="#1e293b" stroke="#38bdf8" strokeOpacity="0.4" strokeWidth="2" />
+            <rect x="6" y="6" width="26" height="20" fill="#334155" />
+            <rect x="58" y="6" width="26" height="20" fill="#334155" />
+            <rect x="32" y="26" width="26" height="20" fill="#334155" />
+            <rect x="6" y="46" width="26" height="20" fill="#334155" />
+            <rect x="58" y="46" width="26" height="20" fill="#334155" />
+          </g>
+          {/* Crown / King */}
+          <text x="110" y="68" textAnchor="middle" fill="#facc15" fontSize="42" fontWeight="900">♔</text>
+        </svg>
+        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-cyan-500 text-slate-950 text-[9px] font-black tracking-wider shadow">
+          STRATEGY
+        </span>
+      </div>
+    );
+  }
+
+  // Carrom
+  return (
+    <div className="relative h-28 w-full overflow-hidden rounded-t-2xl bg-gradient-to-br from-[#2a1b0e] via-[#3a2412] to-[#0f131b] flex items-center justify-center">
+      <svg viewBox="0 0 220 110" className="w-full h-full">
+        <rect x="64" y="14" width="92" height="82" rx="10" fill="#eab676" stroke="#78350f" strokeWidth="4" />
+        <circle cx="72" cy="22" r="4.5" fill="#0f172a" />
+        <circle cx="148" cy="22" r="4.5" fill="#0f172a" />
+        <circle cx="72" cy="88" r="4.5" fill="#0f172a" />
+        <circle cx="148" cy="88" r="4.5" fill="#0f172a" />
+        <circle cx="110" cy="55" r="16" fill="none" stroke="#991b1b" strokeWidth="1.5" />
+        <circle cx="110" cy="55" r="6" fill="#dc2626" />
+        <circle cx="96" cy="55" r="5" fill="#1e293b" />
+        <circle cx="124" cy="55" r="5" fill="#f8fafc" />
+        <circle cx="110" cy="79" r="6" fill="#f59e0b" stroke="#ffffff" strokeWidth="1.5" />
+      </svg>
+      <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-emerald-500 text-slate-950 text-[9px] font-black tracking-wider shadow">
+        CLASSIC
+      </span>
+    </div>
+  );
+}
+
+const GAME_CATALOG = [
+  { id: 'aviator', title: 'Aviator', category: 'crash', provider: 'Spribe Style', range: '10 – 10,000 BDT' },
+  { id: 'super_ace', title: 'Super Ace', category: 'slots', provider: 'JILI Style', range: '5 – 1,000 BDT' },
+  { id: 'ludo', title: 'Ludo Pro', category: 'board', provider: 'BD999 Arena', range: '20 – 1,000 BDT' },
+  { id: 'chess', title: 'Chess Master', category: 'board', provider: 'BD999 Arena', range: '20 – 1,000 BDT' },
+  { id: 'carrom', title: 'Carrom Clash', category: 'board', provider: 'BD999 Arena', range: '20 – 1,000 BDT' }
 ];
 
 export default function HomeDashboard({
@@ -36,6 +177,7 @@ export default function HomeDashboard({
   const [dailyClaimed, setDailyClaimed] = useState(false);
   const [claiming, setClaiming] = useState(false);
   const [roomCode, setRoomCode] = useState('');
+  const [category, setCategory] = useState('all');
 
   const handleClaimDaily = async () => {
     if (!currentUser) return onOpenAuth();
@@ -60,7 +202,7 @@ export default function HomeDashboard({
 
   const handleGameClick = (gameId) => {
     if (!currentUser) {
-      onOpenAuth();
+      onOpenAuth('login');
       return;
     }
     onSelectGame(gameId);
@@ -69,7 +211,7 @@ export default function HomeDashboard({
   const handleRoomCodeSubmit = (e) => {
     e.preventDefault();
     if (!currentUser) {
-      onOpenAuth();
+      onOpenAuth('login');
       return;
     }
     if (!roomCode.trim()) return;
@@ -83,13 +225,19 @@ export default function HomeDashboard({
   const onlineFriends = friends.filter(f => onlineUserIds.includes(f.id));
   const statusOf = (id) => gameStatuses?.[id] || 'on';
 
+  const visibleGames = GAME_CATALOG.filter(g => {
+    if (statusOf(g.id) === 'off') return false;
+    if (category === 'all') return true;
+    return g.category === category;
+  });
+
   return (
-    <div className="max-w-md mx-auto px-4 pb-28 space-y-4 font-sans">
+    <div className="max-w-lg mx-auto px-3.5 pb-28 space-y-4 font-sans">
       {/* 1. Live Winners Rolling Ticker */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl px-3 py-2 flex items-center gap-2.5 text-xs overflow-hidden shadow-lg relative">
-        <div className="flex items-center gap-1.5 shrink-0 z-10 bg-slate-900 pr-2 border-r border-slate-800">
+      <div className="bg-[#141928] border border-slate-800/90 rounded-2xl px-3 py-2 flex items-center gap-2.5 text-xs overflow-hidden shadow-lg relative">
+        <div className="flex items-center gap-1.5 shrink-0 z-10 bg-[#141928] pr-2 border-r border-slate-800">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-          <span className="text-amber-400 font-black text-[11px] shrink-0 uppercase tracking-wide">Live Wins:</span>
+          <span className="text-amber-400 font-black text-[11px] shrink-0 uppercase tracking-wide">Live Wins</span>
         </div>
 
         <div className="overflow-hidden flex-1 relative whitespace-nowrap">
@@ -104,22 +252,18 @@ export default function HomeDashboard({
             ))}
           </div>
         </div>
-
-        <span className="text-[9px] text-emerald-400/90 font-mono font-bold uppercase tracking-wider shrink-0 px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 z-10">
-          LIVE
-        </span>
       </div>
 
-      {/* 2. Top User Card / Clean Balance & Quick Cashier */}
+      {/* 2. Top User Wallet Card or Guest Hero */}
       {currentUser ? (
-        <div className="rounded-3xl p-4 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/70 border border-slate-800 shadow-xl space-y-3">
+        <div className="rounded-3xl p-4 bg-[#141928] border border-slate-800 shadow-xl space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-slate-950 border border-amber-400/40 flex items-center justify-center font-black text-amber-400 text-xs">
+              <div className="w-10 h-10 rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center font-black text-blue-400 text-xs">
                 {(currentUser.username || 'PL').slice(0, 2).toUpperCase()}
               </div>
               <div>
-                <span className="text-xs text-slate-400 font-medium block">Welcome back</span>
+                <span className="text-[11px] text-slate-400 block">Welcome back</span>
                 <span className="font-bold text-sm text-white tracking-wide">{currentUser.username}</span>
               </div>
             </div>
@@ -137,12 +281,12 @@ export default function HomeDashboard({
             </button>
           </div>
 
-          <div className="p-3 bg-slate-950/90 rounded-2xl border border-slate-800/80 flex items-center justify-between">
+          <div className="p-3 bg-[#090d16] rounded-2xl border border-slate-800/80 flex items-center justify-between">
             <div>
               <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider block">
-                Available Balance
+                Main Wallet
               </span>
-              <span className="text-2xl font-black text-emerald-400 font-mono tracking-tight">
+              <span className="text-xl font-black text-emerald-400 font-mono tracking-tight">
                 {(currentUser.balance || 0).toFixed(2)} BDT
               </span>
             </div>
@@ -150,7 +294,7 @@ export default function HomeDashboard({
             <div className="flex items-center gap-2">
               <button
                 onClick={() => onOpenWallet({ tab: 'deposit' })}
-                className="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-md flex items-center gap-1 transition cursor-pointer"
+                className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-md flex items-center gap-1 transition cursor-pointer"
               >
                 <ArrowDownRight className="w-3.5 h-3.5 stroke-[2.5]" />
                 Deposit
@@ -158,7 +302,7 @@ export default function HomeDashboard({
 
               <button
                 onClick={() => onOpenWallet({ tab: 'withdraw' })}
-                className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white font-bold text-xs border border-slate-700 flex items-center gap-1 transition cursor-pointer"
+                className="px-3 py-2 rounded-xl bg-[#1c2438] hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700 flex items-center gap-1 transition cursor-pointer"
               >
                 <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5] text-amber-400" />
                 Withdraw
@@ -167,34 +311,41 @@ export default function HomeDashboard({
           </div>
         </div>
       ) : (
-        <div className="relative rounded-3xl p-5 bg-gradient-to-br from-indigo-950/90 via-slate-900 to-slate-950 border border-slate-800 shadow-2xl overflow-hidden space-y-3">
+        <div className="relative rounded-3xl p-5 bg-gradient-to-br from-[#141d38] via-[#141928] to-[#090d16] border border-blue-500/30 shadow-2xl overflow-hidden space-y-3">
           <div className="relative z-10 space-y-2">
-            <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-bold">
+            <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-[11px] font-bold">
               <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-              Real Multiplayer Gaming
+              BD999.LIVE • Casino &amp; Skill Arena
             </div>
 
             <h2 className="text-xl font-black text-white leading-tight">
-              Ludo, Chess &amp; Carrom Real Cash Arena
+              Play Aviator, Super Ace, Ludo &amp; More
             </h2>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Compete live against real players and withdraw 95% of your winnings directly to bKash, Nagad, or Rocket.
+              Instant bKash, Nagad &amp; Rocket deposits with fast 15–45 min withdrawals.
             </p>
 
             <div className="pt-1 flex items-center gap-2.5">
               <button
                 onClick={() => onOpenAuth('login')}
-                className="flex-1 py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-xs rounded-2xl shadow-xl transition transform active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
+                className="flex-1 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-black text-xs rounded-2xl shadow-xl transition cursor-pointer flex items-center justify-center gap-1.5"
               >
-                <LogIn className="w-4 h-4" /> Login
+                <LogIn className="w-4 h-4" /> Log In
+              </button>
+
+              <button
+                onClick={() => onOpenAuth('register')}
+                className="flex-1 py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-xs rounded-2xl shadow-xl transition cursor-pointer"
+              >
+                Sign Up
               </button>
 
               <button
                 onClick={onStartPractice}
                 title="Practice Mode"
-                className="px-3.5 py-3 bg-slate-800 hover:bg-slate-700 text-cyan-400 rounded-2xl border border-slate-700 flex items-center justify-center text-xs font-bold gap-1 transition cursor-pointer"
+                className="px-3.5 py-3 bg-[#1c2438] hover:bg-slate-700 text-cyan-400 rounded-2xl border border-slate-700 flex items-center justify-center text-xs font-bold gap-1 transition cursor-pointer"
               >
-                <Bot className="w-4 h-4" /> Practice
+                <Bot className="w-4 h-4" />
               </button>
             </div>
           </div>
@@ -213,239 +364,83 @@ export default function HomeDashboard({
         }}
       />
 
-      {/* 4. Featured Games */}
-      <div className="space-y-3">
+      {/* 4. Odds96-style Category Filter Pills */}
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        {[
+          { id: 'all', label: 'All Games' },
+          { id: 'crash', label: 'Crash' },
+          { id: 'slots', label: 'Slots' },
+          { id: 'board', label: 'Board Games' }
+        ].map(cat => (
+          <button
+            key={cat.id}
+            onClick={() => setCategory(cat.id)}
+            className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+              category === cat.id
+                ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
+                : 'bg-[#141928] text-slate-400 border border-slate-800 hover:text-white'
+            }`}
+          >
+            {cat.label}
+          </button>
+        ))}
+      </div>
+
+      {/* 5. Odds96-style Visual Game Grid */}
+      <div className="space-y-2.5">
         <div className="flex items-center justify-between px-1">
-          <span className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-            <Swords className="w-4 h-4 text-amber-400" /> Featured Games
+          <span className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-1.5">
+            <Flame className="w-4 h-4 text-amber-400" /> Top Games
           </span>
-          <span className="text-[10px] text-slate-400">5% Platform Fee</span>
+          <span className="text-[10px] text-slate-400">{visibleGames.length} Available</span>
         </div>
 
-        <div className="grid grid-cols-1 gap-2.5">
-          {/* LUDO CARD */}
-          {statusOf('ludo') !== 'off' && (
-            <div
-              onClick={() => handleGameClick('ludo')}
-              className={`p-4 rounded-3xl bg-slate-900 border shadow-xl transition-all cursor-pointer flex items-center justify-between group ${
-                statusOf('ludo') === 'maintenance'
-                  ? 'border-amber-500/40 opacity-75'
-                  : 'border-slate-800 hover:border-amber-400/40'
-              }`}
-            >
-              <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shadow-sm group-hover:scale-105 transition-transform">
-                  <Gamepad2 className="w-6 h-6" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 mb-0.5">
-                    <h3 className="font-bold text-white text-sm">Ludo Pro</h3>
-                    {statusOf('ludo') === 'maintenance' ? (
-                      <span className="text-[9px] px-1.5 py-0.2 rounded font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                        MAINTENANCE
+        <div className="grid grid-cols-2 gap-3">
+          {visibleGames.map(g => {
+            const st = statusOf(g.id);
+            const isMaint = st === 'maintenance';
+            return (
+              <div
+                key={g.id}
+                onClick={() => handleGameClick(g.id)}
+                className={`rounded-2xl bg-[#141928] border overflow-hidden shadow-xl transition-all cursor-pointer group ${
+                  isMaint
+                    ? 'border-amber-500/40 opacity-75'
+                    : 'border-slate-800 hover:border-blue-500/60 hover:-translate-y-0.5'
+                }`}
+              >
+                <GameArtwork id={g.id} />
+
+                <div className="p-3 space-y-1.5">
+                  <div className="flex items-center justify-between gap-1">
+                    <h3 className="font-black text-white text-sm truncate">{g.title}</h3>
+                    {isMaint ? (
+                      <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">
+                        MAINT
                       </span>
                     ) : (
-                      <span className="text-[9px] px-1.5 py-0.2 rounded font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                        POPULAR
-                      </span>
+                      <div className="w-6 h-6 rounded-lg bg-blue-600 group-hover:bg-blue-500 text-white flex items-center justify-center shrink-0">
+                        <Play className="w-3 h-3 fill-current ml-0.5" />
+                      </div>
                     )}
                   </div>
-                  <p className="text-[11px] text-slate-400">1v1 &amp; 4-Player Classic Board Match</p>
-                  <div className="flex items-center gap-2 mt-1">
-                    <span className="text-[10px] bg-slate-950 px-2 py-0.5 rounded font-mono text-amber-400 font-bold border border-slate-800">
-                      20 – 1,000 BDT
-                    </span>
-                    <span className="text-[10px] text-emerald-400 font-medium">95% Payout</span>
+                  <div className="flex items-center justify-between text-[10px]">
+                    <span className="text-slate-400">{g.provider}</span>
+                    <span className="text-emerald-400 font-mono font-bold">{g.range}</span>
                   </div>
                 </div>
               </div>
-
-              <div className="w-9 h-9 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 flex items-center justify-center shadow-md transition-colors shrink-0">
-                <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
-              </div>
-            </div>
-          )}
-
-          {/* CHESS CARD */}
-          {statusOf('chess') !== 'off' && (
-            <div
-              onClick={() => handleGameClick('chess')}
-              className={`p-4 rounded-3xl bg-slate-900 border shadow-xl transition-all cursor-pointer flex items-center justify-between group ${
-                statusOf('chess') === 'maintenance'
-                  ? 'border-amber-500/40 opacity-75'
-                  : 'border-slate-800 hover:border-cyan-400/40'
-              }`}
-            >
-              <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shadow-sm group-hover:scale-105 transition-transform">
-                  <Crown className="w-6 h-6" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 mb-0.5">
-                    <h3 className="font-bold text-white text-sm">Chess Master</h3>
-                    {statusOf('chess') === 'maintenance' ? (
-                      <span className="text-[9px] px-1.5 py-0.2 rounded font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                        MAINTENANCE
-                      </span>
-                    ) : (
-                      <span className="text-[9px] px-1.5 py-0.2 rounded font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
-                        STRATEGY
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[11px] text-slate-400">1v1 Live Competitive Chess</p>
-                  <div className="flex items-center gap-2 mt-1">
-                    <span className="text-[10px] bg-slate-950 px-2 py-0.5 rounded font-mono text-cyan-400 font-bold border border-slate-800">
-                      20 – 1,000 BDT
-                    </span>
-                    <span className="text-[10px] text-emerald-400 font-medium">95% Payout</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="w-9 h-9 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 flex items-center justify-center shadow-md transition-colors shrink-0">
-                <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
-              </div>
-            </div>
-          )}
-
-          {/* CARROM CARD */}
-          {statusOf('carrom') !== 'off' && (
-            <div
-              onClick={() => handleGameClick('carrom')}
-              className={`p-4 rounded-3xl bg-slate-900 border shadow-xl transition-all cursor-pointer flex items-center justify-between group ${
-                statusOf('carrom') === 'maintenance'
-                  ? 'border-amber-500/40 opacity-75'
-                  : 'border-slate-800 hover:border-emerald-400/40'
-              }`}
-            >
-              <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shadow-sm group-hover:scale-105 transition-transform">
-                  <Target className="w-6 h-6" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 mb-0.5">
-                    <h3 className="font-bold text-white text-sm">Carrom Clash</h3>
-                    {statusOf('carrom') === 'maintenance' ? (
-                      <span className="text-[9px] px-1.5 py-0.2 rounded font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                        MAINTENANCE
-                      </span>
-                    ) : (
-                      <span className="text-[9px] px-1.5 py-0.2 rounded font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                        CLASSIC
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[11px] text-slate-400">Striker &amp; Coin Pocket Board</p>
-                  <div className="flex items-center gap-2 mt-1">
-                    <span className="text-[10px] bg-slate-950 px-2 py-0.5 rounded font-mono text-emerald-400 font-bold border border-slate-800">
-                      20 – 1,000 BDT
-                    </span>
-                    <span className="text-[10px] text-emerald-400 font-medium">95% Payout</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="w-9 h-9 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center shadow-md transition-colors shrink-0">
-                <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
-              </div>
-            </div>
-          )}
-
-          {/* SUPER ACE CARD */}
-          {statusOf('super_ace') !== 'off' && (
-            <div
-              onClick={() => handleGameClick('super_ace')}
-              className={`p-4 rounded-3xl bg-gradient-to-r from-slate-900 via-[#151c12] to-slate-900 border shadow-xl transition-all cursor-pointer flex items-center justify-between group ${
-                statusOf('super_ace') === 'maintenance'
-                  ? 'border-amber-500/40 opacity-75'
-                  : 'border-amber-500/30 hover:border-amber-400/70'
-              }`}
-            >
-              <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500/25 to-yellow-500/15 border border-amber-400/50 flex items-center justify-center text-2xl shadow-sm group-hover:scale-105 transition-transform">
-                  👑
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 mb-0.5">
-                    <h3 className="font-bold text-white text-sm">Super Ace</h3>
-                    {statusOf('super_ace') === 'maintenance' ? (
-                      <span className="text-[9px] px-1.5 py-0.2 rounded font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                        MAINTENANCE
-                      </span>
-                    ) : (
-                      <span className="text-[9px] px-1.5 py-0.2 rounded font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">
-                        HOT
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[11px] text-slate-400">Golden Cards, Wilds &amp; x10 Combo</p>
-                  <div className="flex items-center gap-2 mt-1">
-                    <span className="text-[10px] bg-slate-950 px-2 py-0.5 rounded font-mono text-amber-400 font-bold border border-slate-800">
-                      5 – 1,000 BDT
-                    </span>
-                    <span className="text-[10px] text-amber-300 font-medium">Instant Spin</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 flex items-center justify-center shadow-md transition-colors shrink-0">
-                <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
-              </div>
-            </div>
-          )}
-
-          {/* AVIATOR CARD */}
-          {statusOf('aviator') !== 'off' && (
-            <div
-              onClick={() => handleGameClick('aviator')}
-              className={`p-4 rounded-3xl bg-gradient-to-r from-slate-900 via-[#1d1118] to-slate-900 border shadow-xl transition-all cursor-pointer flex items-center justify-between group ${
-                statusOf('aviator') === 'maintenance'
-                  ? 'border-amber-500/40 opacity-75'
-                  : 'border-rose-500/30 hover:border-rose-400/70'
-              }`}
-            >
-              <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500/25 to-red-600/15 border border-rose-500/50 flex items-center justify-center text-2xl shadow-sm group-hover:scale-105 transition-transform">
-                  ✈️
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 mb-0.5">
-                    <h3 className="font-bold text-white text-sm">Aviator</h3>
-                    {statusOf('aviator') === 'maintenance' ? (
-                      <span className="text-[9px] px-1.5 py-0.2 rounded font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                        MAINTENANCE
-                      </span>
-                    ) : (
-                      <span className="text-[9px] px-1.5 py-0.2 rounded font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">
-                        LIVE
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[11px] text-slate-400">Flying Jet &amp; Real-Time Cash Out</p>
-                  <div className="flex items-center gap-2 mt-1">
-                    <span className="text-[10px] bg-slate-950 px-2 py-0.5 rounded font-mono text-rose-400 font-bold border border-slate-800">
-                      10 – 10,000 BDT
-                    </span>
-                    <span className="text-[10px] text-emerald-400 font-medium">2x – 25x+</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="w-9 h-9 rounded-xl bg-[#e11d48] hover:bg-rose-500 text-white flex items-center justify-center shadow-md transition-colors shrink-0">
-                <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
-              </div>
-            </div>
-          )}
+            );
+          })}
         </div>
       </div>
 
-      {/* 5. Join / Create Private Room Box */}
+      {/* 6. Private Friend Room */}
       {currentUser && (
-        <div className="p-4 rounded-3xl bg-slate-900 border border-slate-800 shadow-xl space-y-3">
+        <div className="p-4 rounded-3xl bg-[#141928] border border-slate-800 shadow-xl space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-white flex items-center gap-1.5">
-              <Key className="w-3.5 h-3.5 text-amber-400" /> Private Friend Room
+              <Key className="w-3.5 h-3.5 text-amber-400" /> Private Room
             </span>
             <span className="text-[10px] text-amber-400 font-medium">Join or Create</span>
           </div>
@@ -457,11 +452,11 @@ export default function HomeDashboard({
               maxLength={6}
               value={roomCode}
               onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
-              className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white font-mono uppercase tracking-widest focus:outline-none focus:border-amber-500"
+              className="flex-1 bg-[#090d16] border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white font-mono uppercase tracking-widest focus:outline-none focus:border-blue-500"
             />
             <button
               type="submit"
-              className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition cursor-pointer"
             >
               Join
             </button>
@@ -469,14 +464,14 @@ export default function HomeDashboard({
 
           <button
             onClick={() => onSelectGame('ludo')}
-            className="w-full py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700/80 flex items-center justify-center gap-2 transition cursor-pointer"
+            className="w-full py-2.5 rounded-xl bg-[#1c2438] hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700/80 flex items-center justify-center gap-2 transition cursor-pointer"
           >
-            <Plus className="w-4 h-4 text-amber-400" /> Create New Private Room
+            <Plus className="w-4 h-4 text-amber-400" /> Create Private Room
           </button>
         </div>
       )}
 
-      {/* 6. Online Friends Carousel */}
+      {/* 7. Online Friends Carousel */}
       {currentUser && (
         <div>
           <div className="flex items-center justify-between mb-2 px-1">
@@ -488,8 +483,8 @@ export default function HomeDashboard({
 
           <div className="flex items-center gap-3 overflow-x-auto pb-1 no-scrollbar">
             {onlineFriends.length === 0 ? (
-              <div className="p-3 bg-slate-900/60 border border-slate-800/80 rounded-2xl w-full text-center text-xs text-slate-400">
-                No friends online right now. Add friends by username to play together.
+              <div className="p-3 bg-[#141928] border border-slate-800/80 rounded-2xl w-full text-center text-xs text-slate-400">
+                No friends online right now. Add friends in the Friends tab.
               </div>
             ) : (
               onlineFriends.map(friend => (
@@ -516,30 +511,33 @@ export default function HomeDashboard({
         </div>
       )}
 
-      {/* 7. Platform Features / Trust Badges */}
-      <div className="p-4 rounded-3xl bg-slate-900/70 border border-slate-800/70 space-y-2.5">
-        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-          Platform Security
-        </span>
-
+      {/* 8. Odds96-style Payment & Trust Footer */}
+      <div className="p-4 rounded-3xl bg-[#141928] border border-slate-800/80 space-y-3">
         <div className="grid grid-cols-3 gap-2 text-center text-xs">
-          <div className="p-2.5 rounded-2xl bg-slate-950 border border-slate-800">
+          <div className="p-2.5 rounded-2xl bg-[#090d16] border border-slate-800">
             <ShieldCheck className="w-4 h-4 text-emerald-400 mx-auto mb-1" />
             <span className="text-[10px] font-bold text-white block">Secure Escrow</span>
-            <span className="text-[9px] text-slate-400">100% Guaranteed</span>
+            <span className="text-[9px] text-slate-400">100% Fair Play</span>
           </div>
-
-          <div className="p-2.5 rounded-2xl bg-slate-950 border border-slate-800">
+          <div className="p-2.5 rounded-2xl bg-[#090d16] border border-slate-800">
             <Zap className="w-4 h-4 text-amber-400 mx-auto mb-1" />
             <span className="text-[10px] font-bold text-white block">Fast Cashout</span>
-            <span className="text-[9px] text-slate-400">bKash / Nagad</span>
+            <span className="text-[9px] text-slate-400">15–45 Min</span>
           </div>
+          <div className="p-2.5 rounded-2xl bg-[#090d16] border border-slate-800">
+            <Award className="w-4 h-4 text-blue-400 mx-auto mb-1" />
+            <span className="text-[10px] font-bold text-white block">95% Payout</span>
+            <span className="text-[9px] text-slate-400">5% Platform Fee</span>
+          </div>
+        </div>
 
-          <div className="p-2.5 rounded-2xl bg-slate-950 border border-slate-800">
-            <Award className="w-4 h-4 text-purple-400 mx-auto mb-1" />
-            <span className="text-[10px] font-bold text-white block">Only 5% Fee</span>
-            <span className="text-[9px] text-slate-400">95% Winner Pay</span>
+        <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] text-slate-500">
+          <div className="flex items-center gap-1.5 font-bold">
+            <span className="px-2 py-0.5 rounded bg-[#e2136e]/20 text-rose-300">bKash</span>
+            <span className="px-2 py-0.5 rounded bg-[#f7941d]/20 text-amber-300">Nagad</span>
+            <span className="px-2 py-0.5 rounded bg-[#8c3494]/20 text-purple-300">Rocket</span>
           </div>
+          <span>18+ • © 2026 BD999.live</span>
         </div>
       </div>
     </div>
