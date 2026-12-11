@@ -9,7 +9,7 @@ function generateToken(user) {
   return jwt.sign(
     { id: user.id, username: user.username, email: user.email, isAdmin: !!user.isAdmin },
     JWT_SECRET,
-    { expiresIn: '7d' }
+    { expiresIn: '30d' }
   );
 }
 

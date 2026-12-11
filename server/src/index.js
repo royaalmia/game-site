@@ -79,5 +79,6 @@ server.listen(PORT, async () => {
   console.log(`🎮 Games: Ludo (1v1 & Team), Daba (Chess), Carrom`);
   console.log(`💰 5% House Commission Escrow Engine active`);
   console.log(`=================================================`);
+  await db.syncFromRemote();
   await seedAdmin();
 });

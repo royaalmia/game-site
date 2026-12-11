@@ -8,6 +8,8 @@ import {
 
 export default function PlayerProfileExpanded({
   user,
+  initialSection = 'menu',
+  onSectionChange,
   onBack,
   onLogout,
   onUserUpdate,
@@ -15,7 +17,16 @@ export default function PlayerProfileExpanded({
   onOpenDisputes
 }) {
   // 'menu' | 'myprofile' | 'history'
-  const [section, setSection] = useState('menu');
+  const [section, setSectionState] = useState(initialSection || 'menu');
+
+  useEffect(() => {
+    setSectionState(initialSection || 'menu');
+  }, [initialSection]);
+
+  const setSection = (next) => {
+    setSectionState(next);
+    if (onSectionChange) onSectionChange(next);
+  };
   const [historyTab, setHistoryTab] = useState('transactions'); // 'transactions' | 'matches'
   const [historyData, setHistoryData] = useState(null);
   const [transactions, setTransactions] = useState([]);

@@ -60,6 +60,69 @@ class Database {
   constructor() {
     this.ensureDataDir();
     this.data = this.load();
+    this._syncTimer = null;
+  }
+
+  async syncFromRemote() {
+    const token = process.env.GIST_TOKEN;
+    const gistId = process.env.GIST_ID;
+    if (!token || !gistId) return;
+    try {
+      const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'User-Agent': 'bd999-live-server'
+        }
+      });
+      if (!res.ok) {
+        console.warn('Gist load failed with status:', res.status);
+        return;
+      }
+      const gist = await res.json();
+      const raw = gist?.files?.['database.json']?.content;
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.users)) {
+          this.data = { ...defaultData, ...parsed };
+          const payload = JSON.stringify(this.data, null, 2);
+          fs.writeFileSync(DB_FILE, payload, 'utf-8');
+          fs.writeFileSync(BACKUP_FILE, payload, 'utf-8');
+          console.log(`☁️ Synced ${this.data.users.length} users from remote Gist backup.`);
+        }
+      }
+    } catch (err) {
+      console.warn('Remote Gist sync load error:', err.message);
+    }
+  }
+
+  scheduleRemoteSync() {
+    const token = process.env.GIST_TOKEN;
+    const gistId = process.env.GIST_ID;
+    if (!token || !gistId) return;
+    if (this._syncTimer) clearTimeout(this._syncTimer);
+    this._syncTimer = setTimeout(async () => {
+      try {
+        await fetch(`https://api.github.com/gists/${gistId}`, {
+          method: 'PATCH',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: 'application/vnd.github+json',
+            'Content-Type': 'application/json',
+            'User-Agent': 'bd999-live-server'
+          },
+          body: JSON.stringify({
+            files: {
+              'database.json': {
+                content: JSON.stringify(this.data, null, 2)
+              }
+            }
+          })
+        });
+      } catch (err) {
+        console.warn('Remote Gist sync save error:', err.message);
+      }
+    }, 1200);
   }
 
   ensureDataDir() {
@@ -106,6 +169,7 @@ class Database {
       if (this.data.users && this.data.users.length > 0) {
         fs.writeFileSync(BACKUP_FILE, payload, 'utf-8');
       }
+      this.scheduleRemoteSync();
     } catch (err) {
       console.error('Error writing database:', err);
     }

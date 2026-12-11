@@ -42,16 +42,33 @@ export default function App() {
     }
   });
 
+  const parseRoute = (pathname) => {
+    const p = (pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
+    if (p === '/admin' || p.startsWith('/admin/')) return { isAdmin: true, tab: 'home', profileSection: 'menu' };
+    if (p === '/games') return { isAdmin: false, tab: 'games', profileSection: 'menu' };
+    if (p === '/friends') return { isAdmin: false, tab: 'friends', profileSection: 'menu' };
+    if (p === '/recharge') return { isAdmin: false, tab: 'recharge', profileSection: 'menu' };
+    if (p === '/withdraw') return { isAdmin: false, tab: 'withdraw', profileSection: 'menu' };
+    if (p === '/profile/myprofile') return { isAdmin: false, tab: 'profile', profileSection: 'myprofile' };
+    if (p === '/profile/history') return { isAdmin: false, tab: 'profile', profileSection: 'history' };
+    if (p === '/profile') return { isAdmin: false, tab: 'profile', profileSection: 'menu' };
+    return { isAdmin: false, tab: 'home', profileSection: 'menu' };
+  };
+
   // Dedicated Secret /admin Route Detection (domain/admin)
   const [isAdminRoute, setIsAdminRoute] = useState(() => {
     const p = window.location.pathname.toLowerCase();
     return p === '/admin' || p.startsWith('/admin/') || window.location.hash.toLowerCase() === '#admin';
   });
 
-  // Mobile Bottom Navigation Tab: 'home' | 'games' | 'friends' | 'rank' | 'profile'
+  // Mobile Bottom Navigation Tab: 'home' | 'games' | 'recharge' | 'withdraw' | 'friends' | 'profile'
   const [activeTab, setActiveTab] = useState(() => {
-    const saved = sessionStorage.getItem('ludu_active_tab');
-    return saved || 'home';
+    const r = parseRoute(window.location.pathname);
+    return r.tab;
+  });
+  const [profileSection, setProfileSection] = useState(() => {
+    const r = parseRoute(window.location.pathname);
+    return r.profileSection;
   });
   const [view, setView] = useState(() => {
     const savedView = sessionStorage.getItem('ludu_active_view');
@@ -129,11 +146,42 @@ export default function App() {
   useEffect(() => {
     const handlePopState = () => {
       const p = window.location.pathname.toLowerCase();
-      setIsAdminRoute(p === '/admin' || p.startsWith('/admin/') || window.location.hash.toLowerCase() === '#admin');
+      const adminMatch = p === '/admin' || p.startsWith('/admin/') || window.location.hash.toLowerCase() === '#admin';
+      setIsAdminRoute(adminMatch);
+      if (!adminMatch) {
+        const r = parseRoute(p);
+        setActiveTab(r.tab);
+        setProfileSection(r.profileSection);
+        setView('main');
+      }
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
+
+  const navigateToTab = (tabId, subSection = 'menu') => {
+    if (['games', 'friends', 'profile', 'recharge', 'withdraw'].includes(tabId) && !currentUser) {
+      handleOpenAuth('login');
+      return;
+    }
+    setView('main');
+    setActiveTab(tabId);
+    setProfileSection(subSection);
+
+    let nextPath = '/';
+    if (tabId === 'games') nextPath = '/games';
+    else if (tabId === 'friends') nextPath = '/friends';
+    else if (tabId === 'recharge') nextPath = '/recharge';
+    else if (tabId === 'withdraw') nextPath = '/withdraw';
+    else if (tabId === 'profile') {
+      if (subSection === 'myprofile') nextPath = '/profile/myprofile';
+      else if (subSection === 'history') nextPath = '/profile/history';
+      else nextPath = '/profile';
+    }
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({}, '', nextPath);
+    }
+  };
 
   const toggleLanguage = () => {
     const next = lang === 'bn' ? 'en' : 'bn';
@@ -146,23 +194,27 @@ export default function App() {
       handleOpenAuth('login');
       return;
     }
-    setWalletModalConfig({
-      isOpen: true,
-      tab: options.tab || 'deposit',
-      amount: options.amount ? String(options.amount) : ''
-    });
+    if (options.tab === 'history') {
+      navigateToTab('profile', 'history');
+      return;
+    }
+    const targetTab = options.tab === 'withdraw' ? 'withdraw' : 'deposit';
+    if (options.amount) {
+      setWalletModalConfig({ isOpen: false, tab: targetTab, amount: String(options.amount) });
+    }
+    if (view !== 'main') {
+      setWalletModalConfig({
+        isOpen: true,
+        tab: targetTab,
+        amount: options.amount ? String(options.amount) : ''
+      });
+      return;
+    }
+    navigateToTab(targetTab === 'withdraw' ? 'withdraw' : 'recharge');
   };
 
   const handleTabChange = (tabId) => {
-    if (tabId === 'recharge') {
-      handleOpenWallet({ tab: 'deposit' });
-      return;
-    }
-    if (['games', 'friends', 'profile'].includes(tabId) && !currentUser) {
-      handleOpenAuth('login');
-      return;
-    }
-    setActiveTab(tabId);
+    navigateToTab(tabId, 'menu');
   };
 
   const refreshUser = async () => {
@@ -172,6 +224,9 @@ export default function App() {
       localStorage.setItem('ludu_user', JSON.stringify(res.user));
     } catch (err) {
       console.warn('Could not refresh session:', err.message);
+      if (err.message && (err.message.includes('User not found') || err.message.includes('Invalid or expired token'))) {
+        handleLogout();
+      }
     }
   };
 
@@ -363,14 +418,10 @@ export default function App() {
         onOpenAuth={handleOpenAuth}
         onOpenWallet={handleOpenWallet}
         onOpenProfile={() => {
-          if (!currentUser) return handleOpenAuth('login');
-          setView('main'); 
-          setActiveTab('profile'); 
+          navigateToTab('profile', 'menu');
         }}
         onOpenFriends={() => { 
-          if (!currentUser) return handleOpenAuth('login');
-          setView('main'); 
-          setActiveTab('friends'); 
+          navigateToTab('friends');
         }}
         onOpenLeaderboard={() => { setView('main'); setActiveTab('rank'); }}
         onOpenTournaments={() => setTournamentsModalOpen(true)}
@@ -506,7 +557,7 @@ export default function App() {
             {activeTab === 'friends' && currentUser && (
               <FriendsModal
                 isOpen={true}
-                onClose={() => setActiveTab('home')}
+                onClose={() => navigateToTab('home')}
                 currentUser={currentUser}
                 onlineUserIds={onlineUserIds}
                 socket={socket}
@@ -514,13 +565,38 @@ export default function App() {
               />
             )}
 
-            {/* TAB: PROFILE */}
+            {/* TAB: RECHARGE PAGE (/recharge) */}
+            {activeTab === 'recharge' && currentUser && (
+              <WalletModal
+                asPage={true}
+                isOpen={true}
+                initialTab="deposit"
+                defaultAmount={walletModalConfig.amount}
+                user={currentUser}
+                onBalanceUpdate={refreshUser}
+                onClose={() => navigateToTab('home')}
+              />
+            )}
+
+            {/* TAB: WITHDRAW PAGE (/withdraw) */}
+            {activeTab === 'withdraw' && currentUser && (
+              <WalletModal
+                asPage={true}
+                isOpen={true}
+                initialTab="withdraw"
+                user={currentUser}
+                onBalanceUpdate={refreshUser}
+                onClose={() => navigateToTab('profile', 'menu')}
+              />
+            )}
+
+            {/* TAB: PROFILE (/profile, /profile/myprofile, /profile/history) */}
             {activeTab === 'profile' && currentUser && (
               <PlayerProfileExpanded
                 user={currentUser}
-                lang={lang}
-                onToggleLang={toggleLanguage}
-                onBack={() => setActiveTab('home')}
+                initialSection={profileSection}
+                onSectionChange={(sec) => navigateToTab('profile', sec)}
+                onBack={() => navigateToTab('home')}
                 onLogout={handleLogout}
                 onUserUpdate={refreshUser}
                 onOpenWallet={handleOpenWallet}
