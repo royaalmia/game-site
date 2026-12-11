@@ -1,7 +1,7 @@
 import { io } from 'socket.io-client';
 
-// Production Live Backend URL from Render
-const PROD_BACKEND = 'https://ludu-backend-gnid.onrender.com';
+// Production Live Backend URL (cPanel Persistent Server)
+const PROD_BACKEND = 'https://api.bd999.live';
 
 // Real API Base URL: VITE_API_URL if configured, otherwise production Render backend when deployed
 const API_BASE = import.meta.env.VITE_API_URL || (typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1' ? PROD_BACKEND : '');
