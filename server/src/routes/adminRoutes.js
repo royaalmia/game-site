@@ -320,7 +320,7 @@ router.get('/settings', (req, res) => {
 
 router.put('/settings', (req, res) => {
   try {
-    const { commissionRate, minStake, maxStake, minDeposit, minWithdraw, turnTimeLimit, gamesEnabled, gameStatuses, autoApproveDeposits, casinoRtp, announcement, paymentNumbers, paymentLogos, paymentMethods } = req.body;
+    const { commissionRate, minStake, maxStake, minDeposit, minWithdraw, turnTimeLimit, gamesEnabled, gameStatuses, autoApproveDeposits, casinoRtp, announcement, paymentNumbers, paymentLogos, paymentMethods, banners } = req.body;
     const updates = {};
     if (commissionRate !== undefined) updates.commissionRate = parseFloat(commissionRate);
     if (minStake !== undefined) updates.minStake = parseFloat(minStake);
@@ -342,6 +342,7 @@ router.put('/settings', (req, res) => {
       };
     }
     if (announcement !== undefined) updates.announcement = announcement;
+    if (Array.isArray(banners)) updates.banners = banners;
     if (paymentNumbers !== undefined) updates.paymentNumbers = paymentNumbers;
     if (paymentLogos !== undefined) updates.paymentLogos = paymentLogos;
     if (Array.isArray(paymentMethods)) {

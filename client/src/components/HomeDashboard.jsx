@@ -223,31 +223,24 @@ export default function HomeDashboard({
   onSelectTab,
   onInviteFriend,
   onStartPractice,
-  onJoinRoomCode
+  onJoinRoomCode,
+  onOpenDailyWheel
 }) {
-  const [dailyClaimed, setDailyClaimed] = useState(false);
+  const todayStr = new Date().toISOString().split('T')[0];
+  const [dailyClaimed, setDailyClaimed] = useState(currentUser?.lastDailyBonusDate === todayStr);
   const [claiming, setClaiming] = useState(false);
   const [roomCode, setRoomCode] = useState('');
   const [category, setCategory] = useState('all');
 
   const handleClaimDaily = async () => {
     if (!currentUser) return onOpenAuth('login');
-    if (dailyClaimed || claiming) return;
-
-    setClaiming(true);
-    try {
-      const res = await apiFetch('/api/wallet/claim-daily', { method: 'POST' });
-      sound.playWin();
-      confetti({ particleCount: 70, spread: 60 });
-      setDailyClaimed(true);
-      if (currentUser && res.user) {
-        currentUser.balance = res.user.balance;
-      }
-    } catch (err) {
-      alert(err.message);
-      setDailyClaimed(true);
-    } finally {
-      setClaiming(false);
+    if (currentUser?.lastDailyBonusDate === todayStr || dailyClaimed) {
+      alert('Daily Lucky Wheel bonus already claimed today! Come back tomorrow.');
+      return;
+    }
+    if (onOpenDailyWheel) {
+      onOpenDailyWheel();
+      return;
     }
   };
 

@@ -26,6 +26,7 @@ router.get('/config', (req, res) => {
       aviator: 'on'
     },
     announcement: settings.announcement || '',
+    banners: Array.isArray(settings.banners) ? settings.banners : [],
     commissionRate: settings.commissionRate ?? 0.05,
     minDeposit: settings.minDeposit ?? 50,
     minWithdraw: settings.minWithdraw ?? 100,

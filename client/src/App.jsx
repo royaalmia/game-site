@@ -22,6 +22,7 @@ import FriendsModal from './components/FriendsModal';
 import LeaderboardModal from './components/LeaderboardModal';
 import TournamentsModal from './components/TournamentsModal';
 import DisputesModal from './components/DisputesModal';
+import DailyLuckyWheelModal from './components/DailyLuckyWheelModal';
 import InvitePopupModal from './components/InvitePopupModal';
 import FloatingAiChat from './components/FloatingAiChat';
 import { BrandLoadingOverlay } from './components/BrandLogo';
@@ -35,6 +36,8 @@ export default function App() {
   const [siteLoading, setSiteLoading] = useState(true);
   const [gameLoadingLabel, setGameLoadingLabel] = useState('');
   const [announcement, setAnnouncement] = useState('');
+  const [dailyWheelOpen, setDailyWheelOpen] = useState(false);
+  const [dailyWheelDismissed, setDailyWheelDismissed] = useState(false);
 
   useEffect(() => {
     const t = setTimeout(() => setSiteLoading(false), 750);
@@ -66,6 +69,15 @@ export default function App() {
       return null;
     }
   });
+
+  useEffect(() => {
+    if (!currentUser || currentUser.isAdmin || dailyWheelDismissed) return;
+    if (window.location.pathname.toLowerCase().startsWith('/admin')) return;
+    const todayStr = new Date().toISOString().split('T')[0];
+    if (currentUser.lastDailyBonusDate === todayStr) return;
+    const t = setTimeout(() => setDailyWheelOpen(true), 1200);
+    return () => clearTimeout(t);
+  }, [currentUser?.id, currentUser?.lastDailyBonusDate, dailyWheelDismissed]);
 
   const parseRoute = (pathname) => {
     const p = (pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
@@ -620,6 +632,7 @@ export default function App() {
                 onInviteFriend={handleInviteFriendToMatch}
                 onStartPractice={() => launchViewWithLoader('practice', 'Loading Practice Arena...')}
                 onJoinRoomCode={handleJoinByCodeFromHome}
+                onOpenDailyWheel={() => setDailyWheelOpen(true)}
               />
             )}
 
@@ -792,6 +805,16 @@ export default function App() {
         isOpen={disputesModalOpen}
         onClose={() => setDisputesModalOpen(false)}
         currentUser={currentUser}
+      />
+
+      {/* Daily Lucky Wheel Popup (Once per day for all users, lands on 20 BDT) */}
+      <DailyLuckyWheelModal
+        isOpen={dailyWheelOpen}
+        onClose={() => {
+          setDailyWheelOpen(false);
+          setDailyWheelDismissed(true);
+        }}
+        onClaimed={refreshUser}
       />
     </div>
   );

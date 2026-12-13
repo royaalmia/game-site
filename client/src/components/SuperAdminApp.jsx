@@ -17,7 +17,7 @@ const ADMIN_ROLES = [
 
 export default function SuperAdminApp({ onBack }) {
   const [currentRole, setCurrentRole] = useState('Super Admin');
-  const VALID_TABS = ['overview', 'deposits', 'withdrawals', 'users', 'matches', 'complaints', 'tournaments', 'fraud', 'settings'];
+  const VALID_TABS = ['overview', 'deposits', 'withdrawals', 'users', 'matches', 'complaints', 'tournaments', 'banners', 'fraud', 'settings'];
   const parseAdminTab = () => {
     const seg = window.location.pathname.toLowerCase().replace(/^\/admin\/?/, '').split('/')[0];
     if (!seg || seg === 'dashboard') return 'overview';
@@ -472,6 +472,7 @@ export default function SuperAdminApp({ onBack }) {
               { id: 'matches', label: 'Live Matches', icon: Swords },
               { id: 'complaints', label: 'Disputes & Support', badge: complaints.filter(c => c.status === 'pending').length, icon: HelpCircle },
               { id: 'tournaments', label: 'Tournaments', icon: Trophy },
+              { id: 'banners', label: 'Home Page Banners', icon: Globe },
               { id: 'settings', label: 'Payment & Settings', icon: Settings },
               { id: 'fraud', label: 'Sub-Admins & Fraud', icon: ShieldCheck }
             ].map(tab => {
@@ -1563,6 +1564,204 @@ export default function SuperAdminApp({ onBack }) {
                 </div>
               </div>
             </form>
+          )}
+        </div>
+      )}
+
+      {/* MODULE: HOME PAGE BANNERS */}
+      {activeTab === 'banners' && settings && (
+        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-4 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-black text-white">Home Page Banners</h2>
+              <p className="text-[11px] text-slate-400">Upload custom banner images or edit text/links. Changes go live immediately.</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const list = Array.isArray(settings.banners) ? [...settings.banners] : [];
+                  list.push({
+                    id: `banner-${Date.now()}`,
+                    badge: 'NEW PROMO',
+                    title: '50 BDT Free Signup Bonus!',
+                    subtitle: 'Deposit & win big on BD999.live',
+                    ctaText: 'Play Now',
+                    ctaAction: 'play',
+                    image: '',
+                    enabled: true
+                  });
+                  setSettings({ ...settings, banners: list });
+                }}
+                className="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black flex items-center gap-1.5 cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" /> Add Banner
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await apiFetch('/api/admin/settings', {
+                      method: 'PUT',
+                      body: JSON.stringify({ banners: settings.banners || [] })
+                    });
+                    alert('Banners saved and published to live site!');
+                    fetchAll();
+                  } catch (err) {
+                    alert(err.message || 'Failed to save banners');
+                  }
+                }}
+                className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black cursor-pointer"
+              >
+                Save Banners
+              </button>
+            </div>
+          </div>
+
+          {(!settings.banners || settings.banners.length === 0) ? (
+            <div className="p-6 rounded-2xl bg-slate-950 border border-slate-800 text-center text-slate-400">
+              Currently showing default premium promo slides. Click <strong>+ Add Banner</strong> above to upload your own custom banners!
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {settings.banners.map((b, idx) => (
+                <div key={b.id || idx} className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-black text-amber-400">Banner #{idx + 1}</span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = [...settings.banners];
+                          next[idx] = { ...b, enabled: b.enabled === false };
+                          setSettings({ ...settings, banners: next });
+                        }}
+                        className={`px-2.5 py-1 rounded-lg text-[10px] font-black cursor-pointer ${
+                          b.enabled !== false ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-slate-400'
+                        }`}
+                      >
+                        {b.enabled !== false ? 'Active' : 'Hidden'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = settings.banners.filter((_, i) => i !== idx);
+                          setSettings({ ...settings, banners: next });
+                        }}
+                        className="p-1.5 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Image Preview & Upload */}
+                  <div className="space-y-2">
+                    {b.image && (
+                      <div className="relative h-28 w-full rounded-xl overflow-hidden border border-slate-700">
+                        <img src={b.image} alt="Banner Preview" className="w-full h-full object-cover" />
+                      </div>
+                    )}
+                    <div className="flex items-center gap-2">
+                      <label className="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold cursor-pointer shrink-0">
+                        Upload Image
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            const reader = new FileReader();
+                            reader.onload = (ev) => {
+                              const img = new Image();
+                              img.onload = () => {
+                                const canvas = document.createElement('canvas');
+                                const maxW = 1200;
+                                const scale = Math.min(1, maxW / img.width);
+                                canvas.width = Math.round(img.width * scale);
+                                canvas.height = Math.round(img.height * scale);
+                                const ctx = canvas.getContext('2d');
+                                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                                const compressed = canvas.toDataURL('image/jpeg', 0.85);
+                                const next = [...settings.banners];
+                                next[idx] = { ...b, image: compressed };
+                                setSettings({ ...settings, banners: next });
+                              };
+                              img.src = ev.target.result;
+                            };
+                            reader.readAsDataURL(file);
+                          }}
+                        />
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Or paste image URL..."
+                        value={b.image || ''}
+                        onChange={(e) => {
+                          const next = [...settings.banners];
+                          next[idx] = { ...b, image: e.target.value };
+                          setSettings({ ...settings, banners: next });
+                        }}
+                        className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white text-[11px]"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      placeholder="Badge (e.g. MEGA OFFER)"
+                      value={b.badge || ''}
+                      onChange={(e) => {
+                        const next = [...settings.banners];
+                        next[idx] = { ...b, badge: e.target.value };
+                        setSettings({ ...settings, banners: next });
+                      }}
+                      className="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white"
+                    />
+                    <select
+                      value={b.ctaAction || 'play'}
+                      onChange={(e) => {
+                        const next = [...settings.banners];
+                        next[idx] = { ...b, ctaAction: e.target.value };
+                        setSettings({ ...settings, banners: next });
+                      }}
+                      className="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white"
+                    >
+                      <option value="deposit">Action: Deposit</option>
+                      <option value="tournament">Action: Tournaments</option>
+                      <option value="refer">Action: Refer & Earn</option>
+                      <option value="play">Action: Games Lobby</option>
+                    </select>
+                  </div>
+
+                  <input
+                    type="text"
+                    placeholder="Banner Title"
+                    value={b.title || ''}
+                    onChange={(e) => {
+                      const next = [...settings.banners];
+                      next[idx] = { ...b, title: e.target.value };
+                      setSettings({ ...settings, banners: next });
+                    }}
+                    className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white"
+                  />
+
+                  <input
+                    type="text"
+                    placeholder="Banner Subtitle (optional)"
+                    value={b.subtitle || ''}
+                    onChange={(e) => {
+                      const next = [...settings.banners];
+                      next[idx] = { ...b, subtitle: e.target.value };
+                      setSettings({ ...settings, banners: next });
+                    }}
+                    className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white"
+                  />
+                </div>
+              ))}
+            </div>
           )}
         </div>
       )}

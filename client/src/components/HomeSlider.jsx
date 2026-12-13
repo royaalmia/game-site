@@ -1,59 +1,63 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Trophy, Gift, Users, ShieldCheck, Sparkles, 
-  ChevronLeft, ChevronRight, ArrowRight, Zap, Coins, Rocket, Award
+import {
+  Trophy, Users, ShieldCheck, Sparkles,
+  ChevronLeft, ChevronRight, ArrowRight, Coins, Gift
 } from 'lucide-react';
+import { apiFetch } from '../utils/api';
 
-const SLIDES = [
+const DEFAULT_SLIDES = [
   {
-    id: 'tournament',
-    badge: 'MEGA TOURNAMENT',
-    badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-    title: '50,000 BDT Grand Ludo Championship',
-    subtitle: 'Registration is open now. Join the tournament to win mega cash prizes.',
-    ctaText: 'Join Tournament',
-    ctaAction: 'tournament',
-    icon: Trophy,
-    gradient: 'from-amber-600/90 via-orange-600/80 to-slate-950',
-    accentColor: 'text-amber-400'
+    id: 'welcome',
+    badge: '50 BDT FREE BONUS',
+    badgeColor: 'bg-amber-400/20 text-amber-200 border-amber-400/40',
+    title: 'Register Now & Claim 50 BDT Instant Bonus!',
+    subtitle: 'Create your bd999.live account and start playing Ludo, Super Ace & JetX immediately.',
+    ctaText: 'Claim Bonus',
+    ctaAction: 'deposit',
+    icon: Gift,
+    gradient: 'from-[#92400e] via-[#451a03] to-[#090d16]'
   },
   {
     id: 'deposit',
     badge: '100% CASHBACK OFFER',
-    badgeColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+    badgeColor: 'bg-emerald-400/20 text-emerald-200 border-emerald-400/40',
     title: '100% Instant Bonus on First Deposit',
-    subtitle: 'Double your balance via bKash, Nagad, or Rocket. Fast approval.',
+    subtitle: 'Fast bKash, Nagad & Rocket deposits with 15–45 min guaranteed withdrawals.',
     ctaText: 'Deposit Now',
     ctaAction: 'deposit',
     icon: Coins,
-    gradient: 'from-emerald-600/90 via-teal-700/80 to-slate-950',
-    accentColor: 'text-emerald-400'
+    gradient: 'from-[#065f46] via-[#064e3b] to-[#090d16]'
   },
   {
-    id: 'refer',
-    badge: 'REFERRAL REWARD',
-    badgeColor: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30',
-    title: 'Invite Friends & Earn 10 BDT Bonus',
-    subtitle: 'Share your referral link. Guaranteed cash reward on every signup.',
-    ctaText: 'Invite Friends',
-    ctaAction: 'refer',
-    icon: Users,
-    gradient: 'from-indigo-600/90 via-purple-700/80 to-slate-950',
-    accentColor: 'text-purple-300'
+    id: 'tournament',
+    badge: 'MEGA TOURNAMENT',
+    badgeColor: 'bg-purple-400/20 text-purple-200 border-purple-400/40',
+    title: '50,000 BDT Grand Ludo & Casino Cup',
+    subtitle: 'Join daily leaderboard tournaments and win big cash prizes.',
+    ctaText: 'Join Now',
+    ctaAction: 'tournament',
+    icon: Trophy,
+    gradient: 'from-[#4c1d95] via-[#2e1065] to-[#090d16]'
   },
   {
     id: 'escrow',
-    badge: 'SECURE ESCROW SYSTEM',
-    badgeColor: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
-    title: '5% Platform Fee — 95% Winner Payout',
-    subtitle: 'Withdraw via bKash & Nagad in 15–45 minutes. 100% Fair Play.',
-    ctaText: 'Play Now',
-    ctaAction: 'play',
+    badge: '100% FAIR PLAY',
+    badgeColor: 'bg-rose-400/20 text-rose-200 border-rose-400/40',
+    title: 'Invite Friends & Earn 10 BDT Per Referral',
+    subtitle: 'Share your referral link and earn instant cash rewards on every signup.',
+    ctaText: 'Invite Friends',
+    ctaAction: 'refer',
     icon: ShieldCheck,
-    gradient: 'from-rose-600/90 via-red-800/80 to-slate-950',
-    accentColor: 'text-rose-400'
+    gradient: 'from-[#881337] via-[#4c0519] to-[#090d16]'
   }
 ];
+
+const ICON_BY_ACTION = {
+  deposit: Coins,
+  tournament: Trophy,
+  refer: Users,
+  play: ShieldCheck
+};
 
 export default function HomeSlider({
   onSelectAction,
@@ -62,43 +66,59 @@ export default function HomeSlider({
   onOpenAuth,
   currentUser
 }) {
+  const [slides, setSlides] = useState(DEFAULT_SLIDES);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const touchStartX = useRef(0);
   const touchEndX = useRef(0);
 
-  // Auto-slide every 4.5 seconds
   useEffect(() => {
-    if (isPaused) return;
+    let active = true;
+    apiFetch('/api/casino/config')
+      .then(cfg => {
+        if (!active) return;
+        const custom = Array.isArray(cfg?.banners)
+          ? cfg.banners.filter(b => b && b.enabled !== false && (b.image || b.title))
+          : [];
+        if (custom.length > 0) {
+          setSlides(
+            custom.map((b, i) => ({
+              id: b.id || `banner-${i}`,
+              badge: b.badge || 'BD999 PROMO',
+              badgeColor: 'bg-amber-400/25 text-amber-200 border-amber-300/40',
+              title: b.title || '',
+              subtitle: b.subtitle || '',
+              ctaText: b.ctaText || 'Play Now',
+              ctaAction: b.ctaAction || 'play',
+              image: b.image || '',
+              icon: ICON_BY_ACTION[b.ctaAction] || Sparkles,
+              gradient: b.gradient || 'from-[#1e3a8a] via-[#0f172a] to-[#090d16]'
+            }))
+          );
+          setCurrentIdx(0);
+        }
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (isPaused || slides.length <= 1) return;
     const interval = setInterval(() => {
-      setCurrentIdx(prev => (prev + 1) % SLIDES.length);
+      setCurrentIdx(prev => (prev + 1) % slides.length);
     }, 4500);
     return () => clearInterval(interval);
-  }, [isPaused]);
+  }, [isPaused, slides.length]);
 
-  const handleNext = () => {
-    setCurrentIdx(prev => (prev + 1) % SLIDES.length);
-  };
+  const handleNext = () => setCurrentIdx(prev => (prev + 1) % slides.length);
+  const handlePrev = () => setCurrentIdx(prev => (prev - 1 + slides.length) % slides.length);
 
-  const handlePrev = () => {
-    setCurrentIdx(prev => (prev - 1 + SLIDES.length) % SLIDES.length);
-  };
-
-  const handleTouchStart = (e) => {
-    touchStartX.current = e.touches[0].clientX;
-  };
-
-  const handleTouchMove = (e) => {
-    touchEndX.current = e.touches[0].clientX;
-  };
-
+  const handleTouchStart = (e) => { touchStartX.current = e.touches[0].clientX; };
+  const handleTouchMove = (e) => { touchEndX.current = e.touches[0].clientX; };
   const handleTouchEnd = () => {
     const diff = touchStartX.current - touchEndX.current;
-    if (diff > 50) {
-      handleNext();
-    } else if (diff < -50) {
-      handlePrev();
-    }
+    if (diff > 50) handleNext();
+    else if (diff < -50) handlePrev();
   };
 
   const handleSlideClick = (slide) => {
@@ -115,64 +135,91 @@ export default function HomeSlider({
     }
   };
 
-  const activeSlide = SLIDES[currentIdx];
-  const IconComponent = activeSlide.icon;
+  const activeSlide = slides[currentIdx] || slides[0];
+  const IconComponent = activeSlide.icon || Sparkles;
 
   return (
-    <div 
-      className="relative rounded-3xl overflow-hidden shadow-2xl border border-slate-800/80 select-none group"
+    <div
+      className="relative rounded-3xl overflow-hidden shadow-[0_16px_40px_rgba(0,0,0,0.65)] border border-white/10 select-none group"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
-      <div className={`p-5 sm:p-6 bg-gradient-to-br ${activeSlide.gradient} transition-all duration-500 min-h-[175px] flex flex-col justify-between relative`}>
-        {/* Background Large SVG Icon */}
-        <div className="absolute right-4 top-1/2 -translate-y-1/2 opacity-15 pointer-events-none transition-transform duration-700 transform scale-125 text-white">
-          <IconComponent className="w-24 h-24" />
-        </div>
+      <div
+        className={`relative min-h-[185px] sm:min-h-[205px] p-5 sm:p-6 flex flex-col justify-between transition-all duration-500 ${
+          activeSlide.image ? 'bg-slate-950' : `bg-gradient-to-br ${activeSlide.gradient}`
+        }`}
+      >
+        {/* Uploaded Full-Bleed Banner Image */}
+        {activeSlide.image ? (
+          <>
+            <img
+              src={activeSlide.image}
+              alt={activeSlide.title || 'Banner'}
+              className="absolute inset-0 w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-slate-950/20" />
+          </>
+        ) : (
+          <>
+            {/* Ambient Glow + Shimmer */}
+            <div className="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-amber-400/15 blur-2xl pointer-events-none" />
+            <div className="absolute right-5 top-1/2 -translate-y-1/2 opacity-15 pointer-events-none text-white">
+              <IconComponent className="w-28 h-28" />
+            </div>
+          </>
+        )}
 
         {/* Top Tag & Slide Counter */}
         <div className="flex items-center justify-between relative z-10">
-          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black border ${activeSlide.badgeColor} shadow-sm backdrop-blur-md`}>
-            <Sparkles className="w-3.5 h-3.5" />
-            {activeSlide.badge}
-          </span>
-          <span className="text-[10px] font-mono text-slate-300 bg-slate-950/60 px-2 py-0.5 rounded-full border border-slate-800">
-            {currentIdx + 1}/{SLIDES.length}
+          {activeSlide.badge ? (
+            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black border ${activeSlide.badgeColor} shadow-md backdrop-blur-md`}>
+              <Sparkles className="w-3.5 h-3.5" />
+              {activeSlide.badge}
+            </span>
+          ) : <span />}
+          <span className="text-[10px] font-mono text-slate-200 bg-black/55 backdrop-blur-md px-2.5 py-0.5 rounded-full border border-white/15">
+            {currentIdx + 1}/{slides.length}
           </span>
         </div>
 
         {/* Content */}
-        <div className="relative z-10 my-2 space-y-1 max-w-[85%] sm:max-w-md">
-          <h2 className="text-base sm:text-lg font-black text-white leading-tight drop-shadow-md">
-            {activeSlide.title}
-          </h2>
-          <p className="text-xs text-slate-200 leading-snug line-clamp-2 opacity-95">
-            {activeSlide.subtitle}
-          </p>
-        </div>
+        {(activeSlide.title || activeSlide.subtitle) && (
+          <div className="relative z-10 my-2 space-y-1 max-w-[88%] sm:max-w-md">
+            {activeSlide.title && (
+              <h2 className="text-base sm:text-xl font-black text-white leading-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+                {activeSlide.title}
+              </h2>
+            )}
+            {activeSlide.subtitle && (
+              <p className="text-xs text-slate-200 leading-snug line-clamp-2 drop-shadow">
+                {activeSlide.subtitle}
+              </p>
+            )}
+          </div>
+        )}
 
         {/* Action Button & Dots */}
         <div className="relative z-10 pt-1 flex items-center justify-between">
           <button
             onClick={() => handleSlideClick(activeSlide)}
-            className="px-4 py-2 bg-slate-950/90 hover:bg-slate-950 text-white font-black text-xs rounded-xl shadow-lg border border-slate-700/80 flex items-center gap-1.5 transition transform active:scale-95 cursor-pointer"
+            className="px-4 py-2 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs rounded-xl shadow-lg flex items-center gap-1.5 transition transform active:scale-95 cursor-pointer"
           >
-            <span>{activeSlide.ctaText}</span>
-            <ArrowRight className="w-3.5 h-3.5 text-amber-400" />
+            <span>{activeSlide.ctaText || 'Play Now'}</span>
+            <ArrowRight className="w-3.5 h-3.5" />
           </button>
 
           <div className="flex items-center gap-1.5">
-            {SLIDES.map((_, idx) => (
+            {slides.map((_, idx) => (
               <button
                 key={idx}
                 onClick={() => setCurrentIdx(idx)}
                 className={`transition-all duration-300 rounded-full cursor-pointer ${
-                  currentIdx === idx 
-                    ? 'w-5 h-2 bg-amber-400 shadow-sm' 
-                    : 'w-2 h-2 bg-slate-400/50 hover:bg-slate-300'
+                  currentIdx === idx
+                    ? 'w-6 h-2 bg-amber-400 shadow-sm'
+                    : 'w-2 h-2 bg-white/40 hover:bg-white/70'
                 }`}
                 title={`Slide ${idx + 1}`}
               />
@@ -181,21 +228,25 @@ export default function HomeSlider({
         </div>
 
         {/* Left / Right Arrow Controls */}
-        <button
-          onClick={handlePrev}
-          className="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-slate-950/60 hover:bg-slate-950 border border-slate-800 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20 cursor-pointer"
-          title="Previous Slide"
-        >
-          <ChevronLeft className="w-4 h-4" />
-        </button>
+        {slides.length > 1 && (
+          <>
+            <button
+              onClick={handlePrev}
+              className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/60 hover:bg-black/85 border border-white/15 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20 cursor-pointer"
+              title="Previous Slide"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
 
-        <button
-          onClick={handleNext}
-          className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-slate-950/60 hover:bg-slate-950 border border-slate-800 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20 cursor-pointer"
-          title="Next Slide"
-        >
-          <ChevronRight className="w-4 h-4" />
-        </button>
+            <button
+              onClick={handleNext}
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/60 hover:bg-black/85 border border-white/15 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20 cursor-pointer"
+              title="Next Slide"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </>
+        )}
       </div>
     </div>
   );

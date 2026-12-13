@@ -106,7 +106,7 @@ async function register({ username, email, phone, password, referredBy }) {
     amount: 50.0,
     fee: 0,
     status: 'completed',
-    note: 'নতুন অ্যাকাউন্ট খোলার ৫০ ৳ ফ্রি ওয়েলকাম বোনাস',
+    note: '50 BDT New Account Signup Bonus',
     createdAt: new Date().toISOString()
   });
 
