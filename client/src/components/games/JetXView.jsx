@@ -1,26 +1,35 @@
 import React, { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
-import { Volume2, VolumeX, Info, X, Coins } from 'lucide-react';
+import { ArrowLeft, Plus, Menu, ChevronDown } from 'lucide-react';
 import { apiFetch } from '../../utils/api';
 import { sound } from '../../utils/sound';
 
-const INITIAL_HISTORY = [2.07, 1.07, 8.05, 1.15, 3.82, 34.56, 1.44, 5.12];
+const INITIAL_HISTORY = [8.16, 2.19, 1.77, 2.64, 1.15, 2.01, 1.95, 5.96, 3.32];
+
+const LIVE_PLAYERS = [
+  { name: 'c•••9', bet: 6296.65, x: 1.63, win: 10263.53 },
+  { name: 'A•••4', bet: 2709.67, x: 1.48, win: 4010.31 },
+  { name: 'c•••8', bet: 2376.77, x: 1.61, win: 3826.59 },
+  { name: 'm•••U', bet: 2027.19, x: 1.78, win: 3608.39 }
+];
 
 export default function JetXView({ currentUser, onLeave, onBalanceChange, onOpenWallet }) {
   const [balance, setBalance] = useState(currentUser?.balance || 0);
   const [phase, setPhase] = useState('idle'); // 'idle' | 'flying' | 'crashed'
   const [multiplier, setMultiplier] = useState(1.0);
   const [history, setHistory] = useState(INITIAL_HISTORY);
-  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [fourPanelMode, setFourPanelMode] = useState(false);
+  const [editingSlot, setEditingSlot] = useState(null);
   const [activeTab, setActiveTab] = useState('players');
-  const [clock, setClock] = useState(() => new Date().toTimeString().slice(0, 8));
   const [errMsg, setErrMsg] = useState('');
   const [winToast, setWinToast] = useState('');
 
-  // Two stacked SmartSoft-style bet panels
+  // Up to 4 independent bet slots (default 2 shown, 4 when "Try 4 Bets Panel" clicked)
   const [slots, setSlots] = useState([
-    { id: 1, bet: 20, autoBet: false, autoCollect: false, collectTarget: 2.0, status: 'idle', roundId: null, crashPoint: null, cashedAt: null, winAmount: 0 },
-    { id: 2, bet: 50, autoBet: false, autoCollect: false, collectTarget: 3.0, status: 'idle', roundId: null, crashPoint: null, cashedAt: null, winAmount: 0 }
+    { id: 1, bet: 100, autoCollect: false, collectTarget: 2.0, status: 'idle', roundId: null, crashPoint: null, cashedAt: null, winAmount: 0 },
+    { id: 2, bet: 100, autoCollect: false, collectTarget: 3.0, status: 'idle', roundId: null, crashPoint: null, cashedAt: null, winAmount: 0 },
+    { id: 3, bet: 50, autoCollect: false, collectTarget: 2.5, status: 'idle', roundId: null, crashPoint: null, cashedAt: null, winAmount: 0 },
+    { id: 4, bet: 200, autoCollect: false, collectTarget: 5.0, status: 'idle', roundId: null, crashPoint: null, cashedAt: null, winAmount: 0 }
   ]);
 
   const slotsRef = useRef(slots);
@@ -31,32 +40,15 @@ export default function JetXView({ currentUser, onLeave, onBalanceChange, onOpen
 
   useEffect(() => {
     setBalance(currentUser?.balance || 0);
-    const clk = setInterval(() => setClock(new Date().toTimeString().slice(0, 8)), 1000);
     return () => {
-      clearInterval(clk);
       if (timerRef.current) clearInterval(timerRef.current);
     };
   }, [currentUser?.balance]);
 
+  const visibleSlots = fourPanelMode ? slots : slots.slice(0, 2);
+
   const updateSlot = (idx, patch) => {
     setSlots(prev => prev.map((s, i) => (i === idx ? { ...s, ...patch } : s)));
-  };
-
-  const adjustBet = (idx, delta) => {
-    if (phase === 'flying') return;
-    setSlots(prev =>
-      prev.map((s, i) =>
-        i === idx ? { ...s, bet: Math.max(10, Math.min(10000, +(s.bet + delta).toFixed(2))) } : s
-      )
-    );
-  };
-
-  const adjustTarget = (idx, delta) => {
-    setSlots(prev =>
-      prev.map((s, i) =>
-        i === idx ? { ...s, collectTarget: Math.max(1.1, +(s.collectTarget + delta).toFixed(2)) } : s
-      )
-    );
   };
 
   const cashoutSlot = async (idx, mVal) => {
@@ -71,13 +63,13 @@ export default function JetXView({ currentUser, onLeave, onBalanceChange, onOpen
       });
       setBalance(res.newBalance);
       updateSlot(idx, { status: 'cashed', cashedAt: mVal, winAmount: res.winAmount });
-      setWinToast(`Collected +৳${res.winAmount.toFixed(2)} @ ${mVal.toFixed(2)}x`);
-      if (soundEnabled) sound.playWin();
+      setWinToast(`Won +${res.winAmount.toFixed(2)} ৳ @ ${mVal.toFixed(2)}x`);
+      sound.playWin();
       try { confetti({ particleCount: 55, spread: 55, origin: { y: 0.45 } }); } catch {}
       if (onBalanceChange) onBalanceChange();
     } catch (err) {
       updateSlot(idx, { status: 'crashed' });
-      setErrMsg(err.message || `Jet #${idx + 1} crashed before collect!`);
+      setErrMsg(err.message || 'Flew Away before collect!');
     }
   };
 
@@ -85,10 +77,11 @@ export default function JetXView({ currentUser, onLeave, onBalanceChange, onOpen
     if (phase === 'flying') return;
     setErrMsg('');
     setWinToast('');
+    setEditingSlot(null);
 
     const totalCost = indicesToBet.reduce((sum, idx) => sum + slotsRef.current[idx].bet, 0);
     if (balance < totalCost) {
-      setErrMsg(`Insufficient balance! Need ৳${totalCost.toFixed(2)}.`);
+      setErrMsg(`Insufficient balance! Need ${totalCost.toFixed(2)} ৳.`);
       return;
     }
 
@@ -121,7 +114,7 @@ export default function JetXView({ currentUser, onLeave, onBalanceChange, onOpen
       setMultiplier(1.0);
       multRef.current = 1.0;
       setPhase('flying');
-      if (soundEnabled) sound.playClick();
+      sound.playClick();
 
       const startTs = Date.now();
       if (timerRef.current) clearInterval(timerRef.current);
@@ -150,356 +143,349 @@ export default function JetXView({ currentUser, onLeave, onBalanceChange, onOpen
         }
       }, 60);
     } catch (err) {
-      setErrMsg(err.message || 'Failed to start JetX.');
+      setErrMsg(err.message || 'Failed to launch JetX.');
     }
   };
 
-  const jetProgress = phase === 'flying' ? Math.min(1, (multiplier - 1) / 6) : phase === 'crashed' ? 0.85 : 0;
+  const jetProgress = phase === 'flying' ? Math.min(1, (multiplier - 1) / 5) : phase === 'crashed' ? 0.9 : 0;
 
   return (
-    <div className="max-w-md mx-auto px-2 pb-24 space-y-2 text-white select-none bg-[#0d1017] min-h-screen">
-      {/* SmartSoft Top Strip */}
-      <div className="flex items-center justify-between pt-1.5 px-1 text-[10px] text-slate-400 font-bold tracking-wider">
-        <span>SMARTSOFT <span className="font-normal text-slate-500">GAMING</span></span>
-        <span className="font-mono text-slate-300">{clock}</span>
-      </div>
-
-      {/* JetX Header Bar (Matching Screenshot) */}
-      <div className="flex items-center justify-between px-1 py-1">
-        <div className="text-2xl font-black italic tracking-tight leading-none">
-          <span className="text-white">Jet</span>
-          <span className="text-[#facc15]">X</span>
-        </div>
-
+    <div className="max-w-md mx-auto pb-24 bg-[#12141c] text-white select-none min-h-screen">
+      {/* Top Browser/App Strip */}
+      <div className="flex items-center justify-between px-3 py-2 bg-[#0b0d12]">
         <button
-          onClick={() => onOpenWallet && onOpenWallet({ tab: 'deposit' })}
-          className="flex items-center gap-1.5 cursor-pointer"
+          onClick={() => {
+            if (timerRef.current) clearInterval(timerRef.current);
+            onLeave();
+          }}
+          className="flex items-center gap-1 text-slate-300 hover:text-white text-xs font-bold cursor-pointer"
         >
-          <Coins className="w-4 h-4 text-[#facc15]" />
-          <span className="font-mono font-black text-sm text-[#facc15]">
-            {balance.toFixed(2)} BDT
-          </span>
+          <ArrowLeft className="w-4 h-4" /> Back
         </button>
 
-        <div className="flex items-center gap-2 text-slate-400">
-          <Info className="w-4 h-4" />
-          <button onClick={() => setSoundEnabled(!soundEnabled)} className="cursor-pointer hover:text-white">
-            {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-          </button>
+        <div className="flex items-center gap-1.5">
+          <div className="px-3 py-1 rounded-lg bg-[#1c1f2b] border border-slate-700/70 text-xs font-mono font-bold text-white">
+            ৳ {balance.toFixed(2)}
+          </div>
           <button
-            onClick={() => {
-              if (timerRef.current) clearInterval(timerRef.current);
-              onLeave();
-            }}
-            className="cursor-pointer hover:text-white"
-            title="Exit JetX"
+            onClick={() => onOpenWallet && onOpenWallet({ tab: 'deposit' })}
+            className="w-7 h-7 rounded-lg bg-[#fde68a] hover:bg-[#fcd34d] text-slate-950 flex items-center justify-center font-black cursor-pointer"
+            title="Deposit"
           >
-            <X className="w-5 h-5" />
+            <Plus className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {/* Deep Starry Space Canvas with Ringed Planet & Neon Green Multiplier */}
-      <div className="relative h-52 rounded-2xl overflow-hidden border border-slate-800/80 bg-[radial-gradient(circle_at_center,#141926_0%,#080a10_75%,#040508_100%)] flex flex-col items-center justify-center">
-        {/* Stars + Ringed Planet */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-6 left-10 w-1 h-1 bg-white/70 rounded-full" />
-          <div className="absolute top-12 right-16 w-1 h-1 bg-yellow-200/80 rounded-full animate-pulse" />
-          <div className="absolute bottom-8 left-12 w-1 h-1 bg-amber-300/60 rounded-full" />
-          <div className="absolute bottom-14 right-24 w-0.5 h-0.5 bg-white/70 rounded-full" />
-          {/* Ringed Planet */}
-          <div className="absolute bottom-7 left-1/2 translate-x-4 w-12 h-12 rounded-full bg-gradient-to-br from-slate-600/35 to-slate-900/60 border border-slate-500/20">
-            <div className="absolute top-1/2 -left-3 -right-3 h-2 border border-slate-400/25 rounded-full rotate-[22deg]" />
+      {/* Sky Canvas (Sunset Purple-Pink when Flying, Dark Dusk when Idle/Crashed) */}
+      <div
+        className={`relative h-64 overflow-hidden flex flex-col justify-between transition-colors duration-700 ${
+          phase === 'flying'
+            ? 'bg-gradient-to-b from-[#2f2341] via-[#7c596a] to-[#a9787b]'
+            : phase === 'crashed'
+            ? 'bg-gradient-to-b from-[#1a1f33] via-[#272f4a] to-[#171b2b]'
+            : 'bg-gradient-to-b from-[#171c2b] via-[#22283d] to-[#151824]'
+        }`}
+      >
+        {/* JetX Header + Balance Pill inside Canvas */}
+        <div className="relative z-20 flex items-center justify-between px-3 pt-2.5">
+          <div className="text-xl font-black italic tracking-tight">
+            <span className="text-white">Jet</span>
+            <span className="text-[#facc15]">X</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="px-2.5 py-1 rounded-full bg-black/45 border border-white/15 text-xs font-mono font-bold text-white">
+              {balance.toFixed(2)} ৳
+            </div>
+            <button
+              onClick={() => setActiveTab(t => (t === 'rounds' ? 'players' : 'rounds'))}
+              className="w-7 h-7 rounded-full bg-black/45 border border-white/15 flex items-center justify-center text-slate-200 cursor-pointer"
+            >
+              <Menu className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
 
-        {/* Trajectory Trail */}
-        <svg viewBox="0 0 360 210" className="absolute inset-0 w-full h-full pointer-events-none">
-          <defs>
-            <linearGradient id="jetxPathGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#38bdf8" stopOpacity="0" />
-              <stop offset="60%" stopColor="#facc15" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#f97316" stopOpacity="0.95" />
-            </linearGradient>
-          </defs>
-          {phase === 'flying' && (
-            <path
-              d={`M 24 185 Q 140 165 ${90 + jetProgress * 210} ${150 - jetProgress * 105}`}
-              fill="none"
-              stroke="url(#jetxPathGrad)"
-              strokeWidth="4"
-              strokeDasharray="6 4"
-              strokeLinecap="round"
-            />
-          )}
-        </svg>
-
-        {/* Bright Supersonic JetX Plane (Clearly Visible) */}
-        <div
-          className="absolute z-10 transition-all duration-100"
-          style={{
-            left: phase === 'flying' ? `${18 + jetProgress * 56}%` : phase === 'crashed' ? '72%' : '18%',
-            top: phase === 'flying' ? `${64 - jetProgress * 46}%` : phase === 'crashed' ? '22%' : '58%',
-            transform:
-              phase === 'flying'
-                ? 'translate(-50%, -50%) rotate(-18deg) scale(1.12)'
-                : phase === 'crashed'
-                ? 'translate(-50%, -50%) rotate(22deg) scale(0.85)'
-                : 'translate(-50%, -50%) rotate(-10deg) scale(1.0)'
-          }}
-        >
-          {phase === 'crashed' ? (
-            <div className="text-5xl animate-ping">💥</div>
-          ) : (
-            <svg viewBox="0 0 200 85" className="w-36 h-16 drop-shadow-[0_0_18px_rgba(250,204,21,0.75)]">
-              {/* Thruster Flame */}
-              <ellipse
-                cx={phase === 'flying' ? '22' : '30'}
-                cy="48"
-                rx={phase === 'flying' ? '24' : '12'}
-                ry={phase === 'flying' ? '7' : '4'}
-                fill="#f97316"
-                opacity="0.95"
-              />
-              <ellipse cx="32" cy="48" rx="14" ry="4" fill="#fef08a" />
-              {/* Tail Fin */}
-              <polygon points="40,44 26,18 56,42" fill="#facc15" stroke="#fef08a" strokeWidth="1" />
-              {/* Lower Wing */}
-              <polygon points="74,50 112,68 134,50" fill="#ca8a04" />
-              {/* Main White-Silver Fuselage */}
-              <polygon points="40,48 166,28 194,36 154,50" fill="#ffffff" stroke="#e2e8f0" strokeWidth="1" />
-              {/* Bright Yellow Nose & Stripe */}
-              <polygon points="140,32 194,36 164,45 134,44" fill="#facc15" />
-              <polygon points="52,44 150,31 156,36 58,48" fill="#facc15" />
-              {/* Glowing Cyan Cockpit */}
-              <polygon points="116,33 148,29 140,38 110,39" fill="#38bdf8" stroke="#0f172a" strokeWidth="1.5" />
-              {/* Upper Wing */}
-              <polygon points="82,42 104,22 132,39" fill="#fde047" />
-            </svg>
-          )}
-        </div>
-
-        {/* Neon Green Center Multiplier */}
-        <div className="relative z-10 text-center">
-          <div
-            className={`text-5xl font-black tracking-tight drop-shadow-[0_0_20px_rgba(34,197,94,0.35)] ${
-              phase === 'crashed' ? 'text-rose-500' : 'text-[#22c55e]'
-            }`}
-          >
-            {multiplier.toFixed(2)}
-            <span className="italic ml-1">x</span>
-          </div>
-          {phase === 'crashed' && (
-            <span className="mt-1 inline-block px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-400 text-[10px] font-black uppercase">
-              Crashed
+        {/* History Multipliers Strip */}
+        <div className="relative z-20 flex items-center gap-1.5 px-3 overflow-x-auto no-scrollbar">
+          {history.map((h, i) => (
+            <span
+              key={i}
+              className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-black shrink-0 ${
+                h >= 2
+                  ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-400/30'
+                  : 'bg-black/40 text-slate-300 border border-white/10'
+              }`}
+            >
+              {Number(h).toFixed(2)}x
             </span>
-          )}
+          ))}
+          <span className="w-5 h-5 rounded-full bg-black/45 flex items-center justify-center shrink-0">
+            <ChevronDown className="w-3 h-3 text-slate-300" />
+          </span>
         </div>
 
-        {winToast && (
-          <div className="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-emerald-500 text-slate-950 text-[11px] font-black shadow-lg whitespace-nowrap">
-            {winToast}
+        {/* Parachuters + Airport Silhouette */}
+        {phase === 'flying' && (
+          <div className="absolute left-6 top-20 opacity-35 pointer-events-none flex gap-3 text-xl">
+            <span className="animate-bounce">🪂</span>
+            <span className="animate-pulse mt-3">🪂</span>
           </div>
         )}
+
+        {/* Supersonic Yellow-Silver JetX Plane */}
+        <div
+          className="absolute z-10 transition-all duration-150 pointer-events-none"
+          style={{
+            left: phase === 'flying' ? `${22 + jetProgress * 46}%` : phase === 'crashed' ? '78%' : '42%',
+            top: phase === 'flying' ? `${48 - jetProgress * 18}%` : phase === 'crashed' ? '18%' : '36%',
+            transform:
+              phase === 'flying'
+                ? 'translate(-50%, -50%) rotate(-12deg) scale(1.15)'
+                : phase === 'crashed'
+                ? 'translate(-50%, -50%) rotate(15deg) scale(0.75)'
+                : 'translate(-50%, -50%) rotate(0deg) scale(0.95)',
+            opacity: phase === 'crashed' ? 0.25 : phase === 'idle' ? 0.35 : 1
+          }}
+        >
+          <svg viewBox="0 0 210 85" className="w-40 h-16 drop-shadow-[0_10px_20px_rgba(0,0,0,0.65)]">
+            {phase === 'flying' && (
+              <>
+                <ellipse cx="22" cy="48" rx="26" ry="6" fill="#fb923c" opacity="0.95" />
+                <ellipse cx="34" cy="48" rx="14" ry="3.5" fill="#fef08a" />
+              </>
+            )}
+            <polygon points="42,44 26,18 56,42" fill="#eab308" />
+            <polygon points="74,50 112,68 134,50" fill="#ca8a04" />
+            <polygon points="42,48 172,28 198,35 158,50" fill="#f8fafc" />
+            <polygon points="145,32 198,35 168,45 138,44" fill="#facc15" />
+            <polygon points="54,44 155,31 162,36 60,48" fill="#facc15" />
+            <polygon points="118,33 150,29 142,38 112,39" fill="#0f172a" />
+          </svg>
+        </div>
+
+        {/* Center Multiplier / Status */}
+        <div className="relative z-20 flex-1 flex flex-col items-center justify-center pb-3">
+          {phase === 'idle' && (
+            <>
+              <h2 className="text-2xl font-black text-white drop-shadow">Place a bet</h2>
+              <span className="mt-2 px-3 py-0.5 rounded-full bg-black/50 border border-white/10 text-[11px] font-bold text-slate-300">
+                Ready for Takeoff
+              </span>
+            </>
+          )}
+
+          {phase === 'flying' && (
+            <>
+              <div className="text-5xl font-black tracking-tight text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.85)]">
+                {multiplier.toFixed(2)}
+                <span className="italic ml-1">x</span>
+              </div>
+              <span className="mt-1 px-3 py-0.5 rounded-full bg-black/45 border border-white/15 text-[11px] font-bold text-slate-200">
+                {slots.filter(s => s.status === 'flying' || s.status === 'cashed').length || 1} Active Bet
+              </span>
+            </>
+          )}
+
+          {phase === 'crashed' && (
+            <>
+              <div className="text-xl font-black text-white drop-shadow">Flew Away!</div>
+              <div className="text-5xl font-black tracking-tight text-[#f43f5e] drop-shadow-[0_4px_18px_rgba(0,0,0,0.85)]">
+                {multiplier.toFixed(2)}
+                <span className="italic ml-1">x</span>
+              </div>
+            </>
+          )}
+
+          {winToast && (
+            <div className="mt-1 px-3 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[11px] font-black shadow-lg">
+              {winToast}
+            </div>
+          )}
+        </div>
       </div>
 
+      {/* Try 4 Bets Panel Banner */}
+      <button
+        type="button"
+        onClick={() => setFourPanelMode(m => !m)}
+        className="w-full py-2 px-3 bg-gradient-to-r from-[#2c2511] via-[#3f3414] to-[#2c2511] border-y border-yellow-500/25 flex items-center justify-center gap-2 text-xs font-bold cursor-pointer hover:brightness-110"
+      >
+        <span className="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-black uppercase">New</span>
+        <span className="text-[#fde047]">
+          {fourPanelMode ? 'Switch to 2 Bets Panel' : 'Try 4 Bets Panel'} &gt;
+        </span>
+      </button>
+
       {errMsg && (
-        <div className="p-2 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs text-center font-bold">
+        <div className="mx-3 mt-2 p-2 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs text-center font-bold">
           {errMsg}
         </div>
       )}
 
-      {/* TWO STACKED SMARTSOFT BET PANELS */}
-      <div className="space-y-2">
-        {slots.map((slot, idx) => {
-          const isFlying = slot.status === 'flying';
-          const isCashed = slot.status === 'cashed';
-          return (
-            <div
-              key={slot.id}
-              className="bg-[#161a23] border border-slate-800 rounded-2xl p-2.5 space-y-2 shadow-lg"
-            >
-              {/* Top Row: Bet AUTO | Collect AUTO */}
-              <div className="flex items-center justify-between text-xs px-1">
-                <div className="flex items-center gap-2">
-                  <span className="font-bold text-slate-200">Bet</span>
-                  <span className="text-[10px] font-bold text-slate-400">AUTO</span>
-                  <button
-                    type="button"
-                    onClick={() => updateSlot(idx, { autoBet: !slot.autoBet })}
-                    className={`w-8 h-4 rounded-full p-0.5 transition cursor-pointer ${
-                      slot.autoBet ? 'bg-yellow-400' : 'bg-slate-700'
-                    }`}
-                  >
-                    <div className={`w-3 h-3 rounded-full bg-white transition-transform ${slot.autoBet ? 'translate-x-4' : ''}`} />
-                  </button>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <span className="font-bold text-slate-200">Collect</span>
-                  <span className="text-[10px] font-bold text-slate-400">AUTO</span>
-                  <button
-                    type="button"
-                    onClick={() => updateSlot(idx, { autoCollect: !slot.autoCollect })}
-                    className={`w-8 h-4 rounded-full p-0.5 transition cursor-pointer ${
-                      slot.autoCollect ? 'bg-emerald-400' : 'bg-slate-700'
-                    }`}
-                  >
-                    <div className={`w-3 h-3 rounded-full bg-white transition-transform ${slot.autoCollect ? 'translate-x-4' : ''}`} />
-                  </button>
-                </div>
-              </div>
-
-              {/* Steppers Row */}
-              <div className="grid grid-cols-2 gap-2">
-                {/* Bet Amount Stepper */}
-                <div className="flex items-center justify-between bg-[#0e1118] border border-slate-800 rounded-xl px-2.5 py-2">
-                  <button
-                    onClick={() => adjustBet(idx, -10)}
-                    disabled={phase === 'flying'}
-                    className="text-slate-400 hover:text-white font-black text-base px-1 cursor-pointer disabled:opacity-40"
-                  >−</button>
-                  <span className="font-mono font-black text-sm text-[#facc15]">{slot.bet.toFixed(2)}</span>
-                  <button
-                    onClick={() => adjustBet(idx, 10)}
-                    disabled={phase === 'flying'}
-                    className="text-slate-400 hover:text-white font-black text-base px-1 cursor-pointer disabled:opacity-40"
-                  >+</button>
-                </div>
-
-                {/* Collect Multiplier Stepper */}
-                <div className="flex items-center justify-between bg-[#0e1118] border border-slate-800 rounded-xl px-2.5 py-2">
-                  <button
-                    onClick={() => adjustTarget(idx, -0.5)}
-                    className="text-slate-400 hover:text-white font-black text-base px-1 cursor-pointer"
-                  >−</button>
-                  <span className="font-mono font-black text-sm text-[#facc15]">{slot.collectTarget.toFixed(2)}</span>
-                  <button
-                    onClick={() => adjustTarget(idx, 0.5)}
-                    className="text-slate-400 hover:text-white font-black text-base px-1 cursor-pointer"
-                  >+</button>
-                </div>
-              </div>
-
-              {/* Quick Bets (2x2) + Big Yellow Place Your Bet Button */}
-              <div className="grid grid-cols-2 gap-2 items-stretch">
-                <div className="grid grid-cols-2 gap-1.5">
-                  {[20, 50, 100].map(amt => (
-                    <button
-                      key={amt}
-                      onClick={() => updateSlot(idx, { bet: amt })}
-                      disabled={phase === 'flying'}
-                      className="py-1.5 rounded-lg bg-[#242a38] hover:bg-[#2f3647] text-xs font-mono font-bold text-slate-200 cursor-pointer disabled:opacity-40"
-                    >
-                      {amt.toFixed(2)}
-                    </button>
-                  ))}
-                  <button
-                    onClick={() => updateSlot(idx, { bet: Math.max(10, Math.floor(balance)) })}
-                    disabled={phase === 'flying' || balance < 10}
-                    className="py-1.5 rounded-lg bg-[#242a38] hover:bg-[#2f3647] text-[11px] font-black text-slate-200 cursor-pointer disabled:opacity-40"
-                  >
-                    ALL IN
-                  </button>
-                </div>
-
+      {/* 2 or 4 Yellow Bet Buttons */}
+      <div className="p-3 bg-[#151822] space-y-2.5">
+        <div className="grid grid-cols-2 gap-2.5">
+          {visibleSlots.map((slot, idx) => {
+            const isFlying = slot.status === 'flying';
+            const isCashed = slot.status === 'cashed';
+            return (
+              <div key={slot.id} className="space-y-1.5">
                 {isFlying ? (
                   <button
                     onClick={() => cashoutSlot(idx, multRef.current)}
-                    className="rounded-xl bg-gradient-to-b from-emerald-400 to-emerald-600 text-slate-950 font-black shadow-lg flex flex-col items-center justify-center cursor-pointer active:scale-95 transition"
+                    className="w-full py-3.5 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 text-slate-950 font-black shadow-lg flex flex-col items-center justify-center cursor-pointer active:scale-95 transition"
                   >
-                    <span className="text-sm leading-tight">Collect</span>
-                    <span className="text-xs font-mono font-black">৳{(slot.bet * multiplier).toFixed(2)}</span>
+                    <span className="text-base font-mono font-black">
+                      {(slot.bet * multiplier).toFixed(2)} ৳
+                    </span>
+                    <span className="text-[11px] font-bold">Collect</span>
                   </button>
                 ) : isCashed ? (
-                  <div className="rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-black flex flex-col items-center justify-center text-xs">
-                    <span>Collected @ {slot.cashedAt?.toFixed(2)}x</span>
-                    <span className="font-mono">+৳{slot.winAmount.toFixed(2)}</span>
+                  <div className="w-full py-3.5 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-black flex flex-col items-center justify-center">
+                    <span className="text-sm font-mono">+{slot.winAmount.toFixed(2)} ৳</span>
+                    <span className="text-[10px]">Cashed @ {slot.cashedAt?.toFixed(2)}x</span>
                   </div>
                 ) : (
                   <button
                     onClick={() => startFlightWithSlots([idx])}
                     disabled={phase === 'flying'}
-                    className="rounded-xl bg-gradient-to-b from-[#fde047] to-[#eab308] hover:brightness-105 disabled:opacity-45 text-slate-950 font-black shadow-lg flex flex-col items-center justify-center cursor-pointer active:scale-95 transition"
+                    className="w-full py-3.5 rounded-2xl bg-[#fde047] hover:bg-[#fef08a] disabled:opacity-45 text-slate-950 font-black shadow-lg flex flex-col items-center justify-center cursor-pointer active:scale-95 transition"
                   >
-                    <span className="text-sm leading-tight">Place your bet</span>
-                    <span className="text-[10px] font-bold opacity-80">৳{slot.bet.toFixed(2)}</span>
+                    <span className="text-base font-mono font-black">{slot.bet.toFixed(2)} ৳</span>
+                    <span className="text-[11px] font-bold text-slate-800">Bet</span>
                   </button>
                 )}
-              </div>
-            </div>
-          );
-        })}
 
-        {/* Dual Launch Helper */}
+                {/* Compact Amount / Auto Selector Toggle */}
+                <div className="flex items-center justify-between px-1">
+                  <button
+                    type="button"
+                    disabled={phase === 'flying'}
+                    onClick={() => setEditingSlot(editingSlot === idx ? null : idx)}
+                    className="text-[10px] text-slate-400 hover:text-yellow-300 font-bold cursor-pointer disabled:opacity-40"
+                  >
+                    Edit ৳{slot.bet}
+                  </button>
+                  <label className="flex items-center gap-1 text-[10px] text-slate-400 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={slot.autoCollect}
+                      onChange={e => updateSlot(idx, { autoCollect: e.target.checked })}
+                      className="accent-yellow-400"
+                    />
+                    Auto {slot.collectTarget}x
+                  </label>
+                </div>
+
+                {editingSlot === idx && phase !== 'flying' && (
+                  <div className="p-2 rounded-xl bg-[#0e1118] border border-slate-700 space-y-1.5">
+                    <div className="grid grid-cols-4 gap-1">
+                      {[20, 50, 100, 500].map(v => (
+                        <button
+                          key={v}
+                          type="button"
+                          onClick={() => {
+                            updateSlot(idx, { bet: v });
+                            setEditingSlot(null);
+                          }}
+                          className="py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-mono text-white cursor-pointer"
+                        >
+                          {v}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="flex items-center justify-between text-[10px]">
+                      <span className="text-slate-400">Auto X:</span>
+                      <input
+                        type="number"
+                        step="0.1"
+                        min="1.1"
+                        value={slot.collectTarget}
+                        onChange={e => updateSlot(idx, { collectTarget: parseFloat(e.target.value) || 2.0 })}
+                        className="w-16 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-yellow-300 font-mono text-right"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Bet All Active Panels Button */}
         {phase !== 'flying' && (
           <button
-            onClick={() => startFlightWithSlots([0, 1])}
-            className="w-full py-2.5 rounded-xl bg-[#242a38] hover:bg-[#2e3648] border border-yellow-400/30 text-[#facc15] font-black text-xs cursor-pointer"
+            type="button"
+            onClick={() => startFlightWithSlots(visibleSlots.map((_, i) => i))}
+            className="w-full py-2 rounded-xl bg-[#1e2330] hover:bg-[#272d3d] border border-yellow-400/25 text-yellow-300 text-xs font-black cursor-pointer"
           >
-            Place Both Bets Together (৳{(slots[0].bet + slots[1].bet).toFixed(2)})
+            Bet All {visibleSlots.length} Panels ({visibleSlots.reduce((s, x) => s + x.bet, 0).toFixed(2)} ৳)
           </button>
         )}
       </div>
 
-      {/* Bottom Players / History / My Bets Table */}
-      <div className="bg-[#12151d] border border-slate-800/80 rounded-2xl overflow-hidden text-[11px]">
-        <div className="grid grid-cols-4 px-3 py-2 text-slate-500 font-bold border-b border-slate-800/80">
-          <span>User</span>
-          <span>Bet</span>
-          <span>Collect</span>
-          <span className="text-right">Win</span>
-        </div>
-        {activeTab === 'history' ? (
-          <div className="p-2.5 flex flex-wrap gap-1.5">
-            {history.map((h, i) => (
-              <span
-                key={i}
-                className={`px-2 py-0.5 rounded-md font-mono font-black ${
-                  h >= 2 ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'
-                }`}
-              >
-                {Number(h).toFixed(2)}x
-              </span>
-            ))}
-          </div>
-        ) : (
-          <div className="divide-y divide-slate-800/50">
-            {[
-              { u: 'R****7', b: '500.00 BDT', c: '2.45x', w: '1225.00' },
-              { u: 'T****2', b: '200.00 BDT', c: '1.80x', w: '360.00' },
-              { u: 'S****9', b: '100.00 BDT', c: '--', w: '--' }
-            ].map((row, idx) => (
-              <div key={idx} className="grid grid-cols-4 px-3 py-1.5 font-mono text-slate-300">
-                <span>{row.u}</span>
-                <span>{row.b}</span>
-                <span className={row.c !== '--' ? 'text-emerald-400' : ''}>{row.c}</span>
-                <span className="text-right text-amber-300">{row.w}</span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        <div className="grid grid-cols-5 border-t border-slate-800 bg-[#0d1017] text-[11px] font-bold">
-          {[
-            { id: 'players', label: 'Players' },
-            { id: 'history', label: 'History' },
-            { id: 'mybets', label: 'My bets' },
-            { id: 'chat', label: 'Chat' },
-            { id: 'stats', label: 'Statistics' }
-          ].map(t => (
+      {/* Bottom Players / Rounds / Top Tabs & Table */}
+      <div className="px-3 pt-2 space-y-2.5">
+        <div className="grid grid-cols-3 bg-[#1c202d] rounded-full p-1 text-xs font-bold">
+          {['players', 'rounds', 'top'].map(t => (
             <button
-              key={t.id}
-              onClick={() => setActiveTab(t.id)}
-              className={`py-2.5 text-center cursor-pointer border-b-2 transition ${
-                activeTab === t.id
-                  ? 'border-[#facc15] text-white'
-                  : 'border-transparent text-slate-500 hover:text-slate-300'
+              key={t}
+              onClick={() => setActiveTab(t)}
+              className={`py-1.5 rounded-full capitalize cursor-pointer transition ${
+                activeTab === t ? 'bg-[#2c3144] text-white shadow' : 'text-slate-400'
               }`}
             >
-              {t.label}
+              {t}
             </button>
           ))}
+        </div>
+
+        {/* Summary Card */}
+        <div className="p-3 rounded-2xl bg-[#1a1e2a] border border-slate-800 flex items-center justify-between">
+          <div>
+            <div className="text-sm font-black text-white">466 Bets</div>
+            <div className="text-[11px] text-slate-400">741 Players</div>
+          </div>
+          <div className="text-right">
+            <div className="text-sm font-mono font-black text-white">45,331.32 ৳</div>
+            <div className="text-[11px] text-slate-400">Total win</div>
+          </div>
+        </div>
+
+        {/* Live Table */}
+        <div className="text-xs">
+          <div className="grid grid-cols-4 text-[11px] text-slate-500 font-bold pb-1.5 px-1">
+            <span>Player</span>
+            <span>Bet</span>
+            <span>X</span>
+            <span className="text-right">Win</span>
+          </div>
+          {activeTab === 'rounds' ? (
+            <div className="flex flex-wrap gap-1.5 py-2">
+              {history.map((h, i) => (
+                <span
+                  key={i}
+                  className={`px-2.5 py-1 rounded-full font-mono font-black text-[11px] ${
+                    h >= 2 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-300'
+                  }`}
+                >
+                  {Number(h).toFixed(2)}x
+                </span>
+              ))}
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-800/60">
+              {LIVE_PLAYERS.map((p, idx) => (
+                <div key={idx} className="grid grid-cols-4 py-2 px-1 items-center font-mono text-[11px]">
+                  <span className="text-slate-200 font-sans font-bold">{p.name}</span>
+                  <span className="text-slate-300">{p.bet.toFixed(2)} ৳</span>
+                  <span className="text-slate-300">{p.x.toFixed(2)}x</span>
+                  <span className="text-right text-emerald-400 font-bold">{p.win.toFixed(2)} ৳</span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>
