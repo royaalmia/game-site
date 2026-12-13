@@ -37,23 +37,37 @@ const defaultData = {
       Nagad: '',
       Rocket: ''
     },
+    paymentMethods: [
+      { id: 'bkash', name: 'bKash', number: '01711-000000', logo: '', enabled: true },
+      { id: 'nagad', name: 'Nagad', number: '01811-000000', logo: '', enabled: true },
+      { id: 'rocket', name: 'Rocket', number: '01911-000000', logo: '', enabled: true }
+    ],
     gamesEnabled: {
       ludo: true,
       chess: true,
       carrom: true,
       super_ace: true,
-      aviator: true
+      aviator: true,
+      crazy777: true,
+      fortune_gems: true,
+      jetx: true
     },
     gameStatuses: {
       ludo: 'on',
       chess: 'on',
       carrom: 'on',
       super_ace: 'on',
-      aviator: 'on'
+      aviator: 'on',
+      crazy777: 'on',
+      fortune_gems: 'on',
+      jetx: 'on'
     },
     casinoRtp: {
       superAceWinPercent: 65,
-      aviatorWinPercent: 65
+      aviatorWinPercent: 65,
+      crazy777WinPercent: 65,
+      fortuneGemsWinPercent: 65,
+      jetxWinPercent: 65
     }
   }
 };

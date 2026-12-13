@@ -230,7 +230,7 @@ export default function GameLobby({
           <label className="text-xs font-bold text-amber-400 uppercase tracking-wider block mb-2 px-1">
             ⚡ Instant Games (Fast Spin &amp; Crash):
           </label>
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             {showSuperAce && (
               <button
                 onClick={() => {
@@ -264,6 +264,63 @@ export default function GameLobby({
                   <span className="text-xs font-black text-white block">Aviator</span>
                   <span className="text-[10px] text-rose-400 font-medium">
                     {gameStatuses?.aviator === 'maintenance' ? 'MAINTENANCE' : 'Live Multiplier'}
+                  </span>
+                </div>
+              </button>
+            )}
+
+            {(gameStatuses?.crazy777 || 'on') !== 'off' && (
+              <button
+                onClick={() => {
+                  if (!checkGameAvailability('crazy777')) return;
+                  if (!currentUser) return onOpenAuth('login');
+                  onLaunchInstantGame('crazy777');
+                }}
+                className="p-3 rounded-2xl bg-gradient-to-br from-[#3b0a14] to-slate-900 border border-red-500/40 hover:border-red-400 text-left flex items-center gap-2.5 transition cursor-pointer shadow-lg"
+              >
+                <span className="text-2xl">🎰</span>
+                <div>
+                  <span className="text-xs font-black text-white block">Crazy 777</span>
+                  <span className="text-[10px] text-yellow-400 font-medium">
+                    {gameStatuses?.crazy777 === 'maintenance' ? 'MAINTENANCE' : '3 – 500 BDT'}
+                  </span>
+                </div>
+              </button>
+            )}
+
+            {(gameStatuses?.fortune_gems || 'on') !== 'off' && (
+              <button
+                onClick={() => {
+                  if (!checkGameAvailability('fortune_gems')) return;
+                  if (!currentUser) return onOpenAuth('login');
+                  onLaunchInstantGame('fortune_gems');
+                }}
+                className="p-3 rounded-2xl bg-gradient-to-br from-[#3b230a] to-slate-900 border border-amber-500/40 hover:border-amber-400 text-left flex items-center gap-2.5 transition cursor-pointer shadow-lg"
+              >
+                <span className="text-2xl">💎</span>
+                <div>
+                  <span className="text-xs font-black text-white block">Fortune Gems</span>
+                  <span className="text-[10px] text-amber-300 font-medium">
+                    {gameStatuses?.fortune_gems === 'maintenance' ? 'MAINTENANCE' : 'Up to 500x'}
+                  </span>
+                </div>
+              </button>
+            )}
+
+            {(gameStatuses?.jetx || 'on') !== 'off' && (
+              <button
+                onClick={() => {
+                  if (!checkGameAvailability('jetx')) return;
+                  if (!currentUser) return onOpenAuth('login');
+                  onLaunchInstantGame('jetx');
+                }}
+                className="p-3 rounded-2xl bg-gradient-to-br from-[#1e1b4b] to-slate-900 border border-yellow-500/40 hover:border-yellow-400 text-left flex items-center gap-2.5 transition cursor-pointer shadow-lg"
+              >
+                <span className="text-2xl">🚀</span>
+                <div>
+                  <span className="text-xs font-black text-white block">JetX</span>
+                  <span className="text-[10px] text-yellow-300 font-medium">
+                    {gameStatuses?.jetx === 'maintenance' ? 'MAINTENANCE' : 'Crash Jet'}
                   </span>
                 </div>
               </button>

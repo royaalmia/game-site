@@ -12,6 +12,9 @@ import ChessGameView from './components/games/ChessGameView';
 import CarromGameView from './components/games/CarromGameView';
 import SuperAceView from './components/games/SuperAceView';
 import AviatorGameView from './components/games/AviatorGameView';
+import Crazy777View from './components/games/Crazy777View';
+import FortuneGemsView from './components/games/FortuneGemsView';
+import JetXView from './components/games/JetXView';
 import WalletModal from './components/WalletModal';
 import AuthModal from './components/AuthModal';
 import FriendsModal from './components/FriendsModal';
@@ -49,7 +52,10 @@ export default function App() {
     chess: 'on',
     carrom: 'on',
     super_ace: 'on',
-    aviator: 'on'
+    aviator: 'on',
+    crazy777: 'on',
+    fortune_gems: 'on',
+    jetx: 'on'
   });
   const [currentUser, setCurrentUser] = useState(() => {
     try {
@@ -523,6 +529,36 @@ export default function App() {
           />
         )}
 
+        {/* 2d. Crazy 777 Slot */}
+        {view === 'crazy777' && currentUser && (
+          <Crazy777View
+            currentUser={currentUser}
+            onLeave={() => setView('main')}
+            onBalanceChange={refreshUser}
+            onOpenWallet={handleOpenWallet}
+          />
+        )}
+
+        {/* 2e. Fortune Gems 500 */}
+        {view === 'fortune_gems' && currentUser && (
+          <FortuneGemsView
+            currentUser={currentUser}
+            onLeave={() => setView('main')}
+            onBalanceChange={refreshUser}
+            onOpenWallet={handleOpenWallet}
+          />
+        )}
+
+        {/* 2f. JetX Crash */}
+        {view === 'jetx' && currentUser && (
+          <JetXView
+            currentUser={currentUser}
+            onLeave={() => setView('main')}
+            onBalanceChange={refreshUser}
+            onOpenWallet={handleOpenWallet}
+          />
+        )}
+
         {/* 3. Main Mobile Views (Driven by Bottom Navigation) */}
         {view === 'main' && (
           <>
@@ -550,8 +586,15 @@ export default function App() {
                     handleOpenAuth('login');
                     return;
                   }
-                  if (gameId === 'super_ace' || gameId === 'aviator') {
-                    launchViewWithLoader(gameId, gameId === 'super_ace' ? 'Loading SuperAce...' : 'Loading Aviator...');
+                  if (['super_ace', 'aviator', 'crazy777', 'fortune_gems', 'jetx'].includes(gameId)) {
+                    const labels = {
+                      super_ace: 'Loading SuperAce...',
+                      aviator: 'Loading Aviator...',
+                      crazy777: 'Loading Crazy 777...',
+                      fortune_gems: 'Loading Fortune Gems 500...',
+                      jetx: 'Loading JetX...'
+                    };
+                    launchViewWithLoader(gameId, labels[gameId] || 'Loading Game...');
                     return;
                   }
                   setSelectedGameForLobby(gameId);

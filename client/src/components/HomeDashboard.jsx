@@ -68,6 +68,52 @@ function GameArtwork({ id }) {
     );
   }
 
+  if (id === 'crazy777') {
+    return (
+      <div className="relative h-28 w-full overflow-hidden rounded-t-2xl bg-gradient-to-br from-[#6b0f1a] via-[#b91c1c] to-[#2e050b] flex items-center justify-center">
+        <svg viewBox="0 0 220 110" className="w-full h-full">
+          <text x="110" y="54" textAnchor="middle" fill="#fde047" stroke="#7f1d1d" strokeWidth="3" paintOrder="stroke" fontSize="34" fontWeight="900" fontStyle="italic">
+            777
+          </text>
+          <text x="110" y="84" textAnchor="middle" fill="#ffffff" fontSize="18" fontWeight="900" fontStyle="italic">
+            Crazy 777
+          </text>
+        </svg>
+        <span className="absolute top-1.5 right-2 text-[11px] font-black text-yellow-300 drop-shadow">JL</span>
+      </div>
+    );
+  }
+
+  if (id === 'fortune_gems') {
+    return (
+      <div className="relative h-28 w-full overflow-hidden rounded-t-2xl bg-gradient-to-br from-[#78350f] via-[#d97706] to-[#451a03] flex items-center justify-center">
+        <svg viewBox="0 0 220 110" className="w-full h-full">
+          <polygon points="110,14 140,42 110,70 80,42" fill="#e11d48" stroke="#fef08a" strokeWidth="3" />
+          <polygon points="62,32 82,48 62,64 42,48" fill="#2563eb" stroke="#bfdbfe" strokeWidth="2" />
+          <polygon points="158,32 178,48 158,64 138,48" fill="#10b981" stroke="#a7f3d0" strokeWidth="2" />
+          <text x="110" y="92" textAnchor="middle" fill="#fef08a" stroke="#451a03" strokeWidth="3" paintOrder="stroke" fontSize="17" fontWeight="900">
+            FORTUNE GEMS 500
+          </text>
+        </svg>
+        <span className="absolute top-1.5 right-2 text-[11px] font-black text-yellow-300 drop-shadow">JL</span>
+      </div>
+    );
+  }
+
+  if (id === 'jetx') {
+    return (
+      <div className="relative h-28 w-full overflow-hidden rounded-t-2xl bg-gradient-to-b from-[#1e293b] via-[#312e81] to-[#581c87] flex items-center justify-center">
+        <svg viewBox="0 0 220 110" className="w-full h-full">
+          <polygon points="55,54 155,28 170,34 140,54" fill="#facc15" />
+          <polygon points="75,50 148,30 158,36 85,54" fill="#ffffff" />
+          <text x="110" y="88" textAnchor="middle" fill="#ffffff" fontSize="24" fontWeight="900" fontStyle="italic">
+            Jet<tspan fill="#facc15">X</tspan>
+          </text>
+        </svg>
+      </div>
+    );
+  }
+
   if (id === 'ludo') {
     return (
       <div className="relative h-28 w-full overflow-hidden rounded-t-2xl bg-gradient-to-br from-[#1e1b4b] via-[#1e293b] to-[#0f172a] flex items-center justify-center">
@@ -131,7 +177,10 @@ function GameArtwork({ id }) {
 
 const GAME_CATALOG = [
   { id: 'aviator', title: 'Aviator', category: 'crash', provider: 'Spribe • RTP: 97%' },
+  { id: 'jetx', title: 'JetX', category: 'crash', provider: 'SmartSoft • RTP: 97%' },
   { id: 'super_ace', title: 'Super Ace', category: 'slots', provider: 'JiliAsia • RTP: 96.6%' },
+  { id: 'crazy777', title: 'Crazy 777', category: 'slots', provider: 'JiliAsia • RTP: 96.8%' },
+  { id: 'fortune_gems', title: 'Fortune Gems 500', category: 'slots', provider: 'JiliAsia • RTP: 97%' },
   { id: 'ludo', title: 'Ludo Pro', category: 'board', provider: 'BD999 • 1v1 & 4P' },
   { id: 'chess', title: 'Chess Master', category: 'board', provider: 'BD999 • Strategy' },
   { id: 'carrom', title: 'Carrom Clash', category: 'board', provider: 'BD999 • Classic' }

@@ -10,6 +10,12 @@ router.get('/summary', authMiddleware, (req, res) => {
   const transactions = db.getTransactions({ userId: req.user.id });
   const settings = db.getSettings();
 
+  const defaultMethods = [
+    { id: 'bkash', name: 'bKash', number: settings.paymentNumbers?.bKash || '01711-000000', logo: settings.paymentLogos?.bKash || '', enabled: true },
+    { id: 'nagad', name: 'Nagad', number: settings.paymentNumbers?.Nagad || '01811-000000', logo: settings.paymentLogos?.Nagad || '', enabled: true },
+    { id: 'rocket', name: 'Rocket', number: settings.paymentNumbers?.Rocket || '01911-000000', logo: settings.paymentLogos?.Rocket || '', enabled: true }
+  ];
+
   res.json({
     balance: user.balance || 0,
     escrowBalance: user.escrowBalance || 0,
@@ -19,6 +25,7 @@ router.get('/summary', authMiddleware, (req, res) => {
     recentTransactions: transactions.slice(0, 20),
     paymentNumbers: settings.paymentNumbers || {},
     paymentLogos: settings.paymentLogos || {},
+    paymentMethods: Array.isArray(settings.paymentMethods) ? settings.paymentMethods : defaultMethods,
     minDeposit: settings.minDeposit ?? 50,
     minWithdraw: settings.minWithdraw ?? 100,
     withdrawMethod: user.withdrawMethod || 'bKash',

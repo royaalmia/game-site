@@ -320,7 +320,7 @@ router.get('/settings', (req, res) => {
 
 router.put('/settings', (req, res) => {
   try {
-    const { commissionRate, minStake, maxStake, minDeposit, minWithdraw, turnTimeLimit, gamesEnabled, gameStatuses, autoApproveDeposits, casinoRtp, announcement, paymentNumbers, paymentLogos } = req.body;
+    const { commissionRate, minStake, maxStake, minDeposit, minWithdraw, turnTimeLimit, gamesEnabled, gameStatuses, autoApproveDeposits, casinoRtp, announcement, paymentNumbers, paymentLogos, paymentMethods } = req.body;
     const updates = {};
     if (commissionRate !== undefined) updates.commissionRate = parseFloat(commissionRate);
     if (minStake !== undefined) updates.minStake = parseFloat(minStake);
@@ -334,12 +334,28 @@ router.put('/settings', (req, res) => {
     if (casinoRtp !== undefined) {
       updates.casinoRtp = {
         superAceWinPercent: Math.min(98, Math.max(5, parseFloat(casinoRtp.superAceWinPercent ?? 65))),
-        aviatorWinPercent: Math.min(98, Math.max(5, parseFloat(casinoRtp.aviatorWinPercent ?? 65)))
+        aviatorWinPercent: Math.min(98, Math.max(5, parseFloat(casinoRtp.aviatorWinPercent ?? 65))),
+        crazy777WinPercent: Math.min(98, Math.max(5, parseFloat(casinoRtp.crazy777WinPercent ?? 65))),
+        fortuneGemsWinPercent: Math.min(98, Math.max(5, parseFloat(casinoRtp.fortuneGemsWinPercent ?? 65))),
+        jetxWinPercent: Math.min(98, Math.max(5, parseFloat(casinoRtp.jetxWinPercent ?? 65)))
       };
     }
     if (announcement !== undefined) updates.announcement = announcement;
     if (paymentNumbers !== undefined) updates.paymentNumbers = paymentNumbers;
     if (paymentLogos !== undefined) updates.paymentLogos = paymentLogos;
+    if (Array.isArray(paymentMethods)) {
+      updates.paymentMethods = paymentMethods;
+      const nums = {};
+      const logos = {};
+      paymentMethods.forEach(pm => {
+        if (pm.name) {
+          nums[pm.name] = pm.number || '';
+          logos[pm.name] = pm.logo || '';
+        }
+      });
+      updates.paymentNumbers = nums;
+      updates.paymentLogos = logos;
+    }
 
     const updated = db.updateSettings(updates);
     db.createAuditLog({

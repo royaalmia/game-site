@@ -102,9 +102,20 @@ export default function WalletModal({
 
   const paymentNumbers = summary?.paymentNumbers || defaultNumbers;
   const paymentLogos = summary?.paymentLogos || {};
+  const enabledPaymentMethods = (Array.isArray(summary?.paymentMethods) && summary.paymentMethods.length > 0
+    ? summary.paymentMethods
+    : [
+        { id: 'bkash', name: 'bKash', number: paymentNumbers.bKash || defaultNumbers.bKash, logo: paymentLogos.bKash || '', enabled: true },
+        { id: 'nagad', name: 'Nagad', number: paymentNumbers.Nagad || defaultNumbers.Nagad, logo: paymentLogos.Nagad || '', enabled: true },
+        { id: 'rocket', name: 'Rocket', number: paymentNumbers.Rocket || defaultNumbers.Rocket, logo: paymentLogos.Rocket || '', enabled: true }
+      ]
+  ).filter(pm => pm.enabled !== false);
+
+  const selectedDepositPm = enabledPaymentMethods.find(pm => pm.name === depositMethod) || enabledPaymentMethods[0] || { name: 'bKash', number: defaultNumbers.bKash, logo: '' };
   const minDeposit = summary?.minDeposit ?? 50;
   const minWithdraw = summary?.minWithdraw ?? 100;
-  const activeDepositNumber = paymentNumbers[depositMethod] || defaultNumbers[depositMethod];
+  const activeDepositNumber = selectedDepositPm.number || paymentNumbers[depositMethod] || defaultNumbers[depositMethod] || '';
+  const activeDepositLogo = selectedDepositPm.logo || paymentLogos[depositMethod] || '';
   const numericAmount = parseFloat(depositAmount) || 0;
 
   const handleProceedCheckout = (e) => {
@@ -286,19 +297,19 @@ export default function WalletModal({
             <div>
               <label className="font-bold text-slate-300 block mb-1.5">1. Select Payment Method:</label>
               <div className="grid grid-cols-3 gap-2">
-                {['bKash', 'Nagad', 'Rocket'].map(m => (
+                {enabledPaymentMethods.map(pm => (
                   <button
-                    key={m}
+                    key={pm.id || pm.name}
                     type="button"
-                    onClick={() => setDepositMethod(m)}
+                    onClick={() => setDepositMethod(pm.name)}
                     className={`py-2.5 px-3 rounded-2xl border text-xs font-black transition flex flex-col items-center justify-center gap-1.5 cursor-pointer ${
-                      depositMethod === m
+                      depositMethod === pm.name
                         ? 'border-amber-400 bg-amber-500/15 text-white ring-2 ring-amber-400/30'
                         : 'border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700'
                     }`}
                   >
-                    <PaymentMethodLogo method={m} customUrl={paymentLogos[m]} />
-                    <span>{m}</span>
+                    <PaymentMethodLogo method={pm.name} customUrl={pm.logo} />
+                    <span>{pm.name}</span>
                   </button>
                 ))}
               </div>
@@ -372,12 +383,12 @@ export default function WalletModal({
               {/* Wallet Provider Banner */}
               <div>
                 <label className="text-xs font-bold text-slate-700 block mb-1.5">Wallet Provider</label>
-                <div className={`${PROVIDER_STYLE[depositMethod].bg} text-white rounded-xl p-3 flex items-center gap-3 shadow-md`}>
+                <div className={`${(PROVIDER_STYLE[depositMethod]?.bg) || 'bg-slate-800'} text-white rounded-xl p-3 flex items-center gap-3 shadow-md`}>
                   <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center p-1 shrink-0">
-                    <PaymentMethodLogo method={depositMethod} customUrl={paymentLogos[depositMethod]} size="sm" />
+                    <PaymentMethodLogo method={depositMethod} customUrl={activeDepositLogo} size="sm" />
                   </div>
                   <span className="text-sm font-black tracking-wide">
-                    {PROVIDER_STYLE[depositMethod].label}
+                    {PROVIDER_STYLE[depositMethod]?.label || `${depositMethod.toUpperCase()} Deposit`}
                   </span>
                 </div>
               </div>
@@ -506,19 +517,19 @@ export default function WalletModal({
               <div>
                 <label className="font-bold text-slate-300 block mb-1.5">1. Receive Method:</label>
                 <div className="grid grid-cols-3 gap-2">
-                  {['bKash', 'Nagad', 'Rocket'].map(m => (
+                  {enabledPaymentMethods.map(pm => (
                     <button
-                      key={m}
+                      key={pm.id || pm.name}
                       type="button"
-                      onClick={() => setWithdrawMethod(m)}
+                      onClick={() => setWithdrawMethod(pm.name)}
                       className={`py-2.5 px-3 rounded-2xl border text-xs font-black transition flex flex-col items-center justify-center gap-1.5 cursor-pointer ${
-                        withdrawMethod === m
+                        withdrawMethod === pm.name
                           ? 'border-amber-400 bg-amber-500/15 text-white ring-2 ring-amber-400/30'
                           : 'border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700'
                       }`}
                     >
-                      <PaymentMethodLogo method={m} customUrl={paymentLogos[m]} />
-                      <span>{m}</span>
+                      <PaymentMethodLogo method={pm.name} customUrl={pm.logo} />
+                      <span>{pm.name}</span>
                     </button>
                   ))}
                 </div>
