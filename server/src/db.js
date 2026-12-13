@@ -20,6 +20,8 @@ const defaultData = {
     commissionRate: 0.05, // 5%
     minStake: 20,
     maxStake: 10000,
+    minDeposit: 50,
+    minWithdraw: 100,
     turnTimeLimit: 20,
     maintenanceMode: false,
     autoApproveDeposits: false,

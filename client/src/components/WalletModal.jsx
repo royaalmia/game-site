@@ -102,14 +102,16 @@ export default function WalletModal({
 
   const paymentNumbers = summary?.paymentNumbers || defaultNumbers;
   const paymentLogos = summary?.paymentLogos || {};
+  const minDeposit = summary?.minDeposit ?? 50;
+  const minWithdraw = summary?.minWithdraw ?? 100;
   const activeDepositNumber = paymentNumbers[depositMethod] || defaultNumbers[depositMethod];
   const numericAmount = parseFloat(depositAmount) || 0;
 
   const handleProceedCheckout = (e) => {
     e.preventDefault();
     setError('');
-    if (numericAmount < 20) {
-      setError('Minimum deposit amount is 20 BDT.');
+    if (numericAmount < minDeposit) {
+      setError(`Minimum deposit amount is ${minDeposit} BDT.`);
       return;
     }
     setDepositStep('checkout');
@@ -323,10 +325,10 @@ export default function WalletModal({
               <input
                 type="number"
                 required
-                min="20"
+                min={minDeposit}
                 value={depositAmount}
                 onChange={(e) => setDepositAmount(e.target.value)}
-                placeholder="Or enter custom amount (min 20 BDT)"
+                placeholder={`Or enter custom amount (min ${minDeposit} BDT)`}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 font-mono"
               />
             </div>
@@ -498,7 +500,7 @@ export default function WalletModal({
                   <span className="text-[11px] text-amber-300 block">Withdrawable Balance:</span>
                   <span className="text-base font-black text-white font-mono">{currentBal.toFixed(2)} BDT</span>
                 </div>
-                <span className="text-[10px] text-slate-400 font-medium">Minimum 50 BDT</span>
+                <span className="text-[10px] text-slate-400 font-medium">Minimum {minWithdraw} BDT</span>
               </div>
 
               <div>
@@ -568,11 +570,11 @@ export default function WalletModal({
                 <input
                   type="number"
                   required
-                  min="50"
+                  min={minWithdraw}
                   max={currentBal}
                   value={withdrawAmount}
                   onChange={(e) => setWithdrawAmount(e.target.value)}
-                  placeholder="Enter amount (min 50 BDT)"
+                  placeholder={`Enter amount (min ${minWithdraw} BDT)`}
                   className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 font-mono"
                 />
               </div>
@@ -586,7 +588,7 @@ export default function WalletModal({
 
               <button
                 type="submit"
-                disabled={loading || currentBal < 50}
+                disabled={loading || currentBal < minWithdraw}
                 className="w-full py-3.5 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-sm rounded-2xl shadow-xl glow-gold transition cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 <ArrowUpRight className="w-4 h-4" />

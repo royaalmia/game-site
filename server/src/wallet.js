@@ -18,6 +18,10 @@ class WalletService {
     if (!user) throw new Error('User not found.');
 
     const settings = db.getSettings();
+    const minDep = parseFloat(settings.minDeposit ?? 20);
+    if (amount < minDep) {
+      throw new Error(`Minimum deposit amount is ${minDep} BDT.`);
+    }
     // Deposits require Admin approval by default (autoApproveDeposits must be explicitly true to bypass)
     const isAutoApprove = settings.autoApproveDeposits === true;
 
@@ -99,6 +103,12 @@ class WalletService {
       throw new Error('Valid withdrawal amount is required.');
     }
 
+    const settings = db.getSettings();
+    const minWd = parseFloat(settings.minWithdraw ?? 50);
+    if (amount < minWd) {
+      throw new Error(`Minimum withdrawal amount is ${minWd} BDT.`);
+    }
+
     const user = db.findUserById(userId);
     if (!user) throw new Error('User not found.');
 
@@ -170,6 +180,12 @@ class WalletService {
    * Lock player's stake into Escrow for a Match
    */
   async lockStake(userId, stake, matchId) {
+    const settings = db.getSettings();
+    const minWd = parseFloat(settings.minWithdraw ?? 50);
+    if (amount < minWd) {
+      throw new Error(`Minimum withdrawal amount is ${minWd} BDT.`);
+    }
+
     const user = db.findUserById(userId);
     if (!user) throw new Error('User not found.');
     if (user.balance < stake) {

@@ -320,11 +320,13 @@ router.get('/settings', (req, res) => {
 
 router.put('/settings', (req, res) => {
   try {
-    const { commissionRate, minStake, maxStake, turnTimeLimit, gamesEnabled, gameStatuses, autoApproveDeposits, casinoRtp, announcement, paymentNumbers, paymentLogos } = req.body;
+    const { commissionRate, minStake, maxStake, minDeposit, minWithdraw, turnTimeLimit, gamesEnabled, gameStatuses, autoApproveDeposits, casinoRtp, announcement, paymentNumbers, paymentLogos } = req.body;
     const updates = {};
     if (commissionRate !== undefined) updates.commissionRate = parseFloat(commissionRate);
     if (minStake !== undefined) updates.minStake = parseFloat(minStake);
     if (maxStake !== undefined) updates.maxStake = parseFloat(maxStake);
+    if (minDeposit !== undefined) updates.minDeposit = Math.max(10, parseFloat(minDeposit) || 50);
+    if (minWithdraw !== undefined) updates.minWithdraw = Math.max(10, parseFloat(minWithdraw) || 100);
     if (turnTimeLimit !== undefined) updates.turnTimeLimit = parseInt(turnTimeLimit);
     if (gamesEnabled !== undefined) updates.gamesEnabled = gamesEnabled;
     if (gameStatuses !== undefined) updates.gameStatuses = gameStatuses;

@@ -27,6 +27,8 @@ router.get('/config', (req, res) => {
     },
     announcement: settings.announcement || '',
     commissionRate: settings.commissionRate ?? 0.05,
+    minDeposit: settings.minDeposit ?? 50,
+    minWithdraw: settings.minWithdraw ?? 100,
     minBet: 10,
     maxBet: settings.maxStake || 10000
   });

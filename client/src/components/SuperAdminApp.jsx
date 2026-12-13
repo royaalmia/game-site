@@ -17,8 +17,29 @@ const ADMIN_ROLES = [
 
 export default function SuperAdminApp({ onBack }) {
   const [currentRole, setCurrentRole] = useState('Super Admin');
-  const [activeTab, setActiveTab] = useState('overview');
-  // 'overview' | 'deposits' | 'withdrawals' | 'complaints' | 'tournaments' | 'users' | 'fraud' | 'settings' | 'audit'
+  const VALID_TABS = ['overview', 'deposits', 'withdrawals', 'users', 'matches', 'complaints', 'tournaments', 'fraud', 'settings'];
+  const parseAdminTab = () => {
+    const seg = window.location.pathname.toLowerCase().replace(/^\/admin\/?/, '').split('/')[0];
+    if (!seg || seg === 'dashboard') return 'overview';
+    return VALID_TABS.includes(seg) ? seg : 'overview';
+  };
+  const [activeTab, setActiveTabState] = useState(parseAdminTab);
+  const [depositFilter, setDepositFilter] = useState('all');
+  const [withdrawFilter, setWithdrawFilter] = useState('all');
+
+  const setActiveTab = (tabId) => {
+    setActiveTabState(tabId);
+    const nextUrl = tabId === 'overview' ? '/admin' : `/admin/${tabId}`;
+    if (window.location.pathname !== nextUrl) {
+      window.history.pushState({}, '', nextUrl);
+    }
+  };
+
+  useEffect(() => {
+    const onPop = () => setActiveTabState(parseAdminTab());
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
 
   const [stats, setStats] = useState(null);
   const [deposits, setDeposits] = useState([]);
@@ -396,17 +417,17 @@ export default function SuperAdminApp({ onBack }) {
         </div>
       )}
 
-      {/* Navigation Tabs (Mobile & Desktop Responsive) */}
-      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 pb-2 text-xs font-bold border-b border-slate-800">
+      {/* Mobile Navigation Tabs (Hidden on Desktop where Left Sidebar is shown) */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:hidden gap-1.5 pb-2 text-xs font-bold border-b border-slate-800">
         {[
-          { id: 'overview', label: 'Overview', icon: DollarSign },
+          { id: 'overview', label: 'Dashboard', icon: DollarSign },
           { id: 'deposits', label: `Deposits (${stats?.pendingDepositsCount || 0})`, icon: DollarSign },
           { id: 'withdrawals', label: `Withdrawals (${stats?.pendingWithdrawalsCount || 0})`, icon: DollarSign },
           { id: 'users', label: `Users (${users.length})`, icon: Users },
           { id: 'matches', label: 'Live Matches', icon: Swords },
           { id: 'complaints', label: `Disputes (${complaints.filter(c => c.status === 'pending').length})`, icon: HelpCircle },
           { id: 'tournaments', label: `Tournaments (${tournaments.length})`, icon: Trophy },
-          { id: 'fraud', label: 'Fraud Detection', icon: ShieldCheck },
+          { id: 'fraud', label: 'Fraud Security', icon: ShieldCheck },
           { id: 'settings', label: 'Settings', icon: Settings }
         ].map(tab => {
           const Icon = tab.icon;
@@ -415,16 +436,74 @@ export default function SuperAdminApp({ onBack }) {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`px-3.5 py-2.5 rounded-2xl flex items-center gap-1.5 transition whitespace-nowrap cursor-pointer ${
-                isSel ? 'bg-purple-600 text-white shadow-lg' : 'text-slate-400 hover:text-white hover:bg-slate-900'
+              className={`px-3 py-2.5 rounded-2xl flex items-center gap-1.5 transition whitespace-nowrap cursor-pointer ${
+                isSel ? 'bg-purple-600 text-white shadow-lg' : 'text-slate-400 hover:text-white bg-slate-900/60'
               }`}
             >
-              <Icon className="w-3.5 h-3.5" />
-              <span>{tab.label}</span>
+              <Icon className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{tab.label}</span>
             </button>
           );
         })}
       </div>
+
+      {/* Desktop Left Sidebar + Main Section Container */}
+      <div className="flex flex-col lg:flex-row gap-5 items-start">
+        <aside className="hidden lg:flex flex-col w-60 shrink-0 bg-slate-900 border border-slate-800 rounded-3xl p-3.5 space-y-4 sticky top-4 shadow-xl">
+          {[
+            {
+              group: 'Main',
+              items: [{ id: 'overview', label: 'Dashboard', icon: DollarSign }]
+            },
+            {
+              group: 'Finance',
+              items: [
+                { id: 'deposits', label: `Deposits (${stats?.pendingDepositsCount || 0})`, icon: DollarSign },
+                { id: 'withdrawals', label: `Withdrawals (${stats?.pendingWithdrawalsCount || 0})`, icon: DollarSign }
+              ]
+            },
+            {
+              group: 'Management',
+              items: [
+                { id: 'users', label: `Users (${users.length})`, icon: Users },
+                { id: 'matches', label: 'Live Matches', icon: Swords },
+                { id: 'complaints', label: `Disputes (${complaints.filter(c => c.status === 'pending').length})`, icon: HelpCircle },
+                { id: 'tournaments', label: `Tournaments (${tournaments.length})`, icon: Trophy },
+                { id: 'fraud', label: 'Fraud Security', icon: ShieldCheck }
+              ]
+            },
+            {
+              group: 'Configuration',
+              items: [{ id: 'settings', label: 'Platform Settings', icon: Settings }]
+            }
+          ].map(sec => (
+            <div key={sec.group} className="space-y-1">
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 px-3 block">
+                {sec.group}
+              </span>
+              {sec.items.map(tab => {
+                const Icon = tab.icon;
+                const isSel = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`w-full px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-xs font-bold transition cursor-pointer ${
+                      isSel
+                        ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/25'
+                        : 'text-slate-400 hover:text-white hover:bg-slate-800/70'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span className="truncate">{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </aside>
+
+        <div className="flex-1 min-w-0 w-full space-y-6">
 
       {/* MODULE: OVERVIEW (GRAPHICAL ANALYTICS) */}
       {activeTab === 'overview' && stats && (() => {
@@ -714,10 +793,45 @@ export default function SuperAdminApp({ onBack }) {
       })()}
 
       {/* MODULE: DEPOSITS */}
-      {activeTab === 'deposits' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl">
-          <h2 className="text-sm font-bold text-white mb-4">Player Balance Deposits</h2>
-          {deposits.length === 0 ? (
+      {activeTab === 'deposits' && (() => {
+        const filteredDeposits = deposits.filter(d => depositFilter === 'all' ? true : d.status === depositFilter);
+        const approvedDepSum = deposits.filter(d => d.status === 'approved').reduce((s, d) => s + (d.amount || 0), 0);
+        const pendingDepSum = deposits.filter(d => d.status === 'pending').reduce((s, d) => s + (d.amount || 0), 0);
+        return (
+        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 className="text-sm font-bold text-white">Player Balance Deposits</h2>
+            <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
+              {['all', 'pending', 'approved', 'rejected'].map(f => (
+                <button
+                  key={f}
+                  onClick={() => setDepositFilter(f)}
+                  className={`px-3 py-1 rounded-xl capitalize cursor-pointer ${
+                    depositFilter === f ? 'bg-emerald-500 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'
+                  }`}
+                >
+                  {f}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2.5 text-xs">
+            <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800">
+              <span className="text-[10px] text-slate-400 block">Approved Total</span>
+              <span className="font-mono font-black text-emerald-400">{approvedDepSum.toFixed(0)} BDT</span>
+            </div>
+            <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800">
+              <span className="text-[10px] text-slate-400 block">Pending Volume</span>
+              <span className="font-mono font-black text-amber-400">{pendingDepSum.toFixed(0)} BDT</span>
+            </div>
+            <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800">
+              <span className="text-[10px] text-slate-400 block">Total Requests</span>
+              <span className="font-mono font-black text-white">{deposits.length}</span>
+            </div>
+          </div>
+
+          {filteredDeposits.length === 0 ? (
             <div className="text-center py-8 text-slate-500 text-xs">No deposit records found.</div>
           ) : (
             <div className="overflow-x-auto">
@@ -734,7 +848,7 @@ export default function SuperAdminApp({ onBack }) {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800">
-                  {deposits.map(d => (
+                  {filteredDeposits.map(d => (
                     <tr key={d.id} className="hover:bg-slate-800/40">
                       <td className="py-3 px-3 font-bold text-white">{d.username}</td>
                       <td className="py-3 px-3 text-amber-400 font-semibold">{d.paymentMethod}</td>
@@ -776,13 +890,49 @@ export default function SuperAdminApp({ onBack }) {
             </div>
           )}
         </div>
-      )}
+        );
+      })()}
 
       {/* MODULE: WITHDRAWALS */}
-      {activeTab === 'withdrawals' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl">
-          <h2 className="text-sm font-bold text-white mb-4">Player Withdrawal Requests</h2>
-          {withdrawals.length === 0 ? (
+      {activeTab === 'withdrawals' && (() => {
+        const filteredWithdrawals = withdrawals.filter(w => withdrawFilter === 'all' ? true : w.status === withdrawFilter);
+        const paidWdSum = withdrawals.filter(w => w.status === 'approved').reduce((s, w) => s + (w.amount || 0), 0);
+        const pendingWdSum = withdrawals.filter(w => w.status === 'pending').reduce((s, w) => s + (w.amount || 0), 0);
+        return (
+        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 className="text-sm font-bold text-white">Player Withdrawal Requests</h2>
+            <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
+              {['all', 'pending', 'approved', 'rejected'].map(f => (
+                <button
+                  key={f}
+                  onClick={() => setWithdrawFilter(f)}
+                  className={`px-3 py-1 rounded-xl capitalize cursor-pointer ${
+                    withdrawFilter === f ? 'bg-amber-500 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'
+                  }`}
+                >
+                  {f}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2.5 text-xs">
+            <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800">
+              <span className="text-[10px] text-slate-400 block">Total Paid Out</span>
+              <span className="font-mono font-black text-rose-400">{paidWdSum.toFixed(0)} BDT</span>
+            </div>
+            <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800">
+              <span className="text-[10px] text-slate-400 block">Pending Payouts</span>
+              <span className="font-mono font-black text-amber-400">{pendingWdSum.toFixed(0)} BDT</span>
+            </div>
+            <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800">
+              <span className="text-[10px] text-slate-400 block">Total Requests</span>
+              <span className="font-mono font-black text-white">{withdrawals.length}</span>
+            </div>
+          </div>
+
+          {filteredWithdrawals.length === 0 ? (
             <div className="text-center py-8 text-slate-500 text-xs">No withdrawal requests found.</div>
           ) : (
             <div className="overflow-x-auto">
@@ -798,7 +948,7 @@ export default function SuperAdminApp({ onBack }) {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800">
-                  {withdrawals.map(w => (
+                  {filteredWithdrawals.map(w => (
                     <tr key={w.id} className="hover:bg-slate-800/40">
                       <td className="py-3 px-3 font-bold text-white">{w.username}</td>
                       <td className="py-3 px-3 text-amber-400 font-semibold">{w.paymentMethod}</td>
@@ -839,7 +989,8 @@ export default function SuperAdminApp({ onBack }) {
             </div>
           )}
         </div>
-      )}
+        );
+      })()}
 
       {/* MODULE: DISPUTES & COMPLAINTS */}
       {activeTab === 'complaints' && (
@@ -1022,6 +1173,29 @@ export default function SuperAdminApp({ onBack }) {
                     max="60"
                     value={settings.turnTimeLimit}
                     onChange={(e) => setSettings({ ...settings, turnTimeLimit: parseInt(e.target.value) })}
+                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-mono"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-slate-400 font-semibold block mb-1">Minimum Deposit (BDT)</label>
+                  <input
+                    type="number"
+                    min="10"
+                    value={settings.minDeposit ?? 50}
+                    onChange={(e) => setSettings({ ...settings, minDeposit: parseFloat(e.target.value) })}
+                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="text-slate-400 font-semibold block mb-1">Minimum Withdraw (BDT)</label>
+                  <input
+                    type="number"
+                    min="10"
+                    value={settings.minWithdraw ?? 100}
+                    onChange={(e) => setSettings({ ...settings, minWithdraw: parseFloat(e.target.value) })}
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-mono"
                   />
                 </div>
@@ -1544,6 +1718,8 @@ export default function SuperAdminApp({ onBack }) {
           </div>
         </div>
       )}
+        </div>
+      </div>
     </div>
   );
 }

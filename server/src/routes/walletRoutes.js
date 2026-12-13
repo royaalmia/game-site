@@ -19,6 +19,8 @@ router.get('/summary', authMiddleware, (req, res) => {
     recentTransactions: transactions.slice(0, 20),
     paymentNumbers: settings.paymentNumbers || {},
     paymentLogos: settings.paymentLogos || {},
+    minDeposit: settings.minDeposit ?? 50,
+    minWithdraw: settings.minWithdraw ?? 100,
     withdrawMethod: user.withdrawMethod || 'bKash',
     withdrawNumber: user.withdrawNumber || ''
   });

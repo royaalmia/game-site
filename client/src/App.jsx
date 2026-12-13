@@ -20,6 +20,7 @@ import TournamentsModal from './components/TournamentsModal';
 import DisputesModal from './components/DisputesModal';
 import InvitePopupModal from './components/InvitePopupModal';
 import FloatingAiChat from './components/FloatingAiChat';
+import { BrandLoadingOverlay } from './components/BrandLogo';
 import confetti from 'canvas-confetti';
 import { sound } from './utils/sound';
 import { apiFetch, getSocket, setAuthToken } from './utils/api';
@@ -27,7 +28,22 @@ import { translations } from './utils/i18n';
 
 export default function App() {
   const [lang, setLang] = useState('en');
+  const [siteLoading, setSiteLoading] = useState(true);
+  const [gameLoadingLabel, setGameLoadingLabel] = useState('');
   const [announcement, setAnnouncement] = useState('');
+
+  useEffect(() => {
+    const t = setTimeout(() => setSiteLoading(false), 750);
+    return () => clearTimeout(t);
+  }, []);
+
+  const launchViewWithLoader = (nextView, label = 'Loading Game Arena...') => {
+    setGameLoadingLabel(label);
+    setTimeout(() => {
+      setView(nextView);
+      setGameLoadingLabel('');
+    }, 650);
+  };
   const [gameStatuses, setGameStatuses] = useState({
     ludo: 'on',
     chess: 'on',
@@ -421,6 +437,9 @@ export default function App() {
   // ========================================================
   return (
     <div className="min-h-screen bg-[#0a0b0f] text-slate-100 flex flex-col font-sans selection:bg-[#f6c98e] selection:text-slate-950">
+      {(siteLoading || gameLoadingLabel) && (
+        <BrandLoadingOverlay label={gameLoadingLabel || 'Welcome to bd999.live'} />
+      )}
       {/* Top Clean Navbar (No Admin Button) */}
       <Navbar
         currentUser={currentUser}
@@ -532,7 +551,7 @@ export default function App() {
                     return;
                   }
                   if (gameId === 'super_ace' || gameId === 'aviator') {
-                    setView(gameId);
+                    launchViewWithLoader(gameId, gameId === 'super_ace' ? 'Loading SuperAce...' : 'Loading Aviator...');
                     return;
                   }
                   setSelectedGameForLobby(gameId);
@@ -543,7 +562,7 @@ export default function App() {
                 onOpenTournaments={() => setTournamentsModalOpen(true)}
                 onSelectTab={handleTabChange}
                 onInviteFriend={handleInviteFriendToMatch}
-                onStartPractice={() => setView('practice')}
+                onStartPractice={() => launchViewWithLoader('practice', 'Loading Practice Arena...')}
                 onJoinRoomCode={handleJoinByCodeFromHome}
               />
             )}
@@ -559,7 +578,7 @@ export default function App() {
                   onMatchStarted={handleMatchStarted}
                   onOpenWallet={handleOpenWallet}
                   onOpenAuth={handleOpenAuth}
-                  onLaunchInstantGame={(gameId) => setView(gameId)}
+                  onLaunchInstantGame={(gameId) => launchViewWithLoader(gameId, gameId === 'super_ace' ? 'Loading SuperAce...' : 'Loading Aviator...')}
                 />
               </div>
             )}

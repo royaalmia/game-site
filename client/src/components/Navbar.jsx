@@ -1,5 +1,6 @@
 import React from 'react';
 import { Plus } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
 
 export default function Navbar({
   currentUser,
@@ -17,14 +18,9 @@ export default function Navbar({
             window.history.pushState({}, '', '/');
             window.location.reload();
           }}
-          className="flex items-center gap-1.5 cursor-pointer shrink-0"
+          className="cursor-pointer shrink-0"
         >
-          <span className="font-black text-xl sm:text-2xl tracking-tight text-[#f6c98e] leading-none">
-            bd999
-          </span>
-          <span className="text-[9px] bg-[#f6c98e]/15 text-[#f6c98e] px-1.5 py-0.5 rounded border border-[#f6c98e]/30 font-bold uppercase">
-            .live
-          </span>
+          <BrandLogo size="sm" />
         </div>
 
         <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#161922] border border-slate-800 text-[10px] text-slate-400 font-mono">
