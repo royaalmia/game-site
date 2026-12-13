@@ -7,8 +7,12 @@ const BOT_NAMES = [
 ];
 
 class AviatorEngine {
-  constructor(io) {
+  constructor(io, options = {}) {
     this.io = io;
+    this.eventPrefix = options.eventPrefix || 'aviator';
+    this.gameKey = options.gameKey || 'aviator';
+    this.winPercentKey = options.winPercentKey || 'aviatorWinPercent';
+    this.gameLabel = options.gameLabel || 'Aviator';
     this.phase = 'waiting'; // 'waiting' | 'flying' | 'crashed'
     this.multiplier = 1.00;
     this.crashPoint = 2.00;
@@ -65,14 +69,14 @@ class AviatorEngine {
         clearInterval(this.waitTimer);
         this.startFlyingPhase();
       } else {
-        this.io.emit('aviator_wait', { waitTimeLeft: this.waitTimeLeft, roundId: this.roundId });
+        this.io.emit(`${this.eventPrefix}_wait`, { waitTimeLeft: this.waitTimeLeft, roundId: this.roundId });
       }
     }, 1000);
   }
 
   computeRoundCrashPoint() {
     const settings = db.getSettings();
-    const winPercent = settings.casinoRtp?.aviatorWinPercent ?? 65;
+    const winPercent = settings.casinoRtp?.[this.winPercentKey] ?? 65;
     const rtp = Math.min(0.98, Math.max(0.05, winPercent / 100));
 
     // If no real user bets in this round, fly naturally
@@ -89,7 +93,7 @@ class AviatorEngine {
 
     for (const bet of this.activeBets) {
       const user = db.findUserById(bet.userId);
-      const stats = user?.casinoStats?.aviator || { totalBet: bet.amount, totalWon: 0 };
+      const stats = user?.casinoStats?.[this.gameKey] || { totalBet: bet.amount, totalWon: 0 };
       const allowedTotalWon = (stats.totalBet || bet.amount) * rtp;
       const remainingBudget = allowedTotalWon - (stats.totalWon || 0);
 
@@ -155,7 +159,7 @@ class AviatorEngine {
         clearInterval(this.tickTimer);
         this.handleCrash();
       } else {
-        this.io.emit('aviator_tick', {
+        this.io.emit(`${this.eventPrefix}_tick`, {
           multiplier: this.multiplier,
           bets: betsUpdated ? this.getCombinedBets() : undefined
         });
@@ -167,7 +171,7 @@ class AviatorEngine {
     this.phase = 'crashed';
     this.history = [this.crashPoint, ...this.history].slice(0, 20);
 
-    this.io.emit('aviator_crashed', {
+    this.io.emit(`${this.eventPrefix}_crashed`, {
       crashPoint: this.crashPoint,
       history: this.history,
       bets: this.getCombinedBets()
@@ -180,12 +184,12 @@ class AviatorEngine {
 
   placeBet(userId, slot, amount, autoCashout = null) {
     const settings = db.getSettings();
-    const avStatus = settings.gameStatuses?.aviator || 'on';
+    const avStatus = settings.gameStatuses?.[this.gameKey] || 'on';
     if (avStatus === 'off') {
-      throw new Error('Aviator is currently disabled by Admin.');
+      throw new Error(`${this.gameLabel} is currently disabled by Admin.`);
     }
     if (avStatus === 'maintenance') {
-      throw new Error('Aviator is currently under maintenance. Please try again later.');
+      throw new Error(`${this.gameLabel} is currently under maintenance. Please try again later.`);
     }
     if (this.phase !== 'waiting') {
       throw new Error('Please wait for the next round to place your bet.');
@@ -208,10 +212,10 @@ class AviatorEngine {
 
     // Deduct balance & record wager in user's casinoStats
     const prevStats = user.casinoStats || {};
-    const prevAviator = prevStats.aviator || { totalBet: 0, totalWon: 0 };
+    const prevAviator = prevStats[this.gameKey] || { totalBet: 0, totalWon: 0 };
     const updatedStats = {
       ...prevStats,
-      aviator: {
+      [this.gameKey]: {
         totalBet: +(prevAviator.totalBet + amount).toFixed(2),
         totalWon: prevAviator.totalWon
       }
@@ -236,7 +240,7 @@ class AviatorEngine {
     };
 
     this.activeBets.push(bet);
-    this.io.emit('aviator_bets_update', { bets: this.getCombinedBets() });
+    this.io.emit(`${this.eventPrefix}_bets_update`, { bets: this.getCombinedBets() });
 
     return { bet, newBalance: updatedUser.balance };
   }
@@ -254,18 +258,18 @@ class AviatorEngine {
     const user = db.findUserById(userId);
     if (user) {
       const prevStats = user.casinoStats || {};
-      const prevAviator = prevStats.aviator || { totalBet: 0, totalWon: 0 };
+      const prevAviator = prevStats[this.gameKey] || { totalBet: 0, totalWon: 0 };
       const updatedUser = db.updateUser(userId, {
         balance: +(user.balance + bet.amount).toFixed(2),
         casinoStats: {
           ...prevStats,
-          aviator: {
+          [this.gameKey]: {
             totalBet: Math.max(0, +(prevAviator.totalBet - bet.amount).toFixed(2)),
             totalWon: prevAviator.totalWon
           }
         }
       });
-      this.io.emit('aviator_bets_update', { bets: this.getCombinedBets() });
+      this.io.emit(`${this.eventPrefix}_bets_update`, { bets: this.getCombinedBets() });
       return { refunded: bet.amount, newBalance: updatedUser.balance };
     }
     return { refunded: bet.amount };
@@ -294,13 +298,13 @@ class AviatorEngine {
     let newBalance = 0;
     if (user) {
       const prevStats = user.casinoStats || {};
-      const prevAviator = prevStats.aviator || { totalBet: 0, totalWon: 0 };
+      const prevAviator = prevStats[this.gameKey] || { totalBet: 0, totalWon: 0 };
       const updatedUser = db.updateUser(userId, {
         balance: +((user.balance || 0) + winAmount).toFixed(2),
         totalWins: (user.totalWins || 0) + 1,
         casinoStats: {
           ...prevStats,
-          aviator: {
+          [this.gameKey]: {
             totalBet: prevAviator.totalBet,
             totalWon: +(prevAviator.totalWon + winAmount).toFixed(2)
           }
@@ -315,12 +319,12 @@ class AviatorEngine {
         amount: winAmount,
         fee: 0,
         status: 'approved',
-        note: `Aviator Cashout @ ${mult}x (Bet: ${bet.amount} ৳)`,
+        note: `${this.gameLabel} Cashout @ ${mult}x (Bet: ${bet.amount} ৳)`,
         createdAt: new Date().toISOString()
       });
     }
 
-    this.io.emit('aviator_cashout_success', {
+    this.io.emit(`${this.eventPrefix}_cashout_success`, {
       userId,
       slot,
       multiplier: mult,
@@ -349,7 +353,7 @@ class AviatorEngine {
   }
 
   broadcastState() {
-    this.io.emit('aviator_state', this.getState());
+    this.io.emit(`${this.eventPrefix}_state`, this.getState());
   }
 }
 

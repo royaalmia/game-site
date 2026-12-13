@@ -19,15 +19,41 @@ function PaymentMethodLogo({ method, customUrl, size = 'md' }) {
       />
     );
   }
-  const styles = {
-    bKash: { bg: 'bg-[#e2136e]', short: 'bK' },
-    Nagad: { bg: 'bg-[#f7941d]', short: 'Ng' },
-    Rocket: { bg: 'bg-[#8c3494]', short: 'Rk' }
-  }[method] || { bg: 'bg-slate-700', short: method.slice(0, 2) };
-
+  const key = (method || '').toLowerCase();
+  if (key.includes('bkash')) {
+    return (
+      <div className={`${dim} rounded-lg bg-[#e2136e] flex items-center justify-center shadow-sm shrink-0 p-1`}>
+        <svg viewBox="0 0 32 32" className="w-full h-full">
+          <path d="M5,16 L17,6 L15,15 L27,13 L18,24 L15,18 Z" fill="#ffffff" />
+          <path d="M17,6 L22,12 L15,15 Z" fill="#fbcfe8" />
+        </svg>
+      </div>
+    );
+  }
+  if (key.includes('nagad')) {
+    return (
+      <div className={`${dim} rounded-lg bg-gradient-to-br from-[#f7941d] to-[#ed1c24] flex items-center justify-center shadow-sm shrink-0 p-1`}>
+        <svg viewBox="0 0 32 32" className="w-full h-full">
+          <circle cx="16" cy="17" r="9" fill="#ffffff" />
+          <path d="M16,6 C20,10 21,15 16,20 C12,16 12,11 16,6 Z" fill="#ed1c24" />
+        </svg>
+      </div>
+    );
+  }
+  if (key.includes('rocket')) {
+    return (
+      <div className={`${dim} rounded-lg bg-[#8c3494] flex items-center justify-center shadow-sm shrink-0 p-1`}>
+        <svg viewBox="0 0 32 32" className="w-full h-full">
+          <path d="M16,4 C21,9 22,17 19,23 L13,23 C10,17 11,9 16,4 Z" fill="#ffffff" />
+          <circle cx="16" cy="13" r="2.5" fill="#8c3494" />
+          <path d="M13,20 L9,25 L13,23 Z M19,20 L23,25 L19,23 Z" fill="#f5d0fe" />
+        </svg>
+      </div>
+    );
+  }
   return (
-    <div className={`${dim} rounded-lg ${styles.bg} text-white font-black text-xs flex items-center justify-center shadow-sm shrink-0`}>
-      {styles.short}
+    <div className={`${dim} rounded-lg bg-slate-700 text-white font-black text-xs flex items-center justify-center shadow-sm shrink-0`}>
+      {(method || 'PM').slice(0, 2).toUpperCase()}
     </div>
   );
 }

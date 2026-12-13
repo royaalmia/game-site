@@ -1541,6 +1541,57 @@ export default function SuperAdminApp({ onBack }) {
                       ))}
                     </div>
                   </div>
+
+                  {/* Additional Casino & Crash Games Win % */}
+                  {[
+                    { key: 'jetxWinPercent', label: 'JetX Win Rate (%)' },
+                    { key: 'crazy777WinPercent', label: 'Crazy 777 Win Rate (%)' },
+                    { key: 'fortuneGemsWinPercent', label: 'Fortune Gems 500 Win Rate (%)' },
+                    { key: 'moneyComingWinPercent', label: 'Money Coming Win Rate (%)' }
+                  ].map((item) => (
+                    <div key={item.key} className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-white">{item.label}</span>
+                        <span className="font-mono font-black text-amber-400">
+                          {settings.casinoRtp?.[item.key] ?? 65}%
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min="10"
+                        max="95"
+                        step="5"
+                        value={settings.casinoRtp?.[item.key] ?? 65}
+                        onChange={(e) => setSettings({
+                          ...settings,
+                          casinoRtp: {
+                            ...(settings.casinoRtp || {}),
+                            [item.key]: parseInt(e.target.value)
+                          }
+                        })}
+                        className="w-full accent-amber-500 cursor-pointer"
+                      />
+                      <div className="flex items-center justify-between gap-1">
+                        {[20, 40, 50, 65, 80].map((pct) => (
+                          <button
+                            key={pct}
+                            type="button"
+                            onClick={() => setSettings({
+                              ...settings,
+                              casinoRtp: { ...(settings.casinoRtp || {}), [item.key]: pct }
+                            })}
+                            className={`flex-1 py-1 rounded-lg text-[10px] font-mono font-bold border transition cursor-pointer ${
+                              (settings.casinoRtp?.[item.key] ?? 65) === pct
+                                ? 'bg-amber-500 text-slate-950 border-amber-400'
+                                : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'
+                            }`}
+                          >
+                            {pct}%
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
 

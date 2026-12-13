@@ -15,6 +15,12 @@ class SocketManager {
     this.matchQueue = []; // [{ userId, username, avatar, gameType, mode, stake, socketId }]
     this.lobbyChat = [];
     this.aviator = new AviatorEngine(io);
+    this.jetx = new AviatorEngine(io, {
+      eventPrefix: 'jetx',
+      gameKey: 'jetx',
+      winPercentKey: 'jetxWinPercent',
+      gameLabel: 'JetX'
+    });
   }
 
   getOnlineUserIds() {
@@ -31,6 +37,7 @@ class SocketManager {
 
   init() {
     this.aviator.start();
+    this.jetx.start();
 
     this.io.on('connection', (socket) => {
       let currentUserId = null;
@@ -415,6 +422,38 @@ class SocketManager {
           socket.emit('aviator_cashout_done', { slot, ...result });
         } catch (err) {
           socket.emit('aviator_error', err.message);
+        }
+      });
+
+      // --- JetX Real-Time Events (Same live round engine as Aviator) ---
+      socket.on('jetx_get_state', () => {
+        socket.emit('jetx_state', this.jetx.getState());
+      });
+
+      socket.on('jetx_place_bet', ({ userId, slot = 0, amount, autoCashout }) => {
+        try {
+          const result = this.jetx.placeBet(userId, slot, amount, autoCashout);
+          socket.emit('jetx_bet_placed', result);
+        } catch (err) {
+          socket.emit('jetx_error', err.message);
+        }
+      });
+
+      socket.on('jetx_cancel_bet', ({ userId, slot = 0 }) => {
+        try {
+          const result = this.jetx.cancelBet(userId, slot);
+          socket.emit('jetx_bet_cancelled', { slot, ...result });
+        } catch (err) {
+          socket.emit('jetx_error', err.message);
+        }
+      });
+
+      socket.on('jetx_cashout', ({ userId, slot = 0 }) => {
+        try {
+          const result = this.jetx.processCashout(userId, slot);
+          socket.emit('jetx_cashout_done', { slot, ...result });
+        } catch (err) {
+          socket.emit('jetx_error', err.message);
         }
       });
 

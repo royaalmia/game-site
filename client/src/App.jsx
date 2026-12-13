@@ -122,9 +122,10 @@ export default function App() {
     const savedView = sessionStorage.getItem('ludu_active_view');
     const hasUser = Boolean(localStorage.getItem('ludu_user'));
     if (savedView === 'practice') return 'practice';
-    if (hasUser && (savedView === 'super_ace' || savedView === 'aviator')) return savedView;
+    const instantGames = ['super_ace', 'aviator', 'crazy777', 'fortune_gems', 'jetx', 'money_coming'];
+    if (hasUser && instantGames.includes(savedView)) return savedView;
     return 'main';
-  }); // 'main' | 'game' | 'practice' | 'super_ace' | 'aviator'
+  }); // 'main' | 'game' | 'practice' | 'super_ace' | 'aviator' | 'crazy777' | 'fortune_gems' | 'jetx' | 'money_coming'
   const [selectedGameForLobby, setSelectedGameForLobby] = useState('ludo');
 
   useEffect(() => {
@@ -578,6 +579,7 @@ export default function App() {
         {view === 'jetx' && currentUser && (
           <JetXView
             currentUser={currentUser}
+            socket={socket}
             onLeave={requestExitGame}
             onBalanceChange={refreshUser}
             onOpenWallet={handleOpenWallet}

@@ -1,163 +1,212 @@
 import React, { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import { ArrowLeft, Plus, Menu, ChevronDown } from 'lucide-react';
-import { apiFetch } from '../../utils/api';
 import { sound } from '../../utils/sound';
 
-const INITIAL_HISTORY = [8.16, 2.19, 1.77, 2.64, 1.15, 2.01, 1.95, 5.96, 3.32];
-
-const LIVE_PLAYERS = [
-  { name: 'c•••9', bet: 6296.65, x: 1.63, win: 10263.53 },
-  { name: 'A•••4', bet: 2709.67, x: 1.48, win: 4010.31 },
-  { name: 'c•••8', bet: 2376.77, x: 1.61, win: 3826.59 },
-  { name: 'm•••U', bet: 2027.19, x: 1.78, win: 3608.39 }
-];
-
-export default function JetXView({ currentUser, onLeave, onBalanceChange, onOpenWallet }) {
+export default function JetXView({ currentUser, socket, onLeave, onBalanceChange, onOpenWallet }) {
   const [balance, setBalance] = useState(currentUser?.balance || 0);
-  const [phase, setPhase] = useState('idle'); // 'idle' | 'flying' | 'crashed'
+  const [phase, setPhase] = useState('waiting'); // 'waiting' | 'flying' | 'crashed'
   const [multiplier, setMultiplier] = useState(1.0);
-  const [history, setHistory] = useState(INITIAL_HISTORY);
+  const [crashPoint, setCrashPoint] = useState(null);
+  const [waitTimeLeft, setWaitTimeLeft] = useState(5);
+  const [history, setHistory] = useState([8.16, 2.19, 1.77, 2.64, 1.15, 2.01, 1.95, 5.96]);
+  const [allBets, setAllBets] = useState([]);
   const [fourPanelMode, setFourPanelMode] = useState(false);
   const [editingSlot, setEditingSlot] = useState(null);
   const [activeTab, setActiveTab] = useState('players');
   const [errMsg, setErrMsg] = useState('');
   const [winToast, setWinToast] = useState('');
 
-  // Up to 4 independent bet slots (default 2 shown, 4 when "Try 4 Bets Panel" clicked)
+  // Up to 4 independent bet slots synchronized with server AviatorEngine('jetx')
   const [slots, setSlots] = useState([
-    { id: 1, bet: 100, autoCollect: false, collectTarget: 2.0, status: 'idle', roundId: null, crashPoint: null, cashedAt: null, winAmount: 0 },
-    { id: 2, bet: 100, autoCollect: false, collectTarget: 3.0, status: 'idle', roundId: null, crashPoint: null, cashedAt: null, winAmount: 0 },
-    { id: 3, bet: 50, autoCollect: false, collectTarget: 2.5, status: 'idle', roundId: null, crashPoint: null, cashedAt: null, winAmount: 0 },
-    { id: 4, bet: 200, autoCollect: false, collectTarget: 5.0, status: 'idle', roundId: null, crashPoint: null, cashedAt: null, winAmount: 0 }
+    { id: 0, bet: 100, autoCollect: false, collectTarget: 2.0, placed: false, cashedOut: false, cashoutMult: 0, winAmount: 0, queued: false },
+    { id: 1, bet: 100, autoCollect: false, collectTarget: 3.0, placed: false, cashedOut: false, cashoutMult: 0, winAmount: 0, queued: false },
+    { id: 2, bet: 50, autoCollect: false, collectTarget: 2.5, placed: false, cashedOut: false, cashoutMult: 0, winAmount: 0, queued: false },
+    { id: 3, bet: 200, autoCollect: false, collectTarget: 5.0, placed: false, cashedOut: false, cashoutMult: 0, winAmount: 0, queued: false }
   ]);
 
   const slotsRef = useRef(slots);
   slotsRef.current = slots;
-  const timerRef = useRef(null);
-  const multRef = useRef(1.0);
-  const flightCrashRef = useRef(2.0);
 
   useEffect(() => {
     setBalance(currentUser?.balance || 0);
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
   }, [currentUser?.balance]);
-
-  const visibleSlots = fourPanelMode ? slots : slots.slice(0, 2);
 
   const updateSlot = (idx, patch) => {
     setSlots(prev => prev.map((s, i) => (i === idx ? { ...s, ...patch } : s)));
   };
 
-  const cashoutSlot = async (idx, mVal) => {
-    const slot = slotsRef.current[idx];
-    if (!slot || slot.status !== 'flying' || !slot.roundId) return;
+  // Subscribe to real-time JetX socket events (identical to Aviator)
+  useEffect(() => {
+    if (!socket || !currentUser) return;
 
-    updateSlot(idx, { status: 'cashing' });
-    try {
-      const res = await apiFetch('/api/casino/jetx/cashout', {
-        method: 'POST',
-        body: JSON.stringify({ roundId: slot.roundId, multiplier: mVal })
-      });
-      setBalance(res.newBalance);
-      updateSlot(idx, { status: 'cashed', cashedAt: mVal, winAmount: res.winAmount });
-      setWinToast(`Won +${res.winAmount.toFixed(2)} ৳ @ ${mVal.toFixed(2)}x`);
+    socket.emit('jetx_get_state');
+
+    const onState = (st) => {
+      setPhase(st.phase);
+      setMultiplier(st.multiplier || 1.0);
+      setCrashPoint(st.crashPoint || null);
+      setWaitTimeLeft(st.waitTimeLeft ?? 5);
+      if (Array.isArray(st.history)) setHistory(st.history);
+      if (Array.isArray(st.bets)) setAllBets(st.bets);
+
+      if (st.phase === 'waiting') {
+        setWinToast('');
+        setSlots(prev =>
+          prev.map((s, idx) => {
+            const myActive = (st.bets || []).find(b => b.userId === currentUser.id && b.slot === idx);
+            if (myActive) {
+              return { ...s, placed: true, cashedOut: myActive.cashedOut, cashoutMult: myActive.cashoutMultiplier || 0, winAmount: myActive.winAmount || 0, queued: false };
+            }
+            // Auto-place queued bets as soon as new waiting round starts
+            if (s.queued) {
+              socket.emit('jetx_place_bet', {
+                userId: currentUser.id,
+                slot: idx,
+                amount: s.bet,
+                autoCashout: s.autoCollect ? s.collectTarget : null
+              });
+              return { ...s, placed: true, cashedOut: false, cashoutMult: 0, winAmount: 0, queued: false };
+            }
+            return { ...s, placed: false, cashedOut: false, cashoutMult: 0, winAmount: 0 };
+          })
+        );
+      }
+    };
+
+    const onWait = ({ waitTimeLeft: wt }) => {
+      setPhase('waiting');
+      setWaitTimeLeft(wt);
+    };
+
+    const onTick = ({ multiplier: mult, bets }) => {
+      setPhase('flying');
+      setMultiplier(mult);
+      if (Array.isArray(bets)) setAllBets(bets);
+    };
+
+    const onCrashed = ({ crashPoint: cp, history: h, bets }) => {
+      setPhase('crashed');
+      setMultiplier(cp);
+      setCrashPoint(cp);
+      if (Array.isArray(h)) setHistory(h);
+      if (Array.isArray(bets)) setAllBets(bets);
+      setSlots(prev => prev.map(s => (s.placed && !s.cashedOut ? { ...s, placed: false } : s)));
+      if (onBalanceChange) onBalanceChange();
+    };
+
+    const onBetsUpdate = ({ bets }) => {
+      if (Array.isArray(bets)) setAllBets(bets);
+    };
+
+    const onBetPlaced = ({ bet, newBalance }) => {
+      if (typeof newBalance === 'number') setBalance(newBalance);
+      if (bet) {
+        updateSlot(bet.slot, { placed: true, cashedOut: false, queued: false });
+      }
+      if (onBalanceChange) onBalanceChange();
+    };
+
+    const onBetCancelled = ({ slot, newBalance }) => {
+      if (typeof newBalance === 'number') setBalance(newBalance);
+      updateSlot(slot, { placed: false, cashedOut: false, queued: false });
+      if (onBalanceChange) onBalanceChange();
+    };
+
+    const onCashoutDone = ({ slot, multiplier: mVal, winAmount, newBalance }) => {
+      if (typeof newBalance === 'number') setBalance(newBalance);
+      updateSlot(slot, { cashedOut: true, cashoutMult: mVal, winAmount, placed: false });
+      setWinToast(`Won +${winAmount.toFixed(2)} ৳ @ ${mVal.toFixed(2)}x`);
       sound.playWin();
       try { confetti({ particleCount: 55, spread: 55, origin: { y: 0.45 } }); } catch {}
       if (onBalanceChange) onBalanceChange();
-    } catch (err) {
-      updateSlot(idx, { status: 'crashed' });
-      setErrMsg(err.message || 'Flew Away before collect!');
-    }
-  };
+    };
 
-  const startFlightWithSlots = async (indicesToBet) => {
-    if (phase === 'flying') return;
+    const onCashoutSuccess = (payload) => {
+      if (payload.bets) setAllBets(payload.bets);
+      if (payload.userId === currentUser.id) {
+        onCashoutDone(payload);
+      }
+    };
+
+    const onError = (msg) => {
+      setErrMsg(msg || 'JetX error');
+      setTimeout(() => setErrMsg(''), 3000);
+    };
+
+    socket.on('jetx_state', onState);
+    socket.on('jetx_wait', onWait);
+    socket.on('jetx_tick', onTick);
+    socket.on('jetx_crashed', onCrashed);
+    socket.on('jetx_bets_update', onBetsUpdate);
+    socket.on('jetx_bet_placed', onBetPlaced);
+    socket.on('jetx_bet_cancelled', onBetCancelled);
+    socket.on('jetx_cashout_done', onCashoutDone);
+    socket.on('jetx_cashout_success', onCashoutSuccess);
+    socket.on('jetx_error', onError);
+
+    return () => {
+      socket.off('jetx_state', onState);
+      socket.off('jetx_wait', onWait);
+      socket.off('jetx_tick', onTick);
+      socket.off('jetx_crashed', onCrashed);
+      socket.off('jetx_bets_update', onBetsUpdate);
+      socket.off('jetx_bet_placed', onBetPlaced);
+      socket.off('jetx_bet_cancelled', onBetCancelled);
+      socket.off('jetx_cashout_done', onCashoutDone);
+      socket.off('jetx_cashout_success', onCashoutSuccess);
+      socket.off('jetx_error', onError);
+    };
+  }, [socket, currentUser?.id]);
+
+  const handleSlotAction = (idx) => {
+    const slot = slots[idx];
     setErrMsg('');
-    setWinToast('');
     setEditingSlot(null);
 
-    const totalCost = indicesToBet.reduce((sum, idx) => sum + slotsRef.current[idx].bet, 0);
-    if (balance < totalCost) {
-      setErrMsg(`Insufficient balance! Need ${totalCost.toFixed(2)} ৳.`);
+    if (phase === 'waiting') {
+      if (slot.placed) {
+        socket?.emit('jetx_cancel_bet', { userId: currentUser.id, slot: idx });
+      } else {
+        if (balance < slot.bet) {
+          setErrMsg('Insufficient balance! Please deposit.');
+          return;
+        }
+        sound.playClick();
+        socket?.emit('jetx_place_bet', {
+          userId: currentUser.id,
+          slot: idx,
+          amount: slot.bet,
+          autoCashout: slot.autoCollect ? slot.collectTarget : null
+        });
+      }
       return;
     }
 
-    try {
-      const started = [];
-      let latestBalance = balance;
-      for (const idx of indicesToBet) {
-        const res = await apiFetch('/api/casino/jetx/start', {
-          method: 'POST',
-          body: JSON.stringify({ betAmount: slotsRef.current[idx].bet })
-        });
-        latestBalance = res.newBalance;
-        started.push({ idx, roundId: res.roundId, crashPoint: res.crashPoint });
+    if (phase === 'flying') {
+      if (slot.placed && !slot.cashedOut) {
+        socket?.emit('jetx_cashout', { userId: currentUser.id, slot: idx });
+      } else {
+        // Queue for next round (same as Aviator)
+        updateSlot(idx, { queued: !slot.queued });
       }
-
-      setBalance(latestBalance);
-      const minCrash = Math.min(...started.map(s => s.crashPoint));
-      flightCrashRef.current = minCrash;
-
-      setSlots(prev =>
-        prev.map((s, i) => {
-          const hit = started.find(x => x.idx === i);
-          if (hit) {
-            return { ...s, status: 'flying', roundId: hit.roundId, crashPoint: hit.crashPoint, cashedAt: null, winAmount: 0 };
-          }
-          return { ...s, status: 'idle', roundId: null, crashPoint: null, cashedAt: null, winAmount: 0 };
-        })
-      );
-
-      setMultiplier(1.0);
-      multRef.current = 1.0;
-      setPhase('flying');
-      sound.playClick();
-
-      const startTs = Date.now();
-      if (timerRef.current) clearInterval(timerRef.current);
-
-      timerRef.current = setInterval(() => {
-        const elapsed = (Date.now() - startTs) / 1000;
-        const nextM = +(Math.pow(Math.E, 0.145 * elapsed)).toFixed(2);
-
-        if (nextM >= flightCrashRef.current) {
-          clearInterval(timerRef.current);
-          setMultiplier(flightCrashRef.current);
-          setPhase('crashed');
-          setSlots(prev =>
-            prev.map(s => (s.status === 'flying' ? { ...s, status: 'crashed' } : s))
-          );
-          setHistory(h => [flightCrashRef.current, ...h].slice(0, 12));
-          if (onBalanceChange) onBalanceChange();
-        } else {
-          multRef.current = nextM;
-          setMultiplier(nextM);
-          slotsRef.current.forEach((s, idx) => {
-            if (s.status === 'flying' && s.autoCollect && nextM >= s.collectTarget) {
-              cashoutSlot(idx, nextM);
-            }
-          });
-        }
-      }, 60);
-    } catch (err) {
-      setErrMsg(err.message || 'Failed to launch JetX.');
+      return;
     }
+
+    // Crashed phase: toggle queue for next round
+    updateSlot(idx, { queued: !slot.queued });
   };
 
+  const visibleSlots = fourPanelMode ? slots : slots.slice(0, 2);
+  const totalWinPool = allBets.reduce((s, b) => s + (b.winAmount || 0), 0);
   const jetProgress = phase === 'flying' ? Math.min(1, (multiplier - 1) / 5) : phase === 'crashed' ? 0.9 : 0;
 
   return (
     <div className="max-w-md mx-auto pb-24 bg-[#12141c] text-white select-none min-h-screen">
-      {/* Top Browser/App Strip */}
+      {/* Top Strip */}
       <div className="flex items-center justify-between px-3 py-2 bg-[#0b0d12]">
         <button
-          onClick={() => {
-            if (timerRef.current) clearInterval(timerRef.current);
-            onLeave();
-          }}
+          onClick={onLeave}
           className="flex items-center gap-1 text-slate-300 hover:text-white text-xs font-bold cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" /> Back
@@ -177,7 +226,7 @@ export default function JetXView({ currentUser, onLeave, onBalanceChange, onOpen
         </div>
       </div>
 
-      {/* Sky Canvas (Sunset Purple-Pink when Flying, Dark Dusk when Idle/Crashed) */}
+      {/* Sky Canvas (Sunset Purple-Pink when Flying, Dark Dusk when Waiting/Crashed) */}
       <div
         className={`relative h-64 overflow-hidden flex flex-col justify-between transition-colors duration-700 ${
           phase === 'flying'
@@ -225,9 +274,9 @@ export default function JetXView({ currentUser, onLeave, onBalanceChange, onOpen
           </span>
         </div>
 
-        {/* Parachuters + Airport Silhouette */}
+        {/* Parachuters when Flying */}
         {phase === 'flying' && (
-          <div className="absolute left-6 top-20 opacity-35 pointer-events-none flex gap-3 text-xl">
+          <div className="absolute left-6 top-20 opacity-40 pointer-events-none flex gap-3 text-xl">
             <span className="animate-bounce">🪂</span>
             <span className="animate-pulse mt-3">🪂</span>
           </div>
@@ -245,7 +294,7 @@ export default function JetXView({ currentUser, onLeave, onBalanceChange, onOpen
                 : phase === 'crashed'
                 ? 'translate(-50%, -50%) rotate(15deg) scale(0.75)'
                 : 'translate(-50%, -50%) rotate(0deg) scale(0.95)',
-            opacity: phase === 'crashed' ? 0.25 : phase === 'idle' ? 0.35 : 1
+            opacity: phase === 'crashed' ? 0.25 : phase === 'waiting' ? 0.35 : 1
           }}
         >
           <svg viewBox="0 0 210 85" className="w-40 h-16 drop-shadow-[0_10px_20px_rgba(0,0,0,0.65)]">
@@ -264,13 +313,16 @@ export default function JetXView({ currentUser, onLeave, onBalanceChange, onOpen
           </svg>
         </div>
 
-        {/* Center Multiplier / Status */}
+        {/* Center Multiplier / Countdown */}
         <div className="relative z-20 flex-1 flex flex-col items-center justify-center pb-3">
-          {phase === 'idle' && (
+          {phase === 'waiting' && (
             <>
+              <div className="w-11 h-11 rounded-full border-2 border-white/80 flex items-center justify-center font-mono font-black text-lg mb-1 bg-black/35">
+                {waitTimeLeft}
+              </div>
               <h2 className="text-2xl font-black text-white drop-shadow">Place a bet</h2>
-              <span className="mt-2 px-3 py-0.5 rounded-full bg-black/50 border border-white/10 text-[11px] font-bold text-slate-300">
-                Ready for Takeoff
+              <span className="mt-1.5 px-3 py-0.5 rounded-full bg-black/50 border border-white/10 text-[11px] font-bold text-slate-300">
+                {allBets.length} Bets
               </span>
             </>
           )}
@@ -282,7 +334,7 @@ export default function JetXView({ currentUser, onLeave, onBalanceChange, onOpen
                 <span className="italic ml-1">x</span>
               </div>
               <span className="mt-1 px-3 py-0.5 rounded-full bg-black/45 border border-white/15 text-[11px] font-bold text-slate-200">
-                {slots.filter(s => s.status === 'flying' || s.status === 'cashed').length || 1} Active Bet
+                {allBets.length} Bets
               </span>
             </>
           )}
@@ -291,7 +343,7 @@ export default function JetXView({ currentUser, onLeave, onBalanceChange, onOpen
             <>
               <div className="text-xl font-black text-white drop-shadow">Flew Away!</div>
               <div className="text-5xl font-black tracking-tight text-[#f43f5e] drop-shadow-[0_4px_18px_rgba(0,0,0,0.85)]">
-                {multiplier.toFixed(2)}
+                {Number(crashPoint || multiplier).toFixed(2)}
                 <span className="italic ml-1">x</span>
               </div>
             </>
@@ -323,17 +375,17 @@ export default function JetXView({ currentUser, onLeave, onBalanceChange, onOpen
         </div>
       )}
 
-      {/* 2 or 4 Yellow Bet Buttons */}
+      {/* 2 or 4 Bet Buttons (Aviator Real-Time Mechanics) */}
       <div className="p-3 bg-[#151822] space-y-2.5">
         <div className="grid grid-cols-2 gap-2.5">
           {visibleSlots.map((slot, idx) => {
-            const isFlying = slot.status === 'flying';
-            const isCashed = slot.status === 'cashed';
+            const canCollect = phase === 'flying' && slot.placed && !slot.cashedOut;
+            const canCancel = phase === 'waiting' && slot.placed;
             return (
               <div key={slot.id} className="space-y-1.5">
-                {isFlying ? (
+                {canCollect ? (
                   <button
-                    onClick={() => cashoutSlot(idx, multRef.current)}
+                    onClick={() => handleSlotAction(idx)}
                     className="w-full py-3.5 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 text-slate-950 font-black shadow-lg flex flex-col items-center justify-center cursor-pointer active:scale-95 transition"
                   >
                     <span className="text-base font-mono font-black">
@@ -341,27 +393,44 @@ export default function JetXView({ currentUser, onLeave, onBalanceChange, onOpen
                     </span>
                     <span className="text-[11px] font-bold">Collect</span>
                   </button>
-                ) : isCashed ? (
-                  <div className="w-full py-3.5 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-black flex flex-col items-center justify-center">
-                    <span className="text-sm font-mono">+{slot.winAmount.toFixed(2)} ৳</span>
-                    <span className="text-[10px]">Cashed @ {slot.cashedAt?.toFixed(2)}x</span>
-                  </div>
-                ) : (
+                ) : canCancel ? (
                   <button
-                    onClick={() => startFlightWithSlots([idx])}
-                    disabled={phase === 'flying'}
-                    className="w-full py-3.5 rounded-2xl bg-[#fde047] hover:bg-[#fef08a] disabled:opacity-45 text-slate-950 font-black shadow-lg flex flex-col items-center justify-center cursor-pointer active:scale-95 transition"
+                    onClick={() => handleSlotAction(idx)}
+                    className="w-full py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-black shadow-lg flex flex-col items-center justify-center cursor-pointer active:scale-95 transition"
                   >
                     <span className="text-base font-mono font-black">{slot.bet.toFixed(2)} ৳</span>
-                    <span className="text-[11px] font-bold text-slate-800">Bet</span>
+                    <span className="text-[11px] font-bold">Cancel</span>
+                  </button>
+                ) : slot.cashedOut ? (
+                  <div className="w-full py-3.5 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-black flex flex-col items-center justify-center">
+                    <span className="text-sm font-mono">+{slot.winAmount.toFixed(2)} ৳</span>
+                    <span className="text-[10px]">Cashed @ {slot.cashoutMult?.toFixed(2)}x</span>
+                  </div>
+                ) : slot.queued ? (
+                  <button
+                    onClick={() => handleSlotAction(idx)}
+                    className="w-full py-3.5 rounded-2xl bg-amber-600/30 border border-amber-400 text-amber-200 font-black flex flex-col items-center justify-center cursor-pointer"
+                  >
+                    <span className="text-sm font-mono">{slot.bet.toFixed(2)} ৳</span>
+                    <span className="text-[10px]">Queued (Tap Cancel)</span>
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => handleSlotAction(idx)}
+                    className="w-full py-3.5 rounded-2xl bg-[#fde047] hover:bg-[#fef08a] text-slate-950 font-black shadow-lg flex flex-col items-center justify-center cursor-pointer active:scale-95 transition"
+                  >
+                    <span className="text-base font-mono font-black">{slot.bet.toFixed(2)} ৳</span>
+                    <span className="text-[11px] font-bold text-slate-800">
+                      {phase === 'waiting' ? 'Bet' : 'Bet (Next Round)'}
+                    </span>
                   </button>
                 )}
 
-                {/* Compact Amount / Auto Selector Toggle */}
+                {/* Edit Amount & Auto Cashout */}
                 <div className="flex items-center justify-between px-1">
                   <button
                     type="button"
-                    disabled={phase === 'flying'}
+                    disabled={slot.placed}
                     onClick={() => setEditingSlot(editingSlot === idx ? null : idx)}
                     className="text-[10px] text-slate-400 hover:text-yellow-300 font-bold cursor-pointer disabled:opacity-40"
                   >
@@ -371,6 +440,7 @@ export default function JetXView({ currentUser, onLeave, onBalanceChange, onOpen
                     <input
                       type="checkbox"
                       checked={slot.autoCollect}
+                      disabled={slot.placed}
                       onChange={e => updateSlot(idx, { autoCollect: e.target.checked })}
                       className="accent-yellow-400"
                     />
@@ -378,7 +448,7 @@ export default function JetXView({ currentUser, onLeave, onBalanceChange, onOpen
                   </label>
                 </div>
 
-                {editingSlot === idx && phase !== 'flying' && (
+                {editingSlot === idx && !slot.placed && (
                   <div className="p-2 rounded-xl bg-[#0e1118] border border-slate-700 space-y-1.5">
                     <div className="grid grid-cols-4 gap-1">
                       {[20, 50, 100, 500].map(v => (
@@ -412,20 +482,9 @@ export default function JetXView({ currentUser, onLeave, onBalanceChange, onOpen
             );
           })}
         </div>
-
-        {/* Bet All Active Panels Button */}
-        {phase !== 'flying' && (
-          <button
-            type="button"
-            onClick={() => startFlightWithSlots(visibleSlots.map((_, i) => i))}
-            className="w-full py-2 rounded-xl bg-[#1e2330] hover:bg-[#272d3d] border border-yellow-400/25 text-yellow-300 text-xs font-black cursor-pointer"
-          >
-            Bet All {visibleSlots.length} Panels ({visibleSlots.reduce((s, x) => s + x.bet, 0).toFixed(2)} ৳)
-          </button>
-        )}
       </div>
 
-      {/* Bottom Players / Rounds / Top Tabs & Table */}
+      {/* Bottom Players / Rounds / Top Tabs & Live Table */}
       <div className="px-3 pt-2 space-y-2.5">
         <div className="grid grid-cols-3 bg-[#1c202d] rounded-full p-1 text-xs font-bold">
           {['players', 'rounds', 'top'].map(t => (
@@ -444,11 +503,11 @@ export default function JetXView({ currentUser, onLeave, onBalanceChange, onOpen
         {/* Summary Card */}
         <div className="p-3 rounded-2xl bg-[#1a1e2a] border border-slate-800 flex items-center justify-between">
           <div>
-            <div className="text-sm font-black text-white">466 Bets</div>
-            <div className="text-[11px] text-slate-400">741 Players</div>
+            <div className="text-sm font-black text-white">{allBets.length} Bets</div>
+            <div className="text-[11px] text-slate-400">Live Round</div>
           </div>
           <div className="text-right">
-            <div className="text-sm font-mono font-black text-white">45,331.32 ৳</div>
+            <div className="text-sm font-mono font-black text-white">{totalWinPool.toFixed(2)} ৳</div>
             <div className="text-[11px] text-slate-400">Total win</div>
           </div>
         </div>
@@ -475,13 +534,18 @@ export default function JetXView({ currentUser, onLeave, onBalanceChange, onOpen
               ))}
             </div>
           ) : (
-            <div className="divide-y divide-slate-800/60">
-              {LIVE_PLAYERS.map((p, idx) => (
-                <div key={idx} className="grid grid-cols-4 py-2 px-1 items-center font-mono text-[11px]">
-                  <span className="text-slate-200 font-sans font-bold">{p.name}</span>
-                  <span className="text-slate-300">{p.bet.toFixed(2)} ৳</span>
-                  <span className="text-slate-300">{p.x.toFixed(2)}x</span>
-                  <span className="text-right text-emerald-400 font-bold">{p.win.toFixed(2)} ৳</span>
+            <div className="divide-y divide-slate-800/60 max-h-56 overflow-y-auto">
+              {(activeTab === 'top'
+                ? [...allBets].sort((a, b) => (b.winAmount || 0) - (a.winAmount || 0))
+                : allBets
+              ).slice(0, 15).map((p, idx) => (
+                <div key={p.id || idx} className="grid grid-cols-4 py-2 px-1 items-center font-mono text-[11px]">
+                  <span className="text-slate-200 font-sans font-bold truncate">{p.username}</span>
+                  <span className="text-slate-300">{Number(p.amount).toFixed(2)} ৳</span>
+                  <span className="text-slate-300">{p.cashoutMultiplier ? `${p.cashoutMultiplier}x` : '--'}</span>
+                  <span className={`text-right font-bold ${p.winAmount > 0 ? 'text-emerald-400' : 'text-slate-500'}`}>
+                    {p.winAmount > 0 ? `${p.winAmount.toFixed(2)} ৳` : '--'}
+                  </span>
                 </div>
               ))}
             </div>
