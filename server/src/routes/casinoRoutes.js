@@ -397,4 +397,92 @@ router.post('/jetx/cashout', authMiddleware, (req, res) => {
   }
 });
 
+// ==================== MONEY COMING SPIN ====================
+router.post('/money-coming/spin', authMiddleware, (req, res) => {
+  try {
+    const userId = req.user.id;
+    const betAmount = parseFloat(req.body.betAmount);
+    if (isNaN(betAmount) || betAmount < 1 || betAmount > 5000) {
+      return res.status(400).json({ error: 'Bet amount must be between 1 and 5000 BDT.' });
+    }
+
+    const settings = db.getSettings();
+    const st = settings.gameStatuses?.money_coming || 'on';
+    if (st === 'off') return res.status(403).json({ error: 'Money Coming is currently disabled by Admin.' });
+    if (st === 'maintenance') return res.status(403).json({ error: 'Money Coming is currently under maintenance.' });
+
+    const user = db.findUserById(userId);
+    if (!user) return res.status(404).json({ error: 'User not found.' });
+    if ((user.balance || 0) < betAmount) {
+      return res.status(400).json({ error: 'Insufficient wallet balance.' });
+    }
+
+    const winPct = parseFloat(settings.casinoRtp?.moneyComingWinPercent ?? 65);
+    const isWin = Math.random() * 100 < winPct * 0.62;
+    const NUM_SYMS = ['10', '5', '1', '0', '00'];
+    const BONUS_SYMS = ['NONE', '2x', '5x', '10x', 'RESPIN', 'WHEEL'];
+
+    let reels, bonusReel, baseWin = 0, wheelPrize = 0;
+    if (isWin) {
+      const r = Math.random();
+      if (r < 0.12 && betAmount >= 5) {
+        reels = ['10', '5', '5'];
+        bonusReel = 'WHEEL';
+        const wheelOptions = [50, 100, 150, 200, 300, 500];
+        wheelPrize = wheelOptions[Math.floor(Math.random() * wheelOptions.length)];
+        baseWin = wheelPrize;
+      } else if (r < 0.35) {
+        reels = ['10', '0', '0'];
+        bonusReel = Math.random() < 0.3 ? '2x' : 'NONE';
+        baseWin = betAmount * 4 * (bonusReel === '2x' ? 2 : 1);
+      } else {
+        reels = ['1', '5', '0'];
+        bonusReel = Math.random() < 0.25 ? '2x' : 'NONE';
+        baseWin = betAmount * 1.8 * (bonusReel === '2x' ? 2 : 1);
+      }
+    } else {
+      reels = [
+        NUM_SYMS[Math.floor(Math.random() * NUM_SYMS.length)],
+        NUM_SYMS[Math.floor(Math.random() * NUM_SYMS.length)],
+        NUM_SYMS[Math.floor(Math.random() * NUM_SYMS.length)]
+      ];
+      bonusReel = Math.random() < 0.3 ? 'NONE' : BONUS_SYMS[Math.floor(Math.random() * BONUS_SYMS.length)];
+    }
+
+    const totalWin = +baseWin.toFixed(2);
+    const newBalance = +((user.balance || 0) - betAmount + totalWin).toFixed(2);
+
+    const prevStats = user.casinoStats || {};
+    const mStats = prevStats.money_coming || { totalBet: 0, totalWon: 0 };
+    db.updateUser(userId, {
+      balance: newBalance,
+      casinoStats: {
+        ...prevStats,
+        money_coming: {
+          totalBet: +(mStats.totalBet + betAmount).toFixed(2),
+          totalWon: +(mStats.totalWon + totalWin).toFixed(2)
+        }
+      }
+    });
+
+    if (totalWin > 0) {
+      db.createTransaction({
+        id: uuidv4(),
+        userId,
+        type: 'casino_win',
+        amount: totalWin,
+        fee: 0,
+        status: 'approved',
+        note: `Money Coming Win (Bet: ${betAmount} BDT, Bonus: ${bonusReel})`,
+        createdAt: new Date().toISOString()
+      });
+    }
+
+    res.json({ success: true, reels, bonusReel, wheelPrize, totalWin, newBalance });
+  } catch (err) {
+    console.error('Money Coming Error:', err);
+    res.status(500).json({ error: 'Failed to spin Money Coming.' });
+  }
+});
+
 module.exports = router;

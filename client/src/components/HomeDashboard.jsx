@@ -17,7 +17,27 @@ const RECENT_WINNERS = [
   { name: 'Mehedi', game: 'Carrom 1v1', amount: 380 }
 ];
 
+const REAL_GAME_LOGOS = {
+  super_ace: '/games/super-ace.jpg',
+  crazy777: '/games/crazy777.jpg',
+  fortune_gems: '/games/fortune-gems.jpg',
+  jetx: '/games/jetx.jpg',
+  money_coming: '/games/money-coming.jpg'
+};
+
 function GameArtwork({ id }) {
+  if (REAL_GAME_LOGOS[id]) {
+    return (
+      <div className="relative h-28 w-full overflow-hidden rounded-t-2xl bg-[#0d1018]">
+        <img
+          src={REAL_GAME_LOGOS[id]}
+          alt={id}
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+        />
+      </div>
+    );
+  }
+
   if (id === 'aviator') {
     return (
       <div className="relative h-28 w-full overflow-hidden rounded-t-2xl bg-[#141416] flex items-center justify-center">
@@ -181,6 +201,7 @@ const GAME_CATALOG = [
   { id: 'super_ace', title: 'Super Ace', category: 'slots', provider: 'JiliAsia • RTP: 96.6%' },
   { id: 'crazy777', title: 'Crazy 777', category: 'slots', provider: 'JiliAsia • RTP: 96.8%' },
   { id: 'fortune_gems', title: 'Fortune Gems 500', category: 'slots', provider: 'JiliAsia • RTP: 97%' },
+  { id: 'money_coming', title: 'Money Coming', category: 'slots', provider: 'JiliAsia • RTP: 96.5%' },
   { id: 'ludo', title: 'Ludo Pro', category: 'board', provider: 'BD999 • 1v1 & 4P' },
   { id: 'chess', title: 'Chess Master', category: 'board', provider: 'BD999 • Strategy' },
   { id: 'carrom', title: 'Carrom Clash', category: 'board', provider: 'BD999 • Classic' }

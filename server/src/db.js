@@ -50,7 +50,8 @@ const defaultData = {
       aviator: true,
       crazy777: true,
       fortune_gems: true,
-      jetx: true
+      jetx: true,
+      money_coming: true
     },
     gameStatuses: {
       ludo: 'on',
@@ -60,14 +61,16 @@ const defaultData = {
       aviator: 'on',
       crazy777: 'on',
       fortune_gems: 'on',
-      jetx: 'on'
+      jetx: 'on',
+      money_coming: 'on'
     },
     casinoRtp: {
       superAceWinPercent: 65,
       aviatorWinPercent: 65,
       crazy777WinPercent: 65,
       fortuneGemsWinPercent: 65,
-      jetxWinPercent: 65
+      jetxWinPercent: 65,
+      moneyComingWinPercent: 65
     }
   }
 };

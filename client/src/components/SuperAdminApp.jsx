@@ -421,14 +421,14 @@ export default function SuperAdminApp({ onBack }) {
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:hidden gap-1.5 pb-2 text-xs font-bold border-b border-slate-800">
         {[
           { id: 'overview', label: 'Dashboard', icon: DollarSign },
-          { id: 'deposits', label: `Deposits (${stats?.pendingDepositsCount || 0})`, icon: DollarSign },
+          { id: 'deposits', label: `Recharge (${stats?.pendingDepositsCount || 0})`, icon: DollarSign },
           { id: 'withdrawals', label: `Withdrawals (${stats?.pendingWithdrawalsCount || 0})`, icon: DollarSign },
           { id: 'users', label: `Users (${users.length})`, icon: Users },
           { id: 'matches', label: 'Live Matches', icon: Swords },
           { id: 'complaints', label: `Disputes (${complaints.filter(c => c.status === 'pending').length})`, icon: HelpCircle },
           { id: 'tournaments', label: `Tournaments (${tournaments.length})`, icon: Trophy },
-          { id: 'fraud', label: 'Fraud Security', icon: ShieldCheck },
-          { id: 'settings', label: 'Settings', icon: Settings }
+          { id: 'fraud', label: 'Sub-Admins & Fraud', icon: ShieldCheck },
+          { id: 'settings', label: 'System Settings', icon: Settings }
         ].map(tab => {
           const Icon = tab.icon;
           const isSel = activeTab === tab.id;
@@ -436,8 +436,8 @@ export default function SuperAdminApp({ onBack }) {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`px-3 py-2.5 rounded-2xl flex items-center gap-1.5 transition whitespace-nowrap cursor-pointer ${
-                isSel ? 'bg-purple-600 text-white shadow-lg' : 'text-slate-400 hover:text-white bg-slate-900/60'
+              className={`px-3 py-2.5 rounded-xl flex items-center gap-1.5 transition whitespace-nowrap cursor-pointer ${
+                isSel ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30' : 'text-slate-400 hover:text-white bg-[#0d1321]'
               }`}
             >
               <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -447,60 +447,68 @@ export default function SuperAdminApp({ onBack }) {
         })}
       </div>
 
-      {/* Desktop Left Sidebar + Main Section Container */}
+      {/* Desktop Left Sidebar + Main Section Container (Matching Master Admin Reference) */}
       <div className="flex flex-col lg:flex-row gap-5 items-start">
-        <aside className="hidden lg:flex flex-col w-60 shrink-0 bg-slate-900 border border-slate-800 rounded-3xl p-3.5 space-y-4 sticky top-4 shadow-xl">
-          {[
-            {
-              group: 'Main',
-              items: [{ id: 'overview', label: 'Dashboard', icon: DollarSign }]
-            },
-            {
-              group: 'Finance',
-              items: [
-                { id: 'deposits', label: `Deposits (${stats?.pendingDepositsCount || 0})`, icon: DollarSign },
-                { id: 'withdrawals', label: `Withdrawals (${stats?.pendingWithdrawalsCount || 0})`, icon: DollarSign }
-              ]
-            },
-            {
-              group: 'Management',
-              items: [
-                { id: 'users', label: `Users (${users.length})`, icon: Users },
-                { id: 'matches', label: 'Live Matches', icon: Swords },
-                { id: 'complaints', label: `Disputes (${complaints.filter(c => c.status === 'pending').length})`, icon: HelpCircle },
-                { id: 'tournaments', label: `Tournaments (${tournaments.length})`, icon: Trophy },
-                { id: 'fraud', label: 'Fraud Security', icon: ShieldCheck }
-              ]
-            },
-            {
-              group: 'Configuration',
-              items: [{ id: 'settings', label: 'Platform Settings', icon: Settings }]
-            }
-          ].map(sec => (
-            <div key={sec.group} className="space-y-1">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 px-3 block">
-                {sec.group}
+        <aside className="hidden lg:flex flex-col w-64 shrink-0 bg-[#0d1321] border border-slate-800/90 rounded-3xl p-4 space-y-4 sticky top-4 shadow-2xl">
+          {/* Sidebar Brand Header */}
+          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-800">
+            <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center font-black text-white text-sm shadow-lg">
+              B
+            </div>
+            <div>
+              <div className="font-black text-white text-sm leading-none">BD999</div>
+              <span className="inline-block mt-1 px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 text-[9px] font-black uppercase">
+                MASTER ADMIN
               </span>
-              {sec.items.map(tab => {
-                const Icon = tab.icon;
-                const isSel = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`w-full px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-xs font-bold transition cursor-pointer ${
-                      isSel
-                        ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/25'
-                        : 'text-slate-400 hover:text-white hover:bg-slate-800/70'
-                    }`}
-                  >
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            {[
+              { id: 'overview', label: 'Dashboard', icon: DollarSign },
+              { id: 'deposits', label: 'Recharge Requests', badge: stats?.pendingDepositsCount || 0, icon: DollarSign },
+              { id: 'withdrawals', label: 'Withdrawal Requests', badge: stats?.pendingWithdrawalsCount || 0, badgeColor: 'bg-amber-500 text-slate-950', icon: DollarSign },
+              { id: 'users', label: `Users Management`, icon: Users },
+              { id: 'matches', label: 'Live Matches', icon: Swords },
+              { id: 'complaints', label: 'Disputes & Support', badge: complaints.filter(c => c.status === 'pending').length, icon: HelpCircle },
+              { id: 'tournaments', label: 'Tournaments', icon: Trophy },
+              { id: 'settings', label: 'Payment & Settings', icon: Settings },
+              { id: 'fraud', label: 'Sub-Admins & Fraud', icon: ShieldCheck }
+            ].map(tab => {
+              const Icon = tab.icon;
+              const isSel = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`w-full px-3.5 py-2.5 rounded-xl flex items-center justify-between text-xs font-bold transition cursor-pointer ${
+                    isSel
+                      ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30'
+                      : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5 truncate">
                     <Icon className="w-4 h-4 shrink-0" />
                     <span className="truncate">{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          ))}
+                  </span>
+                  {tab.badge > 0 && (
+                    <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${tab.badgeColor || 'bg-rose-500 text-white'}`}>
+                      {tab.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="pt-3 border-t border-slate-800 space-y-2">
+            <button
+              onClick={onBack}
+              className="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 text-amber-400" /> Open User App
+            </button>
+          </div>
         </aside>
 
         <div className="flex-1 min-w-0 w-full space-y-6">
@@ -1370,7 +1378,8 @@ export default function SuperAdminApp({ onBack }) {
                     { id: 'aviator', label: 'Aviator' },
                     { id: 'crazy777', label: 'Crazy 777' },
                     { id: 'fortune_gems', label: 'Fortune Gems 500' },
-                    { id: 'jetx', label: 'JetX' }
+                    { id: 'jetx', label: 'JetX' },
+                    { id: 'money_coming', label: 'Money Coming' }
                   ].map((g) => {
                     const currentStatus = settings.gameStatuses?.[g.id] || 'on';
                     return (

@@ -325,6 +325,25 @@ export default function GameLobby({
                 </div>
               </button>
             )}
+
+            {(gameStatuses?.money_coming || 'on') !== 'off' && (
+              <button
+                onClick={() => {
+                  if (!checkGameAvailability('money_coming')) return;
+                  if (!currentUser) return onOpenAuth('login');
+                  onLaunchInstantGame('money_coming');
+                }}
+                className="p-3 rounded-2xl bg-gradient-to-br from-[#4a0b06] to-slate-900 border border-emerald-500/40 hover:border-emerald-400 text-left flex items-center gap-2.5 transition cursor-pointer shadow-lg"
+              >
+                <span className="text-2xl">💵</span>
+                <div>
+                  <span className="text-xs font-black text-white block">Money Coming</span>
+                  <span className="text-[10px] text-emerald-300 font-medium">
+                    {gameStatuses?.money_coming === 'maintenance' ? 'MAINTENANCE' : 'Lucky Wheel'}
+                  </span>
+                </div>
+              </button>
+            )}
           </div>
         </div>
       )}

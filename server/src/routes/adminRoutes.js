@@ -337,7 +337,8 @@ router.put('/settings', (req, res) => {
         aviatorWinPercent: Math.min(98, Math.max(5, parseFloat(casinoRtp.aviatorWinPercent ?? 65))),
         crazy777WinPercent: Math.min(98, Math.max(5, parseFloat(casinoRtp.crazy777WinPercent ?? 65))),
         fortuneGemsWinPercent: Math.min(98, Math.max(5, parseFloat(casinoRtp.fortuneGemsWinPercent ?? 65))),
-        jetxWinPercent: Math.min(98, Math.max(5, parseFloat(casinoRtp.jetxWinPercent ?? 65)))
+        jetxWinPercent: Math.min(98, Math.max(5, parseFloat(casinoRtp.jetxWinPercent ?? 65))),
+        moneyComingWinPercent: Math.min(98, Math.max(5, parseFloat(casinoRtp.moneyComingWinPercent ?? 65)))
       };
     }
     if (announcement !== undefined) updates.announcement = announcement;

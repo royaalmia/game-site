@@ -15,6 +15,7 @@ import AviatorGameView from './components/games/AviatorGameView';
 import Crazy777View from './components/games/Crazy777View';
 import FortuneGemsView from './components/games/FortuneGemsView';
 import JetXView from './components/games/JetXView';
+import MoneyComingView from './components/games/MoneyComingView';
 import WalletModal from './components/WalletModal';
 import AuthModal from './components/AuthModal';
 import FriendsModal from './components/FriendsModal';
@@ -55,7 +56,8 @@ export default function App() {
     aviator: 'on',
     crazy777: 'on',
     fortune_gems: 'on',
-    jetx: 'on'
+    jetx: 'on',
+    money_coming: 'on'
   });
   const [currentUser, setCurrentUser] = useState(() => {
     try {
@@ -559,6 +561,16 @@ export default function App() {
           />
         )}
 
+        {/* 2g. Money Coming */}
+        {view === 'money_coming' && currentUser && (
+          <MoneyComingView
+            currentUser={currentUser}
+            onLeave={() => setView('main')}
+            onBalanceChange={refreshUser}
+            onOpenWallet={handleOpenWallet}
+          />
+        )}
+
         {/* 3. Main Mobile Views (Driven by Bottom Navigation) */}
         {view === 'main' && (
           <>
@@ -586,13 +598,14 @@ export default function App() {
                     handleOpenAuth('login');
                     return;
                   }
-                  if (['super_ace', 'aviator', 'crazy777', 'fortune_gems', 'jetx'].includes(gameId)) {
+                  if (['super_ace', 'aviator', 'crazy777', 'fortune_gems', 'jetx', 'money_coming'].includes(gameId)) {
                     const labels = {
                       super_ace: 'Loading SuperAce...',
                       aviator: 'Loading Aviator...',
                       crazy777: 'Loading Crazy 777...',
                       fortune_gems: 'Loading Fortune Gems 500...',
-                      jetx: 'Loading JetX...'
+                      jetx: 'Loading JetX...',
+                      money_coming: 'Loading Money Coming...'
                     };
                     launchViewWithLoader(gameId, labels[gameId] || 'Loading Game...');
                     return;
