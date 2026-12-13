@@ -1156,7 +1156,18 @@ export default function SuperAdminApp({ onBack }) {
       {/* MODULE: SETTINGS & CMS */}
       {activeTab === 'settings' && (
         <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl max-w-2xl">
-          <h2 className="text-sm font-bold text-white mb-4">Platform Settings & Cashier Numbers</h2>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-sm font-bold text-white">Platform Settings & Cashier Numbers</h2>
+            {settings && (
+              <button
+                type="button"
+                onClick={handleSaveSettings}
+                className="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer shadow-lg"
+              >
+                Save All Settings
+              </button>
+            )}
+          </div>
           {settings && (
             <form onSubmit={handleSaveSettings} className="space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-3">
@@ -1395,11 +1406,7 @@ export default function SuperAdminApp({ onBack }) {
                             <button
                               key={opt.val}
                               type="button"
-                              onClick={() => setSettings({
-                                ...settings,
-                                gameStatuses: { ...(settings.gameStatuses || {}), [g.id]: opt.val },
-                                gamesEnabled: { ...(settings.gamesEnabled || {}), [g.id]: opt.val === 'on' }
-                              })}
+                              onClick={() => quickUpdateGameStatus(g.id, opt.val)}
                               className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition cursor-pointer ${
                                 currentStatus === opt.val
                                   ? opt.cls
@@ -1606,7 +1613,7 @@ export default function SuperAdminApp({ onBack }) {
                       body: JSON.stringify({ banners: settings.banners || [] })
                     });
                     alert('Banners saved and published to live site!');
-                    fetchAll();
+                    fetchAllData();
                   } catch (err) {
                     alert(err.message || 'Failed to save banners');
                   }
