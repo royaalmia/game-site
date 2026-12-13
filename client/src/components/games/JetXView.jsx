@@ -213,30 +213,68 @@ export default function JetXView({ currentUser, onLeave, onBalanceChange, onOpen
           </div>
         </div>
 
-        {/* Supersonic Jet */}
+        {/* Trajectory Trail */}
+        <svg viewBox="0 0 360 210" className="absolute inset-0 w-full h-full pointer-events-none">
+          <defs>
+            <linearGradient id="jetxPathGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#38bdf8" stopOpacity="0" />
+              <stop offset="60%" stopColor="#facc15" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#f97316" stopOpacity="0.95" />
+            </linearGradient>
+          </defs>
+          {phase === 'flying' && (
+            <path
+              d={`M 24 185 Q 140 165 ${90 + jetProgress * 210} ${150 - jetProgress * 105}`}
+              fill="none"
+              stroke="url(#jetxPathGrad)"
+              strokeWidth="4"
+              strokeDasharray="6 4"
+              strokeLinecap="round"
+            />
+          )}
+        </svg>
+
+        {/* Bright Supersonic JetX Plane (Clearly Visible) */}
         <div
-          className="absolute right-8 top-10 z-10 transition-all duration-150"
+          className="absolute z-10 transition-all duration-100"
           style={{
+            left: phase === 'flying' ? `${18 + jetProgress * 56}%` : phase === 'crashed' ? '72%' : '18%',
+            top: phase === 'flying' ? `${64 - jetProgress * 46}%` : phase === 'crashed' ? '22%' : '58%',
             transform:
               phase === 'flying'
-                ? `translate(${-25 + jetProgress * 22}px, ${15 - jetProgress * 18}px) rotate(-18deg) scale(1.05)`
+                ? 'translate(-50%, -50%) rotate(-18deg) scale(1.12)'
                 : phase === 'crashed'
-                ? 'translate(0px, -10px) rotate(15deg) scale(0.75)'
-                : 'translate(-40px, 30px) rotate(-14deg)'
+                ? 'translate(-50%, -50%) rotate(22deg) scale(0.85)'
+                : 'translate(-50%, -50%) rotate(-10deg) scale(1.0)'
           }}
         >
           {phase === 'crashed' ? (
-            <div className="text-4xl animate-ping">💥</div>
+            <div className="text-5xl animate-ping">💥</div>
           ) : (
-            <svg viewBox="0 0 180 75" className="w-28 h-12 drop-shadow-[0_6px_16px_rgba(250,204,21,0.35)]">
-              {phase === 'flying' && (
-                <ellipse cx="22" cy="46" rx="20" ry="5" fill="#e2e8f0" opacity="0.85" />
-              )}
-              <polygon points="32,42 20,20 44,40" fill="#eab308" />
-              <polygon points="34,46 146,28 172,34 140,46" fill="#e2e8f0" />
-              <polygon points="126,31 172,34 146,41 118,41" fill="#facc15" />
-              <polygon points="44,42 132,30 138,35 50,46" fill="#facc15" />
-              <polygon points="104,32 132,29 124,36 98,37" fill="#0f172a" />
+            <svg viewBox="0 0 200 85" className="w-36 h-16 drop-shadow-[0_0_18px_rgba(250,204,21,0.75)]">
+              {/* Thruster Flame */}
+              <ellipse
+                cx={phase === 'flying' ? '22' : '30'}
+                cy="48"
+                rx={phase === 'flying' ? '24' : '12'}
+                ry={phase === 'flying' ? '7' : '4'}
+                fill="#f97316"
+                opacity="0.95"
+              />
+              <ellipse cx="32" cy="48" rx="14" ry="4" fill="#fef08a" />
+              {/* Tail Fin */}
+              <polygon points="40,44 26,18 56,42" fill="#facc15" stroke="#fef08a" strokeWidth="1" />
+              {/* Lower Wing */}
+              <polygon points="74,50 112,68 134,50" fill="#ca8a04" />
+              {/* Main White-Silver Fuselage */}
+              <polygon points="40,48 166,28 194,36 154,50" fill="#ffffff" stroke="#e2e8f0" strokeWidth="1" />
+              {/* Bright Yellow Nose & Stripe */}
+              <polygon points="140,32 194,36 164,45 134,44" fill="#facc15" />
+              <polygon points="52,44 150,31 156,36 58,48" fill="#facc15" />
+              {/* Glowing Cyan Cockpit */}
+              <polygon points="116,33 148,29 140,38 110,39" fill="#38bdf8" stroke="#0f172a" strokeWidth="1.5" />
+              {/* Upper Wing */}
+              <polygon points="82,42 104,22 132,39" fill="#fde047" />
             </svg>
           )}
         </div>

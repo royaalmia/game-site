@@ -38,6 +38,17 @@ export default function App() {
   const [announcement, setAnnouncement] = useState('');
   const [dailyWheelOpen, setDailyWheelOpen] = useState(false);
   const [dailyWheelDismissed, setDailyWheelDismissed] = useState(false);
+  const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
+
+  const requestExitGame = () => setExitConfirmOpen(true);
+  const confirmExitGame = () => {
+    setExitConfirmOpen(false);
+    if (view === 'game') {
+      handleLeaveGame();
+    } else {
+      setView('main');
+    }
+  };
 
   useEffect(() => {
     const t = setTimeout(() => setSiteLoading(false), 750);
@@ -490,7 +501,7 @@ export default function App() {
                 gameState={gameState}
                 currentUser={currentUser}
                 socket={socket}
-                onLeave={handleLeaveGame}
+                onLeave={requestExitGame}
               />
             )}
             {currentMatch.gameType === 'chess' && (
@@ -499,7 +510,7 @@ export default function App() {
                 gameState={gameState}
                 currentUser={currentUser}
                 socket={socket}
-                onLeave={handleLeaveGame}
+                onLeave={requestExitGame}
               />
             )}
             {currentMatch.gameType === 'carrom' && (
@@ -508,7 +519,7 @@ export default function App() {
                 gameState={gameState}
                 currentUser={currentUser}
                 socket={socket}
-                onLeave={handleLeaveGame}
+                onLeave={requestExitGame}
               />
             )}
           </>
@@ -518,7 +529,7 @@ export default function App() {
         {view === 'practice' && (
           <PracticeModeView
             currentUser={currentUser}
-            onLeave={() => setView('main')}
+            onLeave={requestExitGame}
           />
         )}
 
@@ -526,7 +537,7 @@ export default function App() {
         {view === 'super_ace' && currentUser && (
           <SuperAceView
             currentUser={currentUser}
-            onLeave={() => setView('main')}
+            onLeave={requestExitGame}
             onBalanceChange={refreshUser}
             onOpenWallet={handleOpenWallet}
           />
@@ -537,7 +548,7 @@ export default function App() {
           <AviatorGameView
             currentUser={currentUser}
             socket={socket}
-            onLeave={() => setView('main')}
+            onLeave={requestExitGame}
             onBalanceChange={refreshUser}
             onOpenWallet={handleOpenWallet}
           />
@@ -547,7 +558,7 @@ export default function App() {
         {view === 'crazy777' && currentUser && (
           <Crazy777View
             currentUser={currentUser}
-            onLeave={() => setView('main')}
+            onLeave={requestExitGame}
             onBalanceChange={refreshUser}
             onOpenWallet={handleOpenWallet}
           />
@@ -557,7 +568,7 @@ export default function App() {
         {view === 'fortune_gems' && currentUser && (
           <FortuneGemsView
             currentUser={currentUser}
-            onLeave={() => setView('main')}
+            onLeave={requestExitGame}
             onBalanceChange={refreshUser}
             onOpenWallet={handleOpenWallet}
           />
@@ -567,7 +578,7 @@ export default function App() {
         {view === 'jetx' && currentUser && (
           <JetXView
             currentUser={currentUser}
-            onLeave={() => setView('main')}
+            onLeave={requestExitGame}
             onBalanceChange={refreshUser}
             onOpenWallet={handleOpenWallet}
           />
@@ -577,7 +588,7 @@ export default function App() {
         {view === 'money_coming' && currentUser && (
           <MoneyComingView
             currentUser={currentUser}
-            onLeave={() => setView('main')}
+            onLeave={requestExitGame}
             onBalanceChange={refreshUser}
             onOpenWallet={handleOpenWallet}
           />
@@ -816,6 +827,37 @@ export default function App() {
         }}
         onClaimed={refreshUser}
       />
+
+      {/* Global Game Exit Confirmation Modal (Top: No, Continue | Bottom: Yes) */}
+      {exitConfirmOpen && (
+        <div className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+          <div className="w-full max-w-xs rounded-3xl bg-slate-900 border border-slate-700 p-6 text-center shadow-2xl space-y-4">
+            <div className="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center mx-auto text-2xl">
+              🚪
+            </div>
+            <div>
+              <h3 className="text-lg font-black text-white">Really want to exit?</h3>
+              <p className="text-xs text-slate-400 mt-1">
+                Do you want to leave this game and return to the lobby?
+              </p>
+            </div>
+            <div className="space-y-2.5 pt-1">
+              <button
+                onClick={() => setExitConfirmOpen(false)}
+                className="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-black text-sm shadow-lg cursor-pointer"
+              >
+                No, Continue
+              </button>
+              <button
+                onClick={confirmExitGame}
+                className="w-full py-3 rounded-2xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 font-black text-sm cursor-pointer"
+              >
+                Yes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

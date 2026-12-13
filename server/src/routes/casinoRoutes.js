@@ -131,7 +131,7 @@ router.post('/crazy777/spin', authMiddleware, (req, res) => {
     }
 
     const winPct = parseFloat(settings.casinoRtp?.crazy777WinPercent ?? 65);
-    const isWin = Math.random() * 100 < winPct * 0.62;
+    const isWin = Math.random() * 100 < (winPct / 4.5);
     const MAIN_SYMS = ['777_FIRE', '777_RED', '7_SINGLE', 'BAR_GREEN', 'BAR_BLUE'];
     const BONUS_SYMS = ['NONE', '2x', '5x', '10x', '$+', '$$+', 'RESPIN'];
 
@@ -177,13 +177,16 @@ router.post('/crazy777/spin', authMiddleware, (req, res) => {
       else if (bonusReel === '$+') finalMult += 1;
     }
 
-    const totalWin = +(betAmount * finalMult).toFixed(2);
+    const totalWin = +((betAmount * finalMult).toFixed(2));
     const newBalance = +((user.balance || 0) - betAmount + totalWin).toFixed(2);
 
     const prevStats = user.casinoStats || {};
     const cStats = prevStats.crazy777 || { totalBet: 0, totalWon: 0 };
+    const netDelta = totalWin - betAmount;
     db.updateUser(userId, {
       balance: newBalance,
+      totalWon: netDelta > 0 ? +((user.totalWon || 0) + netDelta).toFixed(2) : (user.totalWon || 0),
+      totalLost: netDelta < 0 ? +((user.totalLost || 0) + Math.abs(netDelta)).toFixed(2) : (user.totalLost || 0),
       casinoStats: {
         ...prevStats,
         crazy777: {
@@ -234,7 +237,7 @@ router.post('/fortune-gems/spin', authMiddleware, (req, res) => {
     }
 
     const winPct = parseFloat(settings.casinoRtp?.fortuneGemsWinPercent ?? 65);
-    const isWin = Math.random() * 100 < winPct * 0.6;
+    const isWin = Math.random() * 100 < (winPct / 2.8);
     const SYMS = ['RUBY', 'SAPPHIRE', 'EMERALD', 'A', 'K', 'Q', 'J'];
     const MULTS = ['1x', '2x', '3x', '5x', '10x', 'ExNudge', '100x', '500x'];
 
@@ -268,8 +271,11 @@ router.post('/fortune-gems/spin', authMiddleware, (req, res) => {
 
     const prevStats = user.casinoStats || {};
     const fgStats = prevStats.fortune_gems || { totalBet: 0, totalWon: 0 };
+    const netDelta = totalWin - betAmount;
     db.updateUser(userId, {
       balance: newBalance,
+      totalWon: netDelta > 0 ? +((user.totalWon || 0) + netDelta).toFixed(2) : (user.totalWon || 0),
+      totalLost: netDelta < 0 ? +((user.totalLost || 0) + Math.abs(netDelta)).toFixed(2) : (user.totalLost || 0),
       casinoStats: {
         ...prevStats,
         fortune_gems: {
@@ -419,7 +425,7 @@ router.post('/money-coming/spin', authMiddleware, (req, res) => {
     }
 
     const winPct = parseFloat(settings.casinoRtp?.moneyComingWinPercent ?? 65);
-    const isWin = Math.random() * 100 < winPct * 0.62;
+    const isWin = Math.random() * 100 < (winPct / 3.5);
     const NUM_SYMS = ['10', '5', '1', '0', '00'];
     const BONUS_SYMS = ['NONE', '2x', '5x', '10x', 'RESPIN', 'WHEEL'];
 
@@ -455,8 +461,11 @@ router.post('/money-coming/spin', authMiddleware, (req, res) => {
 
     const prevStats = user.casinoStats || {};
     const mStats = prevStats.money_coming || { totalBet: 0, totalWon: 0 };
+    const netDelta = totalWin - betAmount;
     db.updateUser(userId, {
       balance: newBalance,
+      totalWon: netDelta > 0 ? +((user.totalWon || 0) + netDelta).toFixed(2) : (user.totalWon || 0),
+      totalLost: netDelta < 0 ? +((user.totalLost || 0) + Math.abs(netDelta)).toFixed(2) : (user.totalLost || 0),
       casinoStats: {
         ...prevStats,
         money_coming: {

@@ -411,7 +411,7 @@ export default function SuperAdminApp({ onBack }) {
       </div>
 
       {msg && (
-        <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold flex items-center gap-2">
+        <div className="fixed top-4 right-4 z-[90] px-4 py-3 rounded-2xl bg-emerald-500 text-slate-950 font-black text-xs flex items-center gap-2 shadow-[0_10px_30px_rgba(16,185,129,0.45)] border border-emerald-300 animate-bounce">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{msg}</span>
         </div>
@@ -1613,7 +1613,8 @@ export default function SuperAdminApp({ onBack }) {
                       method: 'PUT',
                       body: JSON.stringify({ banners: settings.banners || [] })
                     });
-                    alert('Banners saved and published to live site!');
+                    setMsg('Banners saved successfully and live on site!');
+                    setTimeout(() => setMsg(''), 3500);
                     fetchAllData();
                   } catch (err) {
                     alert(err.message || 'Failed to save banners');
