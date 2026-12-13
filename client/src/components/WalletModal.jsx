@@ -46,17 +46,22 @@ export default function WalletModal({
   const [summary, setSummary] = useState(null);
   const [copiedNumber, setCopiedNumber] = useState(false);
 
+  // Available verified profile numbers (Primary + optional Alternative)
+  const availableNumbers = Array.from(
+    new Set([user?.phone, user?.altPhone].map(n => (n || '').trim()).filter(Boolean))
+  );
+
   // Deposit Form (2-step: 'select' | 'checkout')
   const [depositStep, setDepositStep] = useState('select');
   const [depositMethod, setDepositMethod] = useState('bKash');
   const [depositAmount, setDepositAmount] = useState(defaultAmount ? String(defaultAmount) : '500');
-  const [senderNumber, setSenderNumber] = useState('');
+  const [senderNumber, setSenderNumber] = useState(availableNumbers[0] || '');
   const [trxId, setTrxId] = useState('');
 
   // Withdraw Form
   const [withdrawMethod, setWithdrawMethod] = useState(user?.withdrawMethod || 'bKash');
   const [withdrawAmount, setWithdrawAmount] = useState('100');
-  const [withdrawAccount, setWithdrawAccount] = useState(user?.withdrawNumber || '');
+  const [withdrawAccount, setWithdrawAccount] = useState(availableNumbers[0] || '');
 
   // Thank You Popup State ('deposit' | 'withdraw' | null)
   const [thankYouPopup, setThankYouPopup] = useState(null);
@@ -80,7 +85,6 @@ export default function WalletModal({
       const data = await apiFetch('/api/wallet/summary');
       setSummary(data);
       if (data.withdrawMethod) setWithdrawMethod(data.withdrawMethod);
-      if (data.withdrawNumber) setWithdrawAccount(data.withdrawNumber);
     } catch (err) {
       console.error(err);
     }
@@ -93,10 +97,11 @@ export default function WalletModal({
       setDepositStep('select');
       setThankYouPopup(null);
       setWithdrawMethod(user?.withdrawMethod || 'bKash');
-      setWithdrawAccount(user?.withdrawNumber || '');
+      setSenderNumber(prev => (availableNumbers.includes(prev) ? prev : availableNumbers[0] || ''));
+      setWithdrawAccount(prev => (availableNumbers.includes(prev) ? prev : availableNumbers[0] || ''));
       fetchWalletSummary();
     }
-  }, [isOpen, asPage, initialTab, defaultAmount, user?.withdrawMethod, user?.withdrawNumber]);
+  }, [isOpen, asPage, initialTab, defaultAmount, user?.withdrawMethod, user?.phone, user?.altPhone]);
 
   if (!isOpen && !asPage) return null;
 
@@ -149,7 +154,7 @@ export default function WalletModal({
 
       setLastSubmittedAmount(numericAmount);
       setThankYouPopup('deposit');
-      setSenderNumber('');
+      setSenderNumber(availableNumbers[0] || '');
       setTrxId('');
       setDepositStep('select');
       sound.playWin();
@@ -416,19 +421,43 @@ export default function WalletModal({
                 </div>
               </div>
 
-              {/* Sender Mobile Number */}
+              {/* Sender Mobile Number (Locked to Registered / Profile Numbers) */}
               <div>
                 <label className="text-xs font-bold text-slate-800 block mb-1">
                   Your Sender Number
                 </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="01XXXXXXXXX"
-                  value={senderNumber}
-                  onChange={(e) => setSenderNumber(e.target.value)}
-                  className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 font-mono focus:outline-none focus:border-emerald-600"
-                />
+                {availableNumbers.length === 0 ? (
+                  <div className="w-full bg-rose-50 border border-rose-300 rounded-xl px-3.5 py-2.5 text-xs text-rose-700 font-bold">
+                    No phone number found. Please add your number in My Profile.
+                  </div>
+                ) : availableNumbers.length === 1 ? (
+                  <div className="w-full bg-slate-100 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 font-mono font-bold flex items-center justify-between">
+                    <span>{availableNumbers[0]}</span>
+                    <span className="text-[10px] font-sans font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
+                      Default
+                    </span>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2">
+                    {availableNumbers.map((num, idx) => (
+                      <button
+                        key={num}
+                        type="button"
+                        onClick={() => setSenderNumber(num)}
+                        className={`px-3 py-2.5 rounded-xl border-2 text-left transition cursor-pointer ${
+                          senderNumber === num
+                            ? 'border-emerald-600 bg-emerald-50 text-emerald-950'
+                            : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                        }`}
+                      >
+                        <span className="text-[10px] font-bold uppercase text-slate-500 block">
+                          {idx === 0 ? 'Primary' : 'Alternative'}
+                        </span>
+                        <span className="text-xs font-mono font-black">{num}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* TrxID Required Box */}
@@ -536,17 +565,41 @@ export default function WalletModal({
               </div>
 
               <div>
-                <label className="font-semibold text-slate-400 block mb-1">
+                <label className="font-semibold text-slate-400 block mb-1.5">
                   2. Your {withdrawMethod} Personal Number:
                 </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="01XXXXXXXXX"
-                  value={withdrawAccount}
-                  onChange={(e) => setWithdrawAccount(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 font-mono"
-                />
+                {availableNumbers.length === 0 ? (
+                  <div className="w-full bg-rose-500/15 border border-rose-500/40 rounded-xl px-3.5 py-2.5 text-xs text-rose-300 font-bold">
+                    No phone number found. Please add your number in My Profile.
+                  </div>
+                ) : availableNumbers.length === 1 ? (
+                  <div className="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white font-mono font-bold flex items-center justify-between">
+                    <span>{availableNumbers[0]}</span>
+                    <span className="text-[10px] font-sans font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                      Default
+                    </span>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2">
+                    {availableNumbers.map((num, idx) => (
+                      <button
+                        key={num}
+                        type="button"
+                        onClick={() => setWithdrawAccount(num)}
+                        className={`px-3 py-2.5 rounded-xl border text-left transition cursor-pointer ${
+                          withdrawAccount === num
+                            ? 'border-amber-400 bg-amber-500/15 text-white'
+                            : 'border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700'
+                        }`}
+                      >
+                        <span className="text-[10px] font-bold uppercase text-slate-400 block">
+                          {idx === 0 ? 'Primary' : 'Alternative'}
+                        </span>
+                        <span className="text-xs font-mono font-black">{num}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div>

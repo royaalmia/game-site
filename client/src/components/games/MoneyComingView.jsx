@@ -114,8 +114,10 @@ export default function MoneyComingView({ currentUser, onLeave, onBalanceChange,
       {/* Money Coming Golden Wheel Cabinet */}
       <div className="rounded-3xl bg-gradient-to-b from-[#6e120a] via-[#3f0905] to-[#1a0302] border-2 border-amber-400 shadow-2xl overflow-hidden">
         {/* Top Lucky Wheel */}
-        <div className="relative pt-4 pb-3 px-4 bg-gradient-to-b from-[#1e5c2b]/40 via-[#0e3618]/60 to-[#4a0b06] flex flex-col items-center">
-          <div className={`relative w-44 h-44 rounded-full border-4 border-yellow-300 shadow-[0_0_25px_rgba(250,204,21,0.5)] overflow-hidden transition-transform duration-1000 ${wheelSpinning ? 'rotate-[720deg]' : ''}`}>
+        <div className="relative pt-5 pb-3 px-4 bg-[radial-gradient(circle_at_top,#166534_0%,#062c16_45%,#4a0b06_100%)] flex flex-col items-center">
+          {/* Top Pointer Arrow */}
+          <div className="w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[16px] border-t-red-500 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] -mb-2 z-20" />
+          <div className={`relative w-44 h-44 rounded-full border-[5px] border-yellow-300 shadow-[0_0_28px_rgba(250,204,21,0.65)] overflow-hidden transition-transform duration-1000 ${wheelSpinning ? 'rotate-[720deg]' : ''}`}>
             <svg viewBox="0 0 100 100" className="w-full h-full">
               {WHEEL_SLICES.map((lbl, idx) => {
                 const startA = (idx * 45 - 90) * (Math.PI / 180);
@@ -169,21 +171,21 @@ export default function MoneyComingView({ currentUser, onLeave, onBalanceChange,
         </div>
 
         {/* Green Cylinder Reels + 4th Gold Bonus Reel */}
-        <div className="p-3 bg-[#240603]">
-          <div className="grid grid-cols-4 gap-2 p-2 rounded-2xl border-2 border-amber-400 bg-black/60">
+        <div className="p-3 bg-[radial-gradient(circle_at_center,#3b0905_0%,#190302_100%)]">
+          <div className="grid grid-cols-4 gap-1.5 p-2 rounded-2xl border-2 border-yellow-400 bg-gradient-to-b from-amber-700 via-yellow-500 to-amber-800 shadow-[0_8px_24px_rgba(0,0,0,0.8)]">
             {reels.map((num, idx) => (
               <div
                 key={idx}
-                className={`h-24 rounded-xl bg-gradient-to-b from-emerald-800 via-green-500 to-emerald-900 border-2 border-amber-300 flex items-center justify-center font-black text-3xl text-yellow-200 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] transition-all ${
-                  isSpinning ? 'blur-[2px] opacity-60' : 'opacity-100'
+                className={`h-24 rounded-xl bg-gradient-to-b from-[#064e3b] via-[#10b981] to-[#022c22] border-2 border-yellow-300 flex items-center justify-center font-black text-3xl text-yellow-200 shadow-[inset_0_10px_14px_rgba(0,0,0,0.45),inset_0_-10px_14px_rgba(0,0,0,0.45)] drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] transition-all ${
+                  isSpinning ? 'blur-[2px] opacity-60 scale-95' : 'opacity-100 scale-100'
                 }`}
               >
                 {num}
               </div>
             ))}
             <div
-              className={`h-24 rounded-xl bg-gradient-to-b from-amber-200 via-yellow-400 to-amber-600 border-2 border-yellow-100 flex items-center justify-center font-black text-sm text-slate-950 transition-all ${
-                isSpinning ? 'blur-[2px] opacity-60' : 'opacity-100'
+              className={`h-24 rounded-xl bg-gradient-to-b from-yellow-100 via-amber-400 to-amber-700 border-2 border-yellow-100 flex items-center justify-center font-black text-sm text-slate-950 shadow-[inset_0_8px_12px_rgba(120,53,15,0.3)] transition-all ${
+                isSpinning ? 'blur-[2px] opacity-60 scale-95' : 'opacity-100 scale-100'
               }`}
             >
               {bonusReel === 'NONE' ? '—' : bonusReel}

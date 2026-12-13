@@ -32,10 +32,17 @@ router.get('/me', authService.authMiddleware, (req, res) => {
 
 router.put('/profile', authService.authMiddleware, (req, res) => {
   try {
-    const { fullName, phone, dob, address, avatar, withdrawMethod, withdrawNumber } = req.body;
+    const { fullName, phone, altPhone, dob, address, avatar, withdrawMethod, withdrawNumber } = req.body;
     const updates = {};
     if (fullName !== undefined) updates.fullName = String(fullName).trim();
-    if (phone !== undefined) updates.phone = String(phone).trim();
+    if (phone !== undefined && !req.user.phone) updates.phone = String(phone).trim();
+    if (altPhone !== undefined) {
+      const cleanAlt = String(altPhone).trim();
+      if (cleanAlt && !/^01[3-9]\d{8}$/.test(cleanAlt)) {
+        return res.status(400).json({ error: 'Alternative number must be an 11-digit mobile number (e.g., 017XXXXXXXX).' });
+      }
+      updates.altPhone = cleanAlt;
+    }
     if (dob !== undefined) updates.dob = String(dob).trim();
     if (address !== undefined) updates.address = String(address).trim();
     if (avatar !== undefined) updates.avatar = avatar;

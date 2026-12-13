@@ -18,6 +18,9 @@ const RECENT_WINNERS = [
 ];
 
 const REAL_GAME_LOGOS = {
+  ludo: '/games/ludo.png',
+  chess: '/games/chess.jpg',
+  carrom: '/games/carrom.png',
   super_ace: '/games/super-ace.jpg',
   crazy777: '/games/crazy777.jpg',
   fortune_gems: '/games/fortune-gems.jpg',

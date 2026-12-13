@@ -14,25 +14,75 @@ const INITIAL_GRID = [
 
 function GemTile({ sym, isMult = false }) {
   if (isMult) {
+    const is500 = sym === '500x' || sym === '100x';
     return (
-      <div className="h-16 sm:h-20 rounded-xl bg-gradient-to-b from-amber-200 via-yellow-400 to-orange-600 border-2 border-yellow-100 flex items-center justify-center font-black text-slate-950 text-sm sm:text-base shadow-lg">
+      <div
+        className={`h-16 sm:h-20 rounded-xl border-2 flex items-center justify-center font-black text-sm sm:text-base shadow-[0_4px_12px_rgba(0,0,0,0.6),inset_0_2px_4px_rgba(255,255,255,0.75)] ${
+          is500
+            ? 'bg-gradient-to-b from-yellow-200 via-amber-400 to-red-600 border-yellow-100 text-red-950'
+            : 'bg-gradient-to-b from-amber-200 via-yellow-400 to-orange-600 border-yellow-100 text-slate-950'
+        }`}
+      >
         {sym}
       </div>
     );
   }
-  const gemMap = {
-    RUBY: { bg: 'from-rose-600 to-red-900 border-amber-400', icon: '♦', text: 'text-rose-200' },
-    SAPPHIRE: { bg: 'from-blue-500 to-indigo-900 border-amber-400', icon: '💎', text: 'text-cyan-200' },
-    EMERALD: { bg: 'from-emerald-500 to-green-900 border-amber-400', icon: '⬡', text: 'text-emerald-200' },
-    A: { bg: 'from-[#4a3b2a] to-[#2b2116] border-amber-600/60', icon: 'A', text: 'text-amber-200' },
-    K: { bg: 'from-[#4a3b2a] to-[#2b2116] border-amber-600/60', icon: 'K', text: 'text-amber-300' },
-    Q: { bg: 'from-[#4a3b2a] to-[#2b2116] border-amber-600/60', icon: 'Q', text: 'text-rose-300' },
-    J: { bg: 'from-[#4a3b2a] to-[#2b2116] border-amber-600/60', icon: 'J', text: 'text-cyan-300' }
-  }[sym] || { bg: 'from-slate-700 to-slate-900 border-slate-500', icon: sym, text: 'text-white' };
+
+  if (sym === 'RUBY') {
+    return (
+      <div className="h-16 sm:h-20 rounded-xl bg-gradient-to-b from-[#5e0b1a] via-[#36060f] to-[#1a0207] border-2 border-amber-400/80 flex items-center justify-center shadow-[inset_0_4px_10px_rgba(0,0,0,0.7)]">
+        <svg viewBox="0 0 60 60" className="w-11 h-11 drop-shadow-[0_3px_8px_rgba(244,63,94,0.85)]">
+          <polygon points="30,6 52,24 30,54 8,24" fill="#e11d48" stroke="#fda4af" strokeWidth="2" />
+          <polygon points="30,6 42,24 30,54 18,24" fill="#fb7185" opacity="0.65" />
+          <polygon points="18,24 42,24 30,12" fill="#ffe4e6" opacity="0.7" />
+        </svg>
+      </div>
+    );
+  }
+
+  if (sym === 'SAPPHIRE') {
+    return (
+      <div className="h-16 sm:h-20 rounded-xl bg-gradient-to-b from-[#0b2a5e] via-[#06183a] to-[#020a1a] border-2 border-amber-400/80 flex items-center justify-center shadow-[inset_0_4px_10px_rgba(0,0,0,0.7)]">
+        <svg viewBox="0 0 60 60" className="w-11 h-11 drop-shadow-[0_3px_8px_rgba(56,189,248,0.85)]">
+          <polygon points="18,10 42,10 54,24 30,52 6,24" fill="#0284c7" stroke="#7dd3fc" strokeWidth="2" />
+          <polygon points="18,10 42,10 40,24 20,24" fill="#bae6fd" opacity="0.75" />
+          <polygon points="20,24 40,24 30,52" fill="#38bdf8" opacity="0.7" />
+        </svg>
+      </div>
+    );
+  }
+
+  if (sym === 'EMERALD') {
+    return (
+      <div className="h-16 sm:h-20 rounded-xl bg-gradient-to-b from-[#064e3b] via-[#022c22] to-[#011812] border-2 border-amber-400/80 flex items-center justify-center shadow-[inset_0_4px_10px_rgba(0,0,0,0.7)]">
+        <svg viewBox="0 0 60 60" className="w-11 h-11 drop-shadow-[0_3px_8px_rgba(52,211,153,0.85)]">
+          <polygon points="20,8 40,8 50,20 50,40 40,52 20,52 10,40 10,20" fill="#059669" stroke="#6ee7b7" strokeWidth="2" />
+          <rect x="20" y="18" width="20" height="24" rx="2" fill="#34d399" opacity="0.6" />
+          <polygon points="20,18 40,18 35,24 25,24" fill="#d1fae5" opacity="0.8" />
+        </svg>
+      </div>
+    );
+  }
+
+  if (sym === 'WILD') {
+    return (
+      <div className="h-16 sm:h-20 rounded-xl bg-gradient-to-b from-amber-300 via-amber-500 to-amber-800 border-2 border-yellow-100 flex flex-col items-center justify-center shadow-[0_0_14px_rgba(250,204,21,0.85)]">
+        <span className="text-lg leading-none">🦅</span>
+        <span className="text-[10px] font-black text-red-900 tracking-wider">WILD</span>
+      </div>
+    );
+  }
+
+  const stoneColors = {
+    A: 'text-amber-300',
+    K: 'text-orange-300',
+    Q: 'text-rose-300',
+    J: 'text-cyan-300'
+  }[sym] || 'text-white';
 
   return (
-    <div className={`h-16 sm:h-20 rounded-xl bg-gradient-to-b ${gemMap.bg} border-2 flex items-center justify-center font-black text-2xl sm:text-3xl shadow-inner ${gemMap.text}`}>
-      {gemMap.icon}
+    <div className="h-16 sm:h-20 rounded-xl bg-gradient-to-b from-[#5a4228] via-[#3d2b18] to-[#23170b] border-2 border-amber-600/70 flex items-center justify-center font-black text-3xl shadow-[inset_0_2px_4px_rgba(255,215,128,0.25),0_4px_8px_rgba(0,0,0,0.6)]">
+      <span className={`${stoneColors} drop-shadow-[0_2px_3px_rgba(0,0,0,0.9)]`}>{sym}</span>
     </div>
   );
 }
@@ -135,9 +185,13 @@ export default function FortuneGemsView({ currentUser, onLeave, onBalanceChange,
       {/* Golden Temple Cabinet */}
       <div className="rounded-3xl bg-gradient-to-b from-[#7c4d1f] via-[#4a2b10] to-[#1e1005] border-2 border-amber-400/70 shadow-2xl overflow-hidden">
         {/* Temple Art Header */}
-        <div className="relative h-24 bg-gradient-to-b from-amber-400/30 via-orange-900/50 to-[#3d230d] flex flex-col items-center justify-end pb-2 border-b-2 border-amber-400/60">
-          <div className="text-[10px] font-bold text-amber-200/80 uppercase tracking-widest">Ancient Temple Multiplier</div>
-          <h2 className="text-2xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 via-amber-400 to-orange-500 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+        <div className="relative h-24 bg-[radial-gradient(circle_at_top,#b45309_0%,#451a03_65%,#290f02_100%)] flex flex-col items-center justify-center border-b-2 border-amber-400/70">
+          <div className="flex items-center gap-1.5 text-[10px] font-black text-amber-200 uppercase tracking-widest">
+            <span>🦅</span>
+            <span>Garuda Temple • 5 Lines</span>
+            <span>🦅</span>
+          </div>
+          <h2 className="text-2xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-yellow-100 via-amber-400 to-orange-600 drop-shadow-[0_3px_6px_rgba(0,0,0,0.95)]">
             FORTUNE GEMS 500
           </h2>
         </div>

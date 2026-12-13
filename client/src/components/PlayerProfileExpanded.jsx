@@ -35,6 +35,7 @@ export default function PlayerProfileExpanded({
   // My Profile fields
   const [fullName, setFullName] = useState(user?.fullName || user?.username || '');
   const [phone, setPhone] = useState(user?.phone || '');
+  const [altPhone, setAltPhone] = useState(user?.altPhone || '');
   const [dob, setDob] = useState(user?.dob || '');
   const [address, setAddress] = useState(user?.address || '');
   const [saving, setSaving] = useState(false);
@@ -48,9 +49,10 @@ export default function PlayerProfileExpanded({
   useEffect(() => {
     setFullName(user?.fullName || user?.username || '');
     setPhone(user?.phone || '');
+    setAltPhone(user?.altPhone || '');
     setDob(user?.dob || '');
     setAddress(user?.address || '');
-  }, [user?.fullName, user?.username, user?.phone, user?.dob, user?.address]);
+  }, [user?.fullName, user?.username, user?.phone, user?.altPhone, user?.dob, user?.address]);
 
   const fetchHistory = async () => {
     setLoading(true);
@@ -82,7 +84,7 @@ export default function PlayerProfileExpanded({
     try {
       await apiFetch('/api/auth/profile', {
         method: 'PUT',
-        body: JSON.stringify({ fullName, phone, dob, address })
+        body: JSON.stringify({ fullName, altPhone, dob, address })
       });
       setMsg('Profile details saved successfully!');
       if (onUserUpdate) onUserUpdate();
@@ -286,14 +288,26 @@ export default function PlayerProfileExpanded({
           </div>
 
           <div>
-            <label className="text-slate-400 font-semibold block mb-1">Phone Number</label>
+            <label className="text-slate-400 font-semibold block mb-1">Primary Phone Number (Default)</label>
             <input
               type="tel"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              disabled
+              className="w-full bg-slate-950/60 border border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-300 font-mono cursor-not-allowed"
+            />
+            <span className="text-[10px] text-slate-500 mt-0.5 block">Registered number used by default for Deposit & Withdraw.</span>
+          </div>
+
+          <div>
+            <label className="text-slate-400 font-semibold block mb-1">Alternative Number (Optional)</label>
+            <input
+              type="tel"
+              value={altPhone}
+              onChange={(e) => setAltPhone(e.target.value)}
               placeholder="01XXXXXXXXX"
               className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white font-mono focus:outline-none focus:border-amber-500"
             />
+            <span className="text-[10px] text-slate-500 mt-0.5 block">If added, you can choose between both numbers on Deposit & Withdraw.</span>
           </div>
 
           <div>

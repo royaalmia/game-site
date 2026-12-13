@@ -9,58 +9,90 @@ const BET_OPTIONS = [3, 5, 10, 20, 50, 100, 200, 500];
 function ReelSymbol({ type }) {
   if (type === '777_FIRE') {
     return (
-      <div className="flex items-center justify-center font-black text-2xl sm:text-3xl tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 via-orange-500 to-red-600 drop-shadow-[0_2px_6px_rgba(239,68,68,0.9)]">
-        777🔥
-      </div>
+      <svg viewBox="0 0 90 70" className="w-full h-16 drop-shadow-[0_4px_8px_rgba(239,68,68,0.85)]">
+        <defs>
+          <linearGradient id="fire777" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#fef08a" />
+            <stop offset="45%" stopColor="#f97316" />
+            <stop offset="100%" stopColor="#b91c1c" />
+          </linearGradient>
+        </defs>
+        <path d="M12,56 Q20,12 45,10 Q70,12 78,56 Q60,46 45,58 Q30,46 12,56 Z" fill="#dc2626" opacity="0.28" />
+        <text x="45" y="48" textAnchor="middle" fill="url(#fire777)" stroke="#7f1d1d" strokeWidth="2.5" fontSize="34" fontWeight="900" fontStyle="italic">
+          777
+        </text>
+      </svg>
     );
   }
   if (type === '777_RED') {
     return (
-      <div className="font-black text-2xl sm:text-3xl text-red-600 drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]">
-        777
-      </div>
+      <svg viewBox="0 0 90 70" className="w-full h-16 drop-shadow-[0_3px_5px_rgba(0,0,0,0.45)]">
+        <defs>
+          <linearGradient id="red777" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#fca5a5" />
+            <stop offset="40%" stopColor="#ef4444" />
+            <stop offset="100%" stopColor="#7f1d1d" />
+          </linearGradient>
+        </defs>
+        <text x="45" y="48" textAnchor="middle" fill="url(#red777)" stroke="#fde047" strokeWidth="1.5" fontSize="33" fontWeight="900" fontStyle="italic">
+          777
+        </text>
+      </svg>
     );
   }
   if (type === '7_SINGLE') {
     return (
-      <div className="font-black text-3xl sm:text-4xl text-amber-500 drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]">
-        7
-      </div>
+      <svg viewBox="0 0 80 70" className="w-full h-16 drop-shadow-[0_3px_5px_rgba(0,0,0,0.45)]">
+        <defs>
+          <linearGradient id="gold7" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#fef9c3" />
+            <stop offset="50%" stopColor="#f59e0b" />
+            <stop offset="100%" stopColor="#b45309" />
+          </linearGradient>
+        </defs>
+        <text x="40" y="52" textAnchor="middle" fill="url(#gold7)" stroke="#78350f" strokeWidth="2" fontSize="46" fontWeight="900" fontStyle="italic">
+          7
+        </text>
+      </svg>
     );
   }
   if (type === 'BAR_GREEN') {
     return (
-      <div className="px-2.5 py-1 rounded-md bg-emerald-600 border-2 border-emerald-300 text-white font-black text-sm tracking-widest shadow">
+      <div className="px-2.5 py-1.5 rounded-lg bg-gradient-to-b from-emerald-400 via-emerald-600 to-emerald-900 border-2 border-emerald-200 text-white font-black text-sm tracking-widest shadow-[0_4px_8px_rgba(0,0,0,0.45),inset_0_1px_2px_rgba(255,255,255,0.6)]">
         BAR
       </div>
     );
   }
   if (type === 'BAR_BLUE') {
     return (
-      <div className="px-2.5 py-1 rounded-md bg-blue-600 border-2 border-cyan-300 text-white font-black text-sm tracking-widest shadow">
+      <div className="px-2.5 py-1.5 rounded-lg bg-gradient-to-b from-sky-400 via-blue-600 to-indigo-900 border-2 border-cyan-200 text-white font-black text-sm tracking-widest shadow-[0_4px_8px_rgba(0,0,0,0.45),inset_0_1px_2px_rgba(255,255,255,0.6)]">
         BAR
       </div>
     );
   }
-  // Bonus reel symbols
   if (type === '10x' || type === '5x' || type === '2x') {
-    const bg = type === '10x' ? 'from-amber-400 to-orange-600' : type === '5x' ? 'from-cyan-400 to-blue-600' : 'from-lime-400 to-emerald-600';
+    const bg =
+      type === '10x'
+        ? 'from-yellow-300 via-orange-500 to-red-700 border-yellow-200'
+        : type === '5x'
+        ? 'from-cyan-300 via-blue-500 to-indigo-800 border-cyan-200'
+        : 'from-lime-300 via-emerald-500 to-green-800 border-lime-200';
     return (
-      <div className={`w-12 h-12 rounded-full bg-gradient-to-b ${bg} border-2 border-yellow-200 flex items-center justify-center font-black text-white text-base shadow-lg`}>
+      <div className={`w-12 h-12 rounded-full bg-gradient-to-b ${bg} border-2 flex items-center justify-center font-black text-white text-base shadow-[0_4px_12px_rgba(0,0,0,0.6),inset_0_2px_4px_rgba(255,255,255,0.7)]`}>
         {type}
       </div>
     );
   }
   if (type === '$$+' || type === '$+') {
     return (
-      <div className="w-12 h-12 rounded-full bg-gradient-to-b from-yellow-300 to-amber-600 border-2 border-white flex items-center justify-center font-black text-red-700 text-sm shadow-lg">
+      <div className="w-12 h-12 rounded-full bg-gradient-to-b from-yellow-200 via-amber-400 to-amber-700 border-2 border-yellow-100 flex items-center justify-center font-black text-red-800 text-sm shadow-[0_4px_12px_rgba(0,0,0,0.6),inset_0_2px_4px_rgba(255,255,255,0.8)]">
         {type}
       </div>
     );
   }
   if (type === 'RESPIN') {
     return (
-      <div className="px-2 py-1 rounded-lg bg-gradient-to-r from-purple-600 to-rose-600 border border-yellow-300 text-white font-black text-[10px] tracking-wider shadow">
+      <div className="px-2 py-1.5 rounded-lg bg-gradient-to-b from-fuchsia-500 via-purple-600 to-rose-700 border-2 border-yellow-300 text-white font-black text-[10px] tracking-wider shadow-[0_4px_10px_rgba(168,85,247,0.6)]">
         RESPIN
       </div>
     );
@@ -120,7 +152,7 @@ export default function Crazy777View({ currentUser, onLeave, onBalanceChange, on
       if (onBalanceChange) onBalanceChange();
 
       if (res.totalWin > 0) {
-        setBannerMsg(`🎉 BIG WIN! +${res.totalWin.toFixed(2)} BDT`);
+        setBannerMsg(`BIG WIN! +৳${res.totalWin.toFixed(2)}`);
         if (soundEnabled) sound.playWin();
         if (res.totalWin >= betAmount * 5) {
           try { confetti({ particleCount: 70, spread: 60 }); } catch {}
@@ -153,7 +185,7 @@ export default function Crazy777View({ currentUser, onLeave, onBalanceChange, on
         >
           <ArrowLeft className="w-4 h-4" /> Back
         </button>
-        <span className="text-xs font-black px-3 py-1 rounded-full bg-gradient-to-r from-red-700 to-amber-600 text-yellow-200 border border-yellow-400/50">
+        <span className="text-xs font-black px-3 py-1 rounded-full bg-gradient-to-r from-red-700 to-amber-600 text-yellow-200 border border-yellow-400/50 shadow">
           JILI • Crazy 777
         </span>
         <button
@@ -164,65 +196,74 @@ export default function Crazy777View({ currentUser, onLeave, onBalanceChange, on
         </button>
       </div>
 
-      {/* Crazy 777 Cabinet */}
-      <div className="rounded-3xl bg-gradient-to-b from-[#4a0414] via-[#2b030c] to-[#120206] border-2 border-amber-500/60 shadow-2xl overflow-hidden">
-        {/* Neon Marquee Header */}
-        <div className="bg-gradient-to-r from-red-900 via-orange-600 to-red-900 py-2 px-4 text-center border-b-2 border-yellow-400">
-          <h2 className="text-2xl font-black italic tracking-tight text-yellow-300 drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
-            Crazy 777
-          </h2>
+      {/* Vegas Crazy 777 Cabinet */}
+      <div className="rounded-3xl bg-gradient-to-b from-[#5a0618] via-[#2b030c] to-[#120206] border-2 border-amber-400/70 shadow-[0_20px_50px_rgba(0,0,0,0.9)] overflow-hidden">
+        {/* Neon Marquee Header with Bulb Dots */}
+        <div className="relative bg-gradient-to-r from-red-950 via-red-700 to-red-950 py-2.5 px-4 text-center border-b-2 border-yellow-400 shadow-inner">
+          <div className="flex items-center justify-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-yellow-300 animate-ping" />
+            <h2 className="text-2xl font-black italic tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-yellow-100 via-yellow-300 to-orange-500 drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
+              Crazy 777
+            </h2>
+            <span className="w-2 h-2 rounded-full bg-yellow-300 animate-ping" />
+          </div>
         </div>
 
         {/* Digital Paytable Board */}
-        <div className="p-3 bg-[#360512] border-b border-rose-800/60 grid grid-cols-2 gap-2 text-[11px] font-mono">
-          <div className="bg-black/50 rounded-xl p-2 border border-rose-700/50 space-y-1">
+        <div className="p-2.5 bg-[#360512] border-b border-rose-800/60 grid grid-cols-2 gap-2 text-[11px] font-mono">
+          <div className="bg-black/55 rounded-xl p-2 border border-amber-500/30 space-y-1">
             <div className="flex justify-between"><span className="text-orange-400 font-black">777🔥 ×3</span><span className="text-yellow-300 font-black">25x</span></div>
             <div className="flex justify-between"><span className="text-red-400 font-black">777 ×3</span><span className="text-yellow-300 font-black">10x</span></div>
             <div className="flex justify-between"><span className="text-emerald-400 font-black">BAR ×3</span><span className="text-yellow-300 font-black">4x</span></div>
           </div>
-          <div className="bg-black/50 rounded-xl p-2 border border-rose-700/50 space-y-1">
+          <div className="bg-black/55 rounded-xl p-2 border border-amber-500/30 space-y-1">
             <div className="flex justify-between text-amber-300 font-black"><span>Multiple</span><span>10x / 5x / 2x</span></div>
             <div className="flex justify-between text-yellow-400 font-black"><span>Bonus</span><span>$$+ / $+</span></div>
             <div className="flex justify-between text-purple-300 font-black"><span>Special</span><span>RESPIN</span></div>
           </div>
         </div>
 
-        {/* 3 Main Reels + 1 Bonus Reel */}
-        <div className="p-3 bg-[#1a0409]">
-          <div className="grid grid-cols-4 gap-2 bg-gradient-to-b from-slate-200 via-white to-slate-300 p-2 rounded-2xl border-4 border-amber-500 shadow-inner">
-            {reels.map((sym, idx) => (
+        {/* 3D Cylindrical Slot Drum */}
+        <div className="relative p-3 bg-[radial-gradient(circle_at_center,#430916_0%,#140207_100%)]">
+          {/* Payline Arrows */}
+          <div className="relative flex items-center">
+            <span className="text-yellow-400 font-black text-xs mr-1">▶</span>
+            <div className="flex-1 grid grid-cols-4 gap-1.5 bg-gradient-to-b from-amber-700 via-yellow-400 to-amber-800 p-1.5 rounded-2xl border-2 border-yellow-200/80 shadow-[0_8px_25px_rgba(0,0,0,0.8)]">
+              {reels.map((sym, idx) => (
+                <div
+                  key={idx}
+                  className={`relative h-24 rounded-xl bg-gradient-to-b from-slate-300 via-white to-slate-300 border border-slate-400 flex items-center justify-center shadow-[inset_0_10px_14px_rgba(0,0,0,0.28),inset_0_-10px_14px_rgba(0,0,0,0.28)] transition-all ${
+                    isSpinning ? 'blur-[2px] opacity-60 scale-95' : 'opacity-100 scale-100'
+                  }`}
+                >
+                  <ReelSymbol type={sym} />
+                </div>
+              ))}
+              {/* 4th Special Multiplier Reel */}
               <div
-                key={idx}
-                className={`h-24 rounded-xl bg-gradient-to-b from-slate-100 via-white to-slate-200 border border-slate-300 flex items-center justify-center shadow-inner transition-all ${
+                className={`relative h-24 rounded-xl bg-gradient-to-b from-amber-200 via-yellow-50 to-amber-300 border-2 border-amber-600 flex items-center justify-center shadow-[inset_0_10px_14px_rgba(120,53,15,0.25),inset_0_-10px_14px_rgba(120,53,15,0.25)] transition-all ${
                   isSpinning ? 'blur-[2px] opacity-60 scale-95' : 'opacity-100 scale-100'
                 }`}
               >
-                <ReelSymbol type={sym} />
+                <ReelSymbol type={bonusReel} />
               </div>
-            ))}
-            {/* 4th Special Multiplier Reel */}
-            <div
-              className={`h-24 rounded-xl bg-gradient-to-b from-amber-100 via-yellow-50 to-amber-200 border-2 border-amber-500 flex items-center justify-center shadow-inner transition-all ${
-                isSpinning ? 'blur-[2px] opacity-60 scale-95' : 'opacity-100 scale-100'
-              }`}
-            >
-              <ReelSymbol type={bonusReel} />
             </div>
+            <span className="text-yellow-400 font-black text-xs ml-1">◀</span>
           </div>
 
-          <div className="h-7 flex items-center justify-center mt-2">
+          <div className="h-7 flex items-center justify-center mt-2.5">
             {errorMsg ? (
               <span className="text-xs font-bold text-rose-400">{errorMsg}</span>
             ) : bannerMsg ? (
-              <span className="text-sm font-black text-yellow-300 animate-bounce">{bannerMsg}</span>
+              <span className="px-3 py-0.5 rounded-full bg-yellow-400/20 border border-yellow-400/60 text-sm font-black text-yellow-300 animate-bounce">{bannerMsg}</span>
             ) : (
-              <span className="text-xs font-bold text-amber-300">WIN: {lastWin.toFixed(2)} BDT</span>
+              <span className="text-xs font-bold text-amber-300">WIN: ৳{lastWin.toFixed(2)}</span>
             )}
           </div>
         </div>
 
         {/* Bottom Green JILI Control Deck */}
-        <div className="bg-[#111318] px-3 py-3 border-t border-slate-800 space-y-2.5">
+        <div className="bg-[#111318] px-3 py-3 border-t border-amber-500/30 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1 bg-slate-900 border border-slate-700 rounded-full px-2 py-1">
               <button
@@ -274,7 +315,7 @@ export default function Crazy777View({ currentUser, onLeave, onBalanceChange, on
             onClick={() => onOpenWallet && onOpenWallet({ tab: 'deposit' })}
             className="flex items-center justify-between pt-1.5 border-t border-slate-800 text-[11px] cursor-pointer"
           >
-            <span className="text-amber-300 font-bold">Balance: <strong className="text-white font-mono">{balance.toFixed(2)} BDT</strong></span>
+            <span className="text-amber-300 font-bold">Balance: <strong className="text-white font-mono">৳{balance.toFixed(2)}</strong></span>
             <span className="text-slate-400">{turboMode ? 'Turbo ON' : 'Press turbo spin'}</span>
           </div>
         </div>

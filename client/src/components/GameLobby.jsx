@@ -5,6 +5,12 @@ import {
   Gamepad2, Crown, Target, Coins
 } from 'lucide-react';
 
+const BOARD_LOGOS = {
+  ludo: '/games/ludo.png',
+  chess: '/games/chess.jpg',
+  carrom: '/games/carrom.png'
+};
+
 const GAMES = [
   {
     id: 'ludo',
@@ -371,7 +377,11 @@ export default function GameLobby({
                     : 'border-slate-800 bg-slate-900/60 text-slate-400 hover:border-slate-700'
                 }`}
               >
-                <IconComp className={`w-6 h-6 ${isSelected ? 'text-amber-400' : 'text-slate-400'}`} />
+                <img
+                  src={BOARD_LOGOS[g.id]}
+                  alt={g.name}
+                  className="w-10 h-10 rounded-xl object-cover shadow-md border border-white/10"
+                />
                 <span className="text-xs font-black truncate w-full">{g.name}</span>
                 <span className={`text-[9px] font-bold ${isMaint ? 'text-rose-400' : 'text-amber-400'}`}>
                   {isMaint ? 'MAINT.' : g.badge}

@@ -35,7 +35,13 @@ router.get('/summary', authMiddleware, (req, res) => {
 
 router.post('/deposit', authMiddleware, async (req, res) => {
   try {
-    const { method, senderNumber, amount, transactionId } = req.body;
+    const user = db.findUserById(req.user.id);
+    const allowedNumbers = [user?.phone, user?.altPhone].map(n => (n || '').trim()).filter(Boolean);
+    let { method, senderNumber, amount, transactionId } = req.body;
+    if (allowedNumbers.length > 0) {
+      const cleanSender = (senderNumber || '').trim();
+      senderNumber = allowedNumbers.includes(cleanSender) ? cleanSender : allowedNumbers[0];
+    }
     const trx = await wallet.requestDeposit(req.user.id, {
       method,
       senderNumber,
@@ -52,7 +58,13 @@ router.post('/withdraw', authMiddleware, async (req, res) => {
   try {
     const user = db.findUserById(req.user.id);
     const method = req.body.method || user?.withdrawMethod || 'bKash';
-    const accountNo = req.body.accountNo || user?.withdrawNumber;
+    const allowedNumbers = [user?.phone, user?.altPhone].map(n => (n || '').trim()).filter(Boolean);
+    let accountNo = (req.body.accountNo || '').trim();
+    if (allowedNumbers.length > 0) {
+      accountNo = allowedNumbers.includes(accountNo) ? accountNo : allowedNumbers[0];
+    } else if (!accountNo) {
+      accountNo = user?.withdrawNumber;
+    }
     const { amount } = req.body;
     const trx = await wallet.requestWithdrawal(req.user.id, {
       method,

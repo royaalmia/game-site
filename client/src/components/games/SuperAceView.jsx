@@ -405,16 +405,29 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
         </button>
       </div>
 
-      {/* Ornate JILI SuperAce Cabinet (Matching Screenshot) */}
-      <div className="relative rounded-3xl bg-[#0b1024] border-2 border-[#7c4a1d] shadow-[0_24px_60px_rgba(0,0,0,0.95)] overflow-hidden">
+      {/* Ornate JILI SuperAce Cabinet */}
+      <div className="relative rounded-3xl bg-[#0b1024] border-2 border-[#b7791f] shadow-[0_24px_60px_rgba(0,0,0,0.95)] overflow-hidden">
+        {/* Royal Navy Damask Top Backdrop */}
+        <div className="relative bg-[radial-gradient(circle_at_top,#1e2952_0%,#0b1024_80%)] px-3 pt-2.5 pb-1 flex items-center justify-between border-b border-amber-500/25">
+          <div className="flex items-center gap-1.5">
+            <span className="px-2 py-0.5 rounded bg-gradient-to-b from-amber-300 to-amber-600 text-slate-950 font-black text-[10px] tracking-widest shadow">
+              JILI
+            </span>
+            <span className="text-[10px] text-amber-200/80 font-bold">1024 WAYS</span>
+          </div>
+          <div className="px-2.5 py-0.5 rounded-full bg-gradient-to-b from-rose-500 via-red-600 to-rose-900 border border-yellow-300/80 text-[10px] font-black text-yellow-200 shadow-[0_0_12px_rgba(239,68,68,0.6)]">
+            BUY BONUS
+          </div>
+        </div>
+
         {/* Mahogany Top Header */}
-        <div className="relative bg-gradient-to-b from-[#6a2e11] via-[#4a1d08] to-[#2e1004] border-b-2 border-[#c98b2e] pt-3 pb-2 px-3 text-center">
+        <div className="relative bg-gradient-to-b from-[#6a2e11] via-[#4a1d08] to-[#2e1004] border-b-2 border-[#e0a442] pt-2.5 pb-2 px-3 text-center shadow-inner">
           {/* Vertical JILI Side Tab */}
-          <div className="absolute left-0 top-3 bg-gradient-to-b from-amber-300 via-amber-500 to-amber-700 text-slate-950 font-black text-[10px] tracking-widest px-1.5 py-2 rounded-r-lg shadow-lg border border-yellow-200/70 [writing-mode:vertical-rl]">
+          <div className="absolute left-0 top-2.5 bg-gradient-to-b from-amber-300 via-amber-500 to-amber-700 text-slate-950 font-black text-[10px] tracking-widest px-1.5 py-2 rounded-r-lg shadow-lg border border-yellow-200/70 [writing-mode:vertical-rl]">
             JILI
           </div>
 
-          <h2 className="text-2xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-white via-amber-100 to-amber-400 drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
+          <h2 className="text-2xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-white via-amber-100 to-amber-400 drop-shadow-[0_3px_6px_rgba(0,0,0,0.95)]">
             SuperAce
           </h2>
 
@@ -456,10 +469,13 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
         </div>
 
         {/* Teal-Emerald Felt 5x4 Reel Grid */}
-        <div className="bg-gradient-to-b from-[#0d565c] via-[#094348] to-[#062d31] p-2 sm:p-2.5 border-y border-[#1b7a82]/40">
+        <div className="relative bg-[radial-gradient(circle_at_center,#106b73_0%,#094348_55%,#042226_100%)] p-2 sm:p-2.5 border-y-2 border-[#d49b35]/60 shadow-[inset_0_8px_24px_rgba(0,0,0,0.7)]">
           <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
             {grid.map((column, colIdx) => (
-              <div key={colIdx} className="flex flex-col gap-1.5 sm:gap-2">
+              <div
+                key={colIdx}
+                className="flex flex-col gap-1.5 sm:gap-2 bg-black/15 p-0.5 rounded-xl border border-emerald-400/10"
+              >
                 {column.map((cell, rowIdx) => (
                   <PlayingCardTile
                     key={cell.id || `${colIdx}-${rowIdx}`}
@@ -473,7 +489,7 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
           </div>
 
           {/* WIN Readout Strip */}
-          <div className="mt-2.5 flex items-center justify-center gap-3 text-sm font-black">
+          <div className="mt-2.5 flex items-center justify-center gap-3 text-sm font-black bg-black/35 rounded-full py-1 px-4 w-fit mx-auto border border-amber-400/30">
             <span className="text-amber-400 tracking-wider">WIN</span>
             <span className="font-mono text-white text-base">{lastWin.toFixed(3)}</span>
           </div>
