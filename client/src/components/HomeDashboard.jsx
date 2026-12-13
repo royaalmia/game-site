@@ -31,11 +31,11 @@ const REAL_GAME_LOGOS = {
 function GameArtwork({ id }) {
   if (REAL_GAME_LOGOS[id]) {
     return (
-      <div className="relative h-28 w-full overflow-hidden rounded-t-2xl bg-[#0d1018]">
+      <div className="relative h-32 w-full overflow-hidden rounded-t-2xl bg-[#0b101b] flex items-center justify-center">
         <img
           src={REAL_GAME_LOGOS[id]}
           alt={id}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+          className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
         />
       </div>
     );

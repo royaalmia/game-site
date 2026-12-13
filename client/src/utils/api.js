@@ -3,8 +3,16 @@ import { io } from 'socket.io-client';
 // Production Live Backend URL (cPanel Persistent Server)
 const PROD_BACKEND = 'https://api.bd999.live';
 
-// Real API Base URL: VITE_API_URL if configured, otherwise production Render backend when deployed
-const API_BASE = import.meta.env.VITE_API_URL || (typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1' ? PROD_BACKEND : '');
+// Always force cPanel persistent backend on bd999.live so stale Render env vars never override it
+const isBd999Domain =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'bd999.live' || window.location.hostname.endsWith('.bd999.live'));
+const envUrl = import.meta.env.VITE_API_URL && !import.meta.env.VITE_API_URL.includes('onrender.com')
+  ? import.meta.env.VITE_API_URL
+  : '';
+const API_BASE = isBd999Domain
+  ? PROD_BACKEND
+  : envUrl || (typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1' ? PROD_BACKEND : '');
 
 export const getAuthToken = () => localStorage.getItem('ludu_token');
 export const setAuthToken = (token) => {

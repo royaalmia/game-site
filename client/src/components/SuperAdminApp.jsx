@@ -427,6 +427,7 @@ export default function SuperAdminApp({ onBack }) {
           { id: 'matches', label: 'Live Matches', icon: Swords },
           { id: 'complaints', label: `Disputes (${complaints.filter(c => c.status === 'pending').length})`, icon: HelpCircle },
           { id: 'tournaments', label: `Tournaments (${tournaments.length})`, icon: Trophy },
+          { id: 'banners', label: 'Banners', icon: Globe },
           { id: 'fraud', label: 'Sub-Admins & Fraud', icon: ShieldCheck },
           { id: 'settings', label: 'System Settings', icon: Settings }
         ].map(tab => {
@@ -1155,7 +1156,7 @@ export default function SuperAdminApp({ onBack }) {
 
       {/* MODULE: SETTINGS & CMS */}
       {activeTab === 'settings' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl max-w-2xl">
+        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl w-full">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-bold text-white">Platform Settings & Cashier Numbers</h2>
             {settings && (
