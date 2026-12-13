@@ -8,6 +8,7 @@ const router = express.Router();
 
 // Public game availability config (does not leak RTP percentages)
 router.get('/config', (req, res) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
   const settings = db.getSettings();
   res.json({
     gamesEnabled: settings.gamesEnabled || {
@@ -24,6 +25,8 @@ router.get('/config', (req, res) => {
       super_ace: 'on',
       aviator: 'on'
     },
+    announcement: settings.announcement || '',
+    commissionRate: settings.commissionRate ?? 0.05,
     minBet: 10,
     maxBet: settings.maxStake || 10000
   });

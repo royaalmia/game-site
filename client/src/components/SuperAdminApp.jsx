@@ -294,14 +294,41 @@ export default function SuperAdminApp({ onBack }) {
   const handleSaveSettings = async (e) => {
     e.preventDefault();
     try {
-      await apiFetch('/api/admin/settings', {
+      const res = await apiFetch('/api/admin/settings', {
         method: 'PUT',
         body: JSON.stringify(settings)
       });
-      setMsg('Platform settings saved successfully.');
-      addAuditLog('Settings Updated', 'Commission & Rules');
+      if (res?.settings) {
+        setSettings(res.settings);
+      }
+      setMsg('Platform settings saved and live on main site!');
+      addAuditLog('Settings Updated', 'Commission, Game Modes & Rules');
       fetchAllData();
-      setTimeout(() => setMsg(''), 3000);
+      setTimeout(() => setMsg(''), 3500);
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
+  const quickUpdateGameStatus = async (gameId, nextStatus) => {
+    if (!settings) return;
+    const updatedSettings = {
+      ...settings,
+      gameStatuses: { ...(settings.gameStatuses || {}), [gameId]: nextStatus },
+      gamesEnabled: { ...(settings.gamesEnabled || {}), [gameId]: nextStatus === 'on' }
+    };
+    setSettings(updatedSettings);
+    try {
+      const res = await apiFetch('/api/admin/settings', {
+        method: 'PUT',
+        body: JSON.stringify({
+          gameStatuses: updatedSettings.gameStatuses,
+          gamesEnabled: updatedSettings.gamesEnabled
+        })
+      });
+      if (res?.settings) setSettings(res.settings);
+      setMsg(`${gameId.toUpperCase()} set to ${nextStatus.toUpperCase()} (Live)!`);
+      setTimeout(() => setMsg(''), 2500);
     } catch (err) {
       alert(err.message);
     }
@@ -369,8 +396,8 @@ export default function SuperAdminApp({ onBack }) {
         </div>
       )}
 
-      {/* Navigation Tabs */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs font-bold border-b border-slate-800">
+      {/* Navigation Tabs (Mobile & Desktop Responsive) */}
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 pb-2 text-xs font-bold border-b border-slate-800">
         {[
           { id: 'overview', label: 'Overview', icon: DollarSign },
           { id: 'deposits', label: `Deposits (${stats?.pendingDepositsCount || 0})`, icon: DollarSign },
@@ -519,12 +546,146 @@ export default function SuperAdminApp({ onBack }) {
                           style={{ width: `${Math.min(100, Math.max(8, (g.count / maxGameCount) * 100))}%` }}
                         />
                       </div>
+                      {/* Instant Live Toggle */}
+                      <div className="flex items-center justify-end gap-1 pt-0.5">
+                        {['on', 'maintenance', 'off'].map(stOpt => (
+                          <button
+                            key={stOpt}
+                            type="button"
+                            onClick={() => quickUpdateGameStatus(g.id, stOpt)}
+                            className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase border cursor-pointer transition ${
+                              status === stOpt
+                                ? stOpt === 'on'
+                                  ? 'bg-emerald-500 text-slate-950 border-emerald-400'
+                                  : stOpt === 'maintenance'
+                                  ? 'bg-amber-500 text-slate-950 border-amber-400'
+                                  : 'bg-rose-500 text-white border-rose-400'
+                                : 'bg-slate-950 text-slate-500 border-slate-800 hover:text-white'
+                            }`}
+                          >
+                            {stOpt}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   );
                 })}
               </div>
             </div>
           </div>
+
+          {/* Detailed 7-Day Cashflow & Game Share Donut Row */}
+          {(() => {
+            const days = Array.from({ length: 7 }, (_, i) => {
+              const d = new Date();
+              d.setDate(d.getDate() - (6 - i));
+              const key = d.toISOString().slice(0, 10);
+              const label = d.toLocaleDateString('en-US', { weekday: 'short' });
+              const depAmt = deposits
+                .filter(x => x.status === 'approved' && (x.createdAt || '').startsWith(key))
+                .reduce((s, x) => s + (x.amount || 0), 0);
+              const wdAmt = withdrawals
+                .filter(x => x.status === 'approved' && (x.createdAt || '').startsWith(key))
+                .reduce((s, x) => s + (x.amount || 0), 0);
+              return { key, label, depAmt, wdAmt };
+            });
+            const maxDay = Math.max(100, ...days.map(d => Math.max(d.depAmt, d.wdAmt)));
+
+            const totalSessions = Math.max(1, Object.values(gameCounts).reduce((a, b) => a + b, 0));
+            const donutData = [
+              { label: 'Ludo', val: gameCounts.Ludo, color: '#f59e0b' },
+              { label: 'Chess', val: gameCounts.Chess, color: '#06b6d4' },
+              { label: 'Carrom', val: gameCounts.Carrom, color: '#10b981' },
+              { label: 'Super Ace', val: gameCounts['Super Ace'], color: '#facc15' },
+              { label: 'Aviator', val: gameCounts.Aviator, color: '#f43f5e' }
+            ];
+            let accPct = 0;
+            const radius = 42;
+            const circ = 2 * Math.PI * radius;
+
+            return (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {/* 7-Day Dual Bar Chart */}
+                <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-sm font-bold text-white">7-Day Deposits vs Withdrawals</h3>
+                    <div className="flex items-center gap-3 text-[10px] font-bold">
+                      <span className="flex items-center gap-1 text-emerald-400">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500" /> Deposits
+                      </span>
+                      <span className="flex items-center gap-1 text-rose-400">
+                        <span className="w-2 h-2 rounded-full bg-rose-500" /> Withdrawals
+                      </span>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-7 gap-2 h-40 items-end pt-4 border-b border-slate-800 pb-2">
+                    {days.map(day => (
+                      <div key={day.key} className="flex flex-col items-center h-full justify-end gap-1">
+                        <div className="flex items-end gap-1 h-28 w-full justify-center">
+                          <div
+                            title={`Deposits: ${day.depAmt} BDT`}
+                            className="w-2.5 sm:w-3 bg-emerald-500 rounded-t-md transition-all"
+                            style={{ height: `${Math.max(6, (day.depAmt / maxDay) * 100)}%` }}
+                          />
+                          <div
+                            title={`Withdrawals: ${day.wdAmt} BDT`}
+                            className="w-2.5 sm:w-3 bg-rose-500 rounded-t-md transition-all"
+                            style={{ height: `${Math.max(6, (day.wdAmt / maxDay) * 100)}%` }}
+                          />
+                        </div>
+                        <span className="text-[10px] text-slate-400 font-mono">{day.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Game Share Donut Chart */}
+                <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-sm font-bold text-white">Game Popularity Share</h3>
+                    <span className="text-[10px] text-slate-400 font-mono">{totalSessions} Total</span>
+                  </div>
+                  <div className="flex items-center gap-6">
+                    <svg viewBox="0 0 110 110" className="w-28 h-28 shrink-0 -rotate-90">
+                      <circle cx="55" cy="55" r={radius} fill="none" stroke="#1e293b" strokeWidth="14" />
+                      {donutData.map((seg) => {
+                        const pct = seg.val / totalSessions;
+                        const dash = pct * circ;
+                        const offset = -accPct * circ;
+                        accPct += pct;
+                        return (
+                          <circle
+                            key={seg.label}
+                            cx="55"
+                            cy="55"
+                            r={radius}
+                            fill="none"
+                            stroke={seg.color}
+                            strokeWidth="14"
+                            strokeDasharray={`${dash} ${circ - dash}`}
+                            strokeDashoffset={offset}
+                          />
+                        );
+                      })}
+                    </svg>
+                    <div className="flex-1 space-y-2 text-xs">
+                      {donutData.map(seg => (
+                        <div key={seg.label} className="flex items-center justify-between">
+                          <span className="flex items-center gap-2 text-slate-300 font-semibold">
+                            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: seg.color }} />
+                            {seg.label}
+                          </span>
+                          <span className="font-mono font-bold text-white">
+                            {((seg.val / totalSessions) * 100).toFixed(0)}%
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Audit Logs */}
           <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl">
@@ -920,32 +1081,66 @@ export default function SuperAdminApp({ onBack }) {
                 <div>
                   <h3 className="text-xs font-black text-white">Payment Method Logos (bKash / Nagad / Rocket)</h3>
                   <p className="text-[11px] text-slate-400 mt-0.5">
-                    Paste image/SVG logo URLs to display custom logos in Deposit & Withdraw. Leave blank for default brand icons.
+                    Upload an image file or paste a logo URL to display custom logos in Deposit &amp; Withdraw.
                   </p>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {['bKash', 'Nagad', 'Rocket'].map((method) => (
-                    <div key={method} className="space-y-1.5">
-                      <label className="text-slate-400 font-semibold flex items-center justify-between">
-                        <span>{method} Logo URL</span>
+                    <div key={method} className="space-y-2 p-3 rounded-xl bg-slate-900 border border-slate-800">
+                      <label className="text-slate-300 font-bold flex items-center justify-between">
+                        <span>{method} Logo</span>
                         {settings.paymentLogos?.[method] && (
                           <img
                             src={settings.paymentLogos[method]}
                             alt={method}
-                            className="w-5 h-5 rounded object-contain bg-white p-0.5"
+                            className="w-7 h-7 rounded-lg object-contain bg-white p-0.5 shadow"
                           />
                         )}
                       </label>
                       <input
-                        type="url"
-                        placeholder={`https://.../logo-${method.toLowerCase()}.png`}
+                        type="text"
+                        placeholder={`Logo URL or uploaded image`}
                         value={settings.paymentLogos?.[method] || ''}
                         onChange={(e) => setSettings({
                           ...settings,
                           paymentLogos: { ...(settings.paymentLogos || {}), [method]: e.target.value }
                         })}
-                        className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white text-[11px]"
+                        className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white text-[11px]"
                       />
+                      <div className="flex items-center gap-2">
+                        <label className="flex-1 py-1.5 px-2.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-indigo-300 font-bold text-[10px] text-center cursor-pointer">
+                          Upload Image
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              const reader = new FileReader();
+                              reader.onload = () => {
+                                setSettings(prev => ({
+                                  ...prev,
+                                  paymentLogos: { ...(prev.paymentLogos || {}), [method]: String(reader.result || '') }
+                                }));
+                              };
+                              reader.readAsDataURL(file);
+                            }}
+                          />
+                        </label>
+                        {settings.paymentLogos?.[method] && (
+                          <button
+                            type="button"
+                            onClick={() => setSettings({
+                              ...settings,
+                              paymentLogos: { ...(settings.paymentLogos || {}), [method]: '' }
+                            })}
+                            className="py-1.5 px-2.5 rounded-lg bg-rose-500/15 text-rose-400 text-[10px] font-bold cursor-pointer"
+                          >
+                            Clear
+                          </button>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>

@@ -114,22 +114,24 @@ function CardSvgArt({ symbol, isGold }) {
 
       {symbol === 'A' && (
         <>
-          <text x="10" y="21" fill={isGold ? '#451a03' : '#0f172a'} fontSize="15" fontWeight="900" fontFamily="serif">A</text>
+          <text x="10" y="20" fill={isGold ? '#451a03' : '#0f172a'} fontSize="14" fontWeight="900" fontFamily="serif">A</text>
+          <text x="10" y="31" fill={isGold ? '#451a03' : '#0f172a'} fontSize="10" fontWeight="900">♠</text>
           {/* Large Gold/Black Ace of Spades */}
           <path
             d="M40,26 C26,42 18,52 18,62 C18,71 25,76 32,76 C35,76 38,74 39,72 L35,84 L45,84 L41,72 C42,74 45,76 48,76 C55,76 62,71 62,62 C62,52 54,42 40,26 Z"
-            fill="#1e293b"
+            fill="#0f172a"
             stroke="#fbbf24"
             strokeWidth="2.5"
           />
-          <text x="40" y="62" textAnchor="middle" fill="#fde047" fontSize="11" fontWeight="900" fontFamily="serif">ACE</text>
-          <text x="70" y="96" textAnchor="end" fill={isGold ? '#451a03' : '#0f172a'} fontSize="15" fontWeight="900" fontFamily="serif">A</text>
+          <text x="40" y="62" textAnchor="middle" fill="#fde047" fontSize="10.5" fontWeight="900" fontFamily="serif">ACE</text>
+          <text x="70" y="96" textAnchor="end" fill={isGold ? '#451a03' : '#0f172a'} fontSize="14" fontWeight="900" fontFamily="serif">A</text>
         </>
       )}
 
       {symbol === 'K' && (
         <>
-          <text x="10" y="21" fill="#991b1b" fontSize="15" fontWeight="900" fontFamily="serif">K</text>
+          <text x="10" y="20" fill="#991b1b" fontSize="14" fontWeight="900" fontFamily="serif">K</text>
+          <text x="10" y="31" fill="#991b1b" fontSize="10" fontWeight="900">♥</text>
           {/* Royal King Portrait */}
           <rect x="20" y="24" width="40" height="58" rx="4" fill="#fef3c7" stroke="#b45309" strokeWidth="1.5" />
           <path d="M24,40 L28,28 L35,34 L40,26 L45,34 L52,28 L56,40 Z" fill="#f59e0b" stroke="#78350f" strokeWidth="1" />
@@ -137,33 +139,35 @@ function CardSvgArt({ symbol, isGold }) {
           <path d="M32,53 Q40,62 48,53" fill="#78350f" />
           <path d="M24,82 L28,60 L52,60 L56,82 Z" fill="#b91c1c" />
           <rect x="37" y="60" width="6" height="22" fill="#facc15" />
-          <text x="70" y="96" textAnchor="end" fill="#991b1b" fontSize="15" fontWeight="900" fontFamily="serif">K</text>
+          <text x="70" y="96" textAnchor="end" fill="#991b1b" fontSize="14" fontWeight="900" fontFamily="serif">K</text>
         </>
       )}
 
       {symbol === 'Q' && (
         <>
-          <text x="10" y="21" fill="#be123c" fontSize="15" fontWeight="900" fontFamily="serif">Q</text>
+          <text x="10" y="20" fill="#be123c" fontSize="14" fontWeight="900" fontFamily="serif">Q</text>
+          <text x="10" y="31" fill="#be123c" fontSize="10" fontWeight="900">♦</text>
           {/* Royal Queen Portrait */}
           <rect x="20" y="24" width="40" height="58" rx="4" fill="#ffe4e6" stroke="#be123c" strokeWidth="1.5" />
           <path d="M26,38 L30,27 L40,33 L50,27 L54,38 Z" fill="#fbbf24" stroke="#881337" strokeWidth="1" />
           <circle cx="40" cy="48" r="8.5" fill="#fed7aa" stroke="#9f1239" strokeWidth="1" />
           <path d="M25,82 L30,58 L50,58 L55,82 Z" fill="#e11d48" />
           <circle cx="40" cy="64" r="3" fill="#fef08a" />
-          <text x="70" y="96" textAnchor="end" fill="#be123c" fontSize="15" fontWeight="900" fontFamily="serif">Q</text>
+          <text x="70" y="96" textAnchor="end" fill="#be123c" fontSize="14" fontWeight="900" fontFamily="serif">Q</text>
         </>
       )}
 
       {symbol === 'J' && (
         <>
-          <text x="10" y="21" fill="#1d4ed8" fontSize="15" fontWeight="900" fontFamily="serif">J</text>
+          <text x="10" y="20" fill="#1d4ed8" fontSize="14" fontWeight="900" fontFamily="serif">J</text>
+          <text x="10" y="31" fill="#1d4ed8" fontSize="10" fontWeight="900">♣</text>
           {/* Royal Jack Portrait */}
           <rect x="20" y="24" width="40" height="58" rx="4" fill="#dbeafe" stroke="#1d4ed8" strokeWidth="1.5" />
           <path d="M25,38 Q40,24 55,38 Z" fill="#1e40af" />
           <circle cx="40" cy="48" r="8.5" fill="#fed7aa" stroke="#1e3a8a" strokeWidth="1" />
           <path d="M25,82 L29,58 L51,58 L55,82 Z" fill="#2563eb" />
           <path d="M36,58 L40,72 L44,58" fill="#fbbf24" />
-          <text x="70" y="96" textAnchor="end" fill="#1d4ed8" fontSize="15" fontWeight="900" fontFamily="serif">J</text>
+          <text x="70" y="96" textAnchor="end" fill="#1d4ed8" fontSize="14" fontWeight="900" fontFamily="serif">J</text>
         </>
       )}
 
@@ -217,17 +221,19 @@ function PlayingCardTile({ cell, isWinning, isSpinning }) {
 
   return (
     <div
-      className={`relative aspect-[3/4] w-full rounded-lg sm:rounded-xl select-none transition-all duration-200 overflow-hidden ${
+      className={`relative aspect-[3/4] w-full rounded-lg sm:rounded-xl select-none transition-all duration-200 overflow-hidden border ${
+        isGold ? 'border-yellow-300/90' : 'border-slate-300/60'
+      } ${
         isWinning
-          ? 'scale-105 ring-3 ring-yellow-300 brightness-115 z-20 shadow-[0_0_20px_rgba(250,204,21,0.95)]'
+          ? 'scale-105 ring-2 ring-yellow-300 brightness-115 z-20 shadow-[0_0_22px_rgba(250,204,21,0.95)]'
           : transformedFromGold
           ? 'animate-bounce z-20 shadow-[0_0_18px_rgba(250,204,21,0.9)]'
-          : 'shadow-[0_4px_10px_rgba(0,0,0,0.45)]'
-      } ${isSpinning ? 'opacity-65 scale-95 blur-[1px]' : 'opacity-100'}`}
+          : 'shadow-[0_5px_12px_rgba(0,0,0,0.55)]'
+      } ${isSpinning ? 'opacity-65 scale-95 blur-[1px] translate-y-1' : 'opacity-100 translate-y-0'}`}
     >
       <CardSvgArt symbol={symbol} isGold={isGold} />
       {isGold && symbol !== 'WILD' && (
-        <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/25 to-transparent pointer-events-none animate-pulse" />
+        <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/30 to-transparent pointer-events-none animate-pulse" />
       )}
     </div>
   );
@@ -399,25 +405,36 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
         </button>
       </div>
 
-      {/* Ornate JILI Slot Machine Cabinet */}
-      <div className="relative rounded-3xl bg-gradient-to-b from-[#0f382e] via-[#09241e] to-[#051411] border-4 border-[#c98b2e] shadow-[0_20px_50px_rgba(0,0,0,0.95),inset_0_0_25px_rgba(245,158,11,0.2)] overflow-hidden p-2.5 sm:p-4">
-        {/* Top Wooden/Bronze Multiplier Plaque */}
-        <div className="flex flex-col items-center mb-2.5">
+      {/* Ornate JILI SuperAce Cabinet (Matching Screenshot) */}
+      <div className="relative rounded-3xl bg-[#0b1024] border-2 border-[#7c4a1d] shadow-[0_24px_60px_rgba(0,0,0,0.95)] overflow-hidden">
+        {/* Mahogany Top Header */}
+        <div className="relative bg-gradient-to-b from-[#6a2e11] via-[#4a1d08] to-[#2e1004] border-b-2 border-[#c98b2e] pt-3 pb-2 px-3 text-center">
+          {/* Vertical JILI Side Tab */}
+          <div className="absolute left-0 top-3 bg-gradient-to-b from-amber-300 via-amber-500 to-amber-700 text-slate-950 font-black text-[10px] tracking-widest px-1.5 py-2 rounded-r-lg shadow-lg border border-yellow-200/70 [writing-mode:vertical-rl]">
+            JILI
+          </div>
+
+          <h2 className="text-2xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-white via-amber-100 to-amber-400 drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
+            SuperAce
+          </h2>
+
           {isFreeSpinMode && (
-            <div className="mb-1.5 px-3 py-0.5 rounded-full bg-gradient-to-r from-rose-600 to-amber-500 text-white text-[11px] font-black animate-pulse shadow">
+            <div className="mt-1 inline-block px-3 py-0.5 rounded-full bg-gradient-to-r from-rose-600 to-amber-500 text-white text-[11px] font-black animate-pulse shadow">
               🔥 Free Spins Left: {freeSpinsLeft}
             </div>
           )}
-          <div className="w-full bg-gradient-to-b from-[#4a250b] via-[#2b1405] to-[#1a0b02] border-2 border-[#d99b38] rounded-2xl py-1.5 px-4 flex items-center justify-around shadow-[inset_0_2px_6px_rgba(0,0,0,0.8)]">
+
+          {/* Golden Pill Multiplier Bar */}
+          <div className="mt-2 mx-auto max-w-[260px] bg-gradient-to-b from-[#fde047] via-[#eab308] to-[#a16207] border-2 border-[#fef08a] rounded-full py-1 px-3 flex items-center justify-around shadow-[0_4px_15px_rgba(0,0,0,0.65)]">
             {multBar.map((m) => {
               const active = activeMultiplier === m;
               return (
                 <span
                   key={m}
-                  className={`font-black font-serif text-lg sm:text-xl px-3 py-0.5 rounded-xl transition-all ${
+                  className={`font-black text-base sm:text-lg px-2.5 py-0.5 rounded-full transition-all ${
                     active
-                      ? 'bg-gradient-to-b from-yellow-200 via-amber-400 to-orange-500 text-slate-950 scale-115 shadow-[0_0_18px_rgba(251,191,36,0.95)]'
-                      : 'text-amber-500/60'
+                      ? 'bg-gradient-to-b from-orange-500 to-red-600 text-white scale-115 shadow-[0_0_12px_rgba(249,115,22,0.95)]'
+                      : 'text-amber-950/80'
                   }`}
                 >
                   ×{m}
@@ -425,120 +442,138 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
               );
             })}
           </div>
-          <span className="text-[10px] text-amber-200/85 mt-1 font-medium">
-            Golden Cards transform into WILD with Combo Multipliers!
-          </span>
+
+          {/* Info Marquee Strip */}
+          <div className="mt-2 bg-black/45 border border-amber-500/20 rounded-lg py-1 px-2 text-[11px] text-amber-100/90 font-semibold truncate">
+            {errorMsg ? (
+              <span className="text-rose-400 font-bold">{errorMsg}</span>
+            ) : bannerMsg ? (
+              <span className="text-yellow-300 font-black animate-pulse">{bannerMsg}</span>
+            ) : (
+              'Get a Golden Card and have a chance to win Combo Multipliers!'
+            )}
+          </div>
         </div>
 
-        {/* 5x4 Felt Reel Frame */}
-        <div className="grid grid-cols-5 gap-1.5 sm:gap-2 p-2 rounded-2xl bg-gradient-to-b from-[#071f1a] to-[#03100d] border-2 border-[#b47b2b]/80 shadow-[inset_0_4px_15px_rgba(0,0,0,0.85)]">
-          {grid.map((column, colIdx) => (
-            <div key={colIdx} className="flex flex-col gap-1.5 sm:gap-2">
-              {column.map((cell, rowIdx) => (
-                <PlayingCardTile
-                  key={cell.id || `${colIdx}-${rowIdx}`}
-                  cell={cell}
-                  isWinning={isCellWinning(colIdx, rowIdx)}
-                  isSpinning={isSpinning}
-                />
-              ))}
+        {/* Teal-Emerald Felt 5x4 Reel Grid */}
+        <div className="bg-gradient-to-b from-[#0d565c] via-[#094348] to-[#062d31] p-2 sm:p-2.5 border-y border-[#1b7a82]/40">
+          <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
+            {grid.map((column, colIdx) => (
+              <div key={colIdx} className="flex flex-col gap-1.5 sm:gap-2">
+                {column.map((cell, rowIdx) => (
+                  <PlayingCardTile
+                    key={cell.id || `${colIdx}-${rowIdx}`}
+                    cell={cell}
+                    isWinning={isCellWinning(colIdx, rowIdx)}
+                    isSpinning={isSpinning}
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
+
+          {/* WIN Readout Strip */}
+          <div className="mt-2.5 flex items-center justify-center gap-3 text-sm font-black">
+            <span className="text-amber-400 tracking-wider">WIN</span>
+            <span className="font-mono text-white text-base">{lastWin.toFixed(3)}</span>
+          </div>
+        </div>
+
+        {/* Curved Mahogany & Gold Bottom Control Deck */}
+        <div className="bg-gradient-to-b from-[#4a1d08] via-[#2b1004] to-[#140702] px-3 pt-3 pb-2.5 border-t-2 border-[#c98b2e] space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            {/* Left: Sound + Bet */}
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setSoundEnabled(!soundEnabled)}
+                className="w-9 h-9 rounded-full bg-[#3a1f10] border border-amber-500/40 flex items-center justify-center text-amber-200 cursor-pointer"
+                title="Sound"
+              >
+                {soundEnabled ? <Volume2 className="w-4 h-4 text-emerald-400" /> : <VolumeX className="w-4 h-4 text-slate-400" />}
+              </button>
+
+              <div className="flex items-center gap-1 bg-[#1e0d05] border border-amber-500/40 rounded-full px-2 py-1">
+                <button
+                  onClick={() => setBetIndex((i) => Math.max(0, i - 1))}
+                  disabled={isSpinning || betIndex === 0}
+                  className="w-6 h-6 rounded-full bg-amber-800/60 hover:bg-amber-700 text-amber-100 font-black text-xs disabled:opacity-40 cursor-pointer"
+                >
+                  -
+                </button>
+                <div className="px-1 text-center">
+                  <span className="text-[10px] text-amber-200/80 font-bold">Bet </span>
+                  <span className="text-xs font-black text-white font-mono">{betAmount}</span>
+                </div>
+                <button
+                  onClick={() => setBetIndex((i) => Math.min(BET_OPTIONS.length - 1, i + 1))}
+                  disabled={isSpinning || betIndex === BET_OPTIONS.length - 1}
+                  className="w-6 h-6 rounded-full bg-amber-800/60 hover:bg-amber-700 text-amber-100 font-black text-xs disabled:opacity-40 cursor-pointer"
+                >
+                  +
+                </button>
+              </div>
             </div>
-          ))}
-        </div>
 
-        {/* Win / Status Banner */}
-        <div className="h-8 flex items-center justify-center mt-2">
-          {errorMsg ? (
-            <span className="text-xs font-bold text-rose-400">{errorMsg}</span>
-          ) : bannerMsg ? (
-            <span className="text-sm font-black text-yellow-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] animate-bounce">
-              {bannerMsg}
+            {/* Center: Large 24K Gold Circular JILI SPIN Button */}
+            <button
+              onClick={() => handleSpin()}
+              disabled={isSpinning}
+              className={`w-16 h-16 -mt-6 rounded-full font-black shadow-[0_6px_22px_rgba(245,158,11,0.75),inset_0_2px_6px_rgba(255,255,255,0.9)] border-3 border-yellow-200 flex flex-col items-center justify-center transition transform active:scale-90 cursor-pointer ${
+                isSpinning
+                  ? 'bg-slate-700 text-slate-300 border-slate-500'
+                  : 'bg-gradient-to-b from-yellow-200 via-amber-400 to-orange-500 hover:brightness-110 text-amber-950'
+              }`}
+            >
+              <RotateCw className={`w-6 h-6 stroke-[2.8] ${isSpinning ? 'animate-spin' : ''}`} />
+              <span className="text-[9px] font-black leading-none mt-0.5">
+                {isFreeSpinMode ? 'FREE' : 'JILI'}
+              </span>
+            </button>
+
+            {/* Right: Auto & Turbo */}
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setAutoSpin(!autoSpin)}
+                title="Auto Spin"
+                className={`w-9 h-9 rounded-full border flex items-center justify-center transition cursor-pointer ${
+                  autoSpin
+                    ? 'bg-emerald-500/30 border-emerald-400 text-emerald-300'
+                    : 'bg-[#3a1f10] border-amber-500/40 text-amber-200'
+                }`}
+              >
+                <RotateCw className={`w-4 h-4 ${autoSpin ? 'animate-spin' : ''}`} />
+              </button>
+
+              <button
+                onClick={() => setTurboMode(!turboMode)}
+                title="Turbo Spin"
+                className={`w-9 h-9 rounded-full border flex items-center justify-center transition cursor-pointer ${
+                  turboMode
+                    ? 'bg-amber-500/35 border-amber-400 text-amber-300'
+                    : 'bg-[#3a1f10] border-amber-500/40 text-amber-200'
+                }`}
+              >
+                <Zap className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Bottom Status Bar (LV0 Balance + Wi-Fi) */}
+          <div className="flex items-center justify-between pt-1.5 border-t border-amber-500/20 text-[11px]">
+            <div
+              onClick={() => onOpenWallet && onOpenWallet({ tab: 'deposit' })}
+              className="flex items-center gap-2 cursor-pointer"
+            >
+              <span className="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-200 font-black text-[9px]">
+                LV1
+              </span>
+              <span className="text-amber-300 font-bold">Balance</span>
+              <span className="font-mono font-black text-white">{balance.toFixed(2)}</span>
+            </div>
+            <span className="text-[10px] text-amber-200/70">
+              {turboMode ? 'Turbo ON' : 'Press turbo spin'}
             </span>
-          ) : (
-            <span className="text-[11px] text-amber-200/60">Press Spin to start playing</span>
-          )}
-        </div>
-
-        {/* Balance & Win Strip */}
-        <div className="grid grid-cols-2 gap-2 mt-1 mb-3">
-          <div
-            onClick={() => onOpenWallet && onOpenWallet({ tab: 'deposit' })}
-            className="bg-[#120b05]/90 border border-[#b47b2b]/50 rounded-2xl px-3 py-2 flex flex-col cursor-pointer hover:border-amber-400 transition"
-          >
-            <span className="text-[10px] text-amber-200/70">Balance</span>
-            <span className="text-sm font-black font-mono text-emerald-400">{balance.toFixed(2)} BDT</span>
           </div>
-          <div className="bg-[#120b05]/90 border border-[#b47b2b]/50 rounded-2xl px-3 py-2 flex flex-col text-right">
-            <span className="text-[10px] text-amber-200/70">Total Win</span>
-            <span className="text-sm font-black font-mono text-amber-400">{lastWin.toFixed(2)} BDT</span>
-          </div>
-        </div>
-
-        {/* Bottom Mahogany & Gold Control Deck */}
-        <div className="flex items-center justify-between gap-2 bg-[#160b04]/90 border border-[#b47b2b]/40 rounded-2xl p-2">
-          {/* Bet Stepper */}
-          <div className="flex items-center gap-1.5 bg-[#0b0602] border border-amber-500/30 rounded-xl p-1">
-            <button
-              onClick={() => setBetIndex((i) => Math.max(0, i - 1))}
-              disabled={isSpinning || betIndex === 0}
-              className="w-7 h-7 rounded-lg bg-amber-900/50 hover:bg-amber-800 text-amber-200 font-black text-sm disabled:opacity-40 cursor-pointer"
-            >
-              -
-            </button>
-            <div className="px-1.5 text-center min-w-[50px]">
-              <span className="text-[9px] text-amber-200/60 block leading-none">Bet</span>
-              <span className="text-xs font-black text-amber-400 font-mono">{betAmount} BDT</span>
-            </div>
-            <button
-              onClick={() => setBetIndex((i) => Math.min(BET_OPTIONS.length - 1, i + 1))}
-              disabled={isSpinning || betIndex === BET_OPTIONS.length - 1}
-              className="w-7 h-7 rounded-lg bg-amber-900/50 hover:bg-amber-800 text-amber-200 font-black text-sm disabled:opacity-40 cursor-pointer"
-            >
-              +
-            </button>
-          </div>
-
-          {/* Turbo & Auto */}
-          <div className="flex items-center gap-1.5">
-            <button
-              onClick={() => setTurboMode(!turboMode)}
-              title="Turbo"
-              className={`p-2 rounded-xl border text-xs font-bold transition cursor-pointer ${
-                turboMode
-                  ? 'bg-amber-500/25 border-amber-400 text-amber-300'
-                  : 'bg-[#0b0602] border-amber-900/50 text-amber-200/60'
-              }`}
-            >
-              <Zap className="w-4 h-4" />
-            </button>
-
-            <button
-              onClick={() => setAutoSpin(!autoSpin)}
-              title="Auto Spin"
-              className={`px-2.5 py-2 rounded-xl border text-[11px] font-bold transition cursor-pointer flex items-center gap-1 ${
-                autoSpin
-                  ? 'bg-emerald-500/25 border-emerald-400 text-emerald-300'
-                  : 'bg-[#0b0602] border-amber-900/50 text-amber-200/60'
-              }`}
-            >
-              <RotateCw className={`w-3.5 h-3.5 ${autoSpin ? 'animate-spin' : ''}`} />
-              <span>Auto</span>
-            </button>
-          </div>
-
-          {/* 3D Golden Circular SPIN Button */}
-          <button
-            onClick={() => handleSpin()}
-            disabled={isSpinning}
-            className={`w-15 h-15 rounded-full font-black text-[11px] shadow-[0_6px_20px_rgba(245,158,11,0.6),inset_0_2px_4px_rgba(255,255,255,0.8)] border-2 border-yellow-200 flex flex-col items-center justify-center transition transform active:scale-90 cursor-pointer ${
-              isSpinning
-                ? 'bg-slate-700 text-slate-400 border-slate-600'
-                : 'bg-gradient-to-b from-yellow-300 via-amber-500 to-orange-600 hover:brightness-110 text-slate-950'
-            }`}
-          >
-            <RotateCw className={`w-5 h-5 stroke-[2.8] ${isSpinning ? 'animate-spin' : ''}`} />
-            <span className="leading-none mt-0.5">{isFreeSpinMode ? 'FREE' : 'SPIN'}</span>
-          </button>
         </div>
       </div>
     </div>

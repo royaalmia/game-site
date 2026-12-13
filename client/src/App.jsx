@@ -27,6 +27,7 @@ import { translations } from './utils/i18n';
 
 export default function App() {
   const [lang, setLang] = useState('en');
+  const [announcement, setAnnouncement] = useState('');
   const [gameStatuses, setGameStatuses] = useState({
     ludo: 'on',
     chess: 'on',
@@ -254,10 +255,19 @@ export default function App() {
       if (res?.gameStatuses) {
         setGameStatuses(res.gameStatuses);
       }
+      if (res?.announcement !== undefined) {
+        setAnnouncement(res.announcement);
+      }
     } catch (err) {
       // keep defaults
     }
   };
+
+  useEffect(() => {
+    const onFocus = () => fetchGameConfig();
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, []);
 
   useEffect(() => {
     const s = getSocket(currentUser?.id);
@@ -410,7 +420,7 @@ export default function App() {
   // 🎮 Main Public Gaming Portal (Zero Admin traces visible)
   // ========================================================
   return (
-    <div className="min-h-screen bg-[#040507] text-slate-100 flex flex-col font-sans selection:bg-blue-500 selection:text-white">
+    <div className="min-h-screen bg-[#0a0b0f] text-slate-100 flex flex-col font-sans selection:bg-[#f6c98e] selection:text-slate-950">
       {/* Top Clean Navbar (No Admin Button) */}
       <Navbar
         currentUser={currentUser}
@@ -505,6 +515,7 @@ export default function App() {
                 onlineUserIds={onlineUserIds}
                 tournaments={tournaments}
                 gameStatuses={gameStatuses}
+                announcement={announcement}
                 lang={lang}
                 onSelectGame={(gameId) => {
                   const status = gameStatuses?.[gameId] || 'on';

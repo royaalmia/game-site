@@ -5,6 +5,7 @@ const wallet = require('../wallet');
 const db = require('../db');
 
 router.get('/summary', authMiddleware, (req, res) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
   const user = db.findUserById(req.user.id);
   const transactions = db.getTransactions({ userId: req.user.id });
   const settings = db.getSettings();
