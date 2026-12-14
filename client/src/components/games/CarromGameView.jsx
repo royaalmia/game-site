@@ -259,10 +259,14 @@ export default function CarromGameView({ match, gameState, currentUser, socket, 
 
               {/* Carrom Men (Pucks) on Board */}
               {coins.filter(c => !c.pocketed).map(coin => (
-                <g key={coin.id}>
+                <g
+                  key={coin.id}
+                  style={{ transition: 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+                >
                   <circle
                     cx={coin.x}
                     cy={coin.y}
+                    style={{ transition: 'cx 320ms cubic-bezier(0.22, 1, 0.36, 1), cy 320ms cubic-bezier(0.22, 1, 0.36, 1)' }}
                     r={coin.radius}
                     fill={
                       coin.type === 'queen' ? '#dc2626' :

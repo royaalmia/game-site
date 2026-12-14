@@ -59,7 +59,7 @@ function LudoPinToken({ color, isClickable, isHopping, onClick }) {
       disabled={!isClickable}
       className={`absolute inset-0 flex items-center justify-center transition-all duration-150 select-none ${
         isHopping
-          ? '-translate-y-3 scale-135 z-40 drop-shadow-[0_12px_15px_rgba(0,0,0,0.6)]'
+          ? '-translate-y-3.5 scale-135 z-40 drop-shadow-[0_0_14px_rgba(250,204,21,0.95)]'
           : isClickable
           ? 'cursor-pointer scale-120 z-30 animate-bounce drop-shadow-[0_0_12px_rgba(251,191,36,1)]'
           : 'z-20 drop-shadow-[0_3px_5px_rgba(0,0,0,0.45)]'
@@ -249,6 +249,29 @@ export default function LudoGameView({ match, gameState, currentUser, socket, on
         return;
       }
 
+      // Detect any captured opponent token (stepCount went from >=0 back to -1)
+      let capturedTokenInfo = null;
+      if (prevState?.players && state?.players) {
+        for (const p of state.players) {
+          if (movedP && p.userId === movedP.userId) continue;
+          const oldP = prevState.players.find(x => x.userId === p.userId);
+          if (!oldP) continue;
+          for (const t of p.tokens) {
+            const oldT = oldP.tokens.find(x => x.id === t.id);
+            if (oldT && oldT.stepCount >= 0 && t.stepCount === -1) {
+              const oppCfg = PLAYER_CONFIGS.find(c => c.color === p.color) || PLAYER_CONFIGS[0];
+              const retreatPath = [];
+              for (let s = oldT.stepCount; s >= 0; s--) {
+                retreatPath.push((oppCfg.startPos + s) % 52);
+              }
+              capturedTokenInfo = { userId: p.userId, tokenId: t.id, retreatPath };
+              break;
+            }
+          }
+          if (capturedTokenInfo) break;
+        }
+      }
+
       // Step-by-step jump animation with wood tap on every cell
       path.forEach((pos, idx) => {
         setTimeout(() => {
@@ -268,11 +291,27 @@ export default function LudoGameView({ match, gameState, currentUser, socket, on
                 sound.playWin();
                 confetti({ particleCount: 80, spread: 70 });
               }
-              setAnimatingToken(null);
               setLocalState(state);
-            }, 100);
+              if (capturedTokenInfo && capturedTokenInfo.retreatPath.length > 0) {
+                capturedTokenInfo.retreatPath.forEach((rPos, rIdx) => {
+                  setTimeout(() => {
+                    setAnimatingToken({
+                      userId: capturedTokenInfo.userId,
+                      tokenId: capturedTokenInfo.tokenId,
+                      position: rPos,
+                      isHopping: true
+                    });
+                    if (rIdx === capturedTokenInfo.retreatPath.length - 1) {
+                      setTimeout(() => setAnimatingToken(null), 90);
+                    }
+                  }, rIdx * 55);
+                });
+              } else {
+                setAnimatingToken(null);
+              }
+            }, 110);
           }
-        }, idx * 130);
+        }, idx * 145);
       });
     };
 
