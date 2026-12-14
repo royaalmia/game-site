@@ -310,7 +310,10 @@ class Database {
   }
 
   findMatchByRoomCode(code) {
-    return this.data.matches.find(m => m.roomCode === code && m.status !== 'completed' && m.status !== 'cancelled');
+    const clean = String(code || '').trim().toUpperCase();
+    return this.data.matches.find(
+      m => String(m.roomCode || '').trim().toUpperCase() === clean && m.status !== 'completed' && m.status !== 'cancelled'
+    );
   }
 
   createMatch(match) {

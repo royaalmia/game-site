@@ -173,6 +173,7 @@ class SocketManager {
             return socket.emit('error', `Insufficient balance (${user.balance.toFixed(2)} BDT). Need ${stake} BDT.`);
           }
 
+          this.userSockets.set(userId, socket.id);
           this.matchQueue = this.matchQueue.filter(q => q.userId !== userId);
 
           const targetCount = (mode === '4player' || mode === '2v2') ? 4 : 2;
@@ -227,6 +228,7 @@ class SocketManager {
             return socket.emit('error', `Insufficient balance (${user.balance.toFixed(2)} BDT). Need ${stake} BDT.`);
           }
 
+          this.userSockets.set(userId, socket.id);
           const roomCode = Math.random().toString(36).substring(2, 8).toUpperCase();
           const roomId = uuidv4();
           const targetPlayers = (mode === '4player' || mode === '2v2') ? 4 : 2;
@@ -263,7 +265,9 @@ class SocketManager {
       // Join Room by Code
       socket.on('join_room_by_code', async ({ userId, roomCode }) => {
         try {
-          const match = db.findMatchByRoomCode(roomCode);
+          const cleanCode = String(roomCode || '').trim().toUpperCase();
+          this.userSockets.set(userId, socket.id);
+          const match = db.findMatchByRoomCode(cleanCode);
           if (!match) return socket.emit('error', 'Room not found or already ended.');
           if (match.status !== 'waiting') return socket.emit('error', 'Match is already in progress.');
 
@@ -530,7 +534,7 @@ class SocketManager {
 
     const socketsMap = new Map();
     for (const p of playerList) {
-      const sId = this.userSockets.get(p.userId);
+      const sId = this.userSockets.get(p.userId) || p.socketId;
       if (sId) {
         socketsMap.set(p.userId, sId);
         const sock = this.io.sockets.sockets.get(sId);
@@ -545,11 +549,20 @@ class SocketManager {
       timerInterval: null
     });
 
-    this.io.to(roomId).emit('match_started', {
+    const payload = {
       roomId,
       match,
       state: engine.getState()
-    });
+    };
+    this.io.to(roomId).emit('match_started', payload);
+    // Fallback direct emit to each player's socket in case room join raced
+    for (const [, sId] of socketsMap.entries()) {
+      const sock = this.io.sockets.sockets.get(sId);
+      if (sock && !sock.rooms.has(roomId)) {
+        sock.join(roomId);
+        sock.emit('match_started', payload);
+      }
+    }
 
     this.resetTurnTimer(roomId);
   }

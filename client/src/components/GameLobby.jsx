@@ -72,37 +72,43 @@ export default function GameLobby({
   useEffect(() => {
     if (!socket) return;
 
-    socket.on('queue_waiting', () => setInQueue(true));
-    socket.on('queue_left', () => setInQueue(false));
-    socket.on('room_created', ({ roomId, roomCode, match }) => {
+    const onQueueWaiting = () => setInQueue(true);
+    const onQueueLeft = () => setInQueue(false);
+    const onRoomCreated = ({ roomId, roomCode, match }) => {
       setCreatedRoom({ roomId, roomCode, match });
-    });
-    socket.on('room_joined', () => setError(''));
-    socket.on('player_joined', ({ match }) => {
-      if (createdRoom && createdRoom.match.id === match.id) {
-        setCreatedRoom(prev => ({ ...prev, match }));
-      }
-    });
-    socket.on('match_started', ({ match, state }) => {
+    };
+    const onRoomJoined = () => setError('');
+    const onPlayerJoined = ({ match }) => {
+      setCreatedRoom(prev => (prev && prev.match.id === match.id ? { ...prev, match } : prev));
+    };
+    const handleMatchStart = ({ match, state }) => {
       setInQueue(false);
       setCreatedRoom(null);
-      onMatchStarted(match, state);
-    });
-    socket.on('error', (err) => {
+      if (onMatchStarted) onMatchStarted(match, state);
+    };
+    const onError = (err) => {
       setError(typeof err === 'string' ? err : err.message);
       setInQueue(false);
-    });
+    };
+
+    socket.on('queue_waiting', onQueueWaiting);
+    socket.on('queue_left', onQueueLeft);
+    socket.on('room_created', onRoomCreated);
+    socket.on('room_joined', onRoomJoined);
+    socket.on('player_joined', onPlayerJoined);
+    socket.on('match_started', handleMatchStart);
+    socket.on('error', onError);
 
     return () => {
-      socket.off('queue_waiting');
-      socket.off('queue_left');
-      socket.off('room_created');
-      socket.off('room_joined');
-      socket.off('player_joined');
-      socket.off('match_started');
-      socket.off('error');
+      socket.off('queue_waiting', onQueueWaiting);
+      socket.off('queue_left', onQueueLeft);
+      socket.off('room_created', onRoomCreated);
+      socket.off('room_joined', onRoomJoined);
+      socket.off('player_joined', onPlayerJoined);
+      socket.off('match_started', handleMatchStart);
+      socket.off('error', onError);
     };
-  }, [socket, createdRoom, onMatchStarted]);
+  }, [socket, onMatchStarted]);
 
   const playersCount = (selectedGame === 'ludo' && selectedMode === '4player') ? 4 : 2;
   const totalPool = selectedStake * playersCount;
