@@ -39,6 +39,7 @@ export default function App() {
   const [dailyWheelOpen, setDailyWheelOpen] = useState(false);
   const [dailyWheelDismissed, setDailyWheelDismissed] = useState(false);
   const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
+  const [matchConnectedSplash, setMatchConnectedSplash] = useState(null);
 
   const requestExitGame = () => setExitConfirmOpen(true);
   const confirmExitGame = () => {
@@ -333,6 +334,10 @@ export default function App() {
   useEffect(() => {
     if (!socket) return;
 
+    const onGameStateSync = (data) => {
+      if (data?.state) setGameState(data.state);
+    };
+
     socket.on('online_users_update', ({ onlineCount, onlineUserIds }) => {
       setOnlineCount(onlineCount || 1);
       setOnlineUserIds(onlineUserIds || []);
@@ -353,7 +358,16 @@ export default function App() {
       setGameState(state);
       setView('game');
       setIncomingInvite(null);
+      setMatchConnectedSplash(match);
+      setTimeout(() => setMatchConnectedSplash(null), 2600);
     });
+
+    socket.on('ludo_dice_rolled', onGameStateSync);
+    socket.on('ludo_token_moved', onGameStateSync);
+    socket.on('chess_moved', onGameStateSync);
+    socket.on('carrom_struck', onGameStateSync);
+    socket.on('turn_timeout', onGameStateSync);
+    socket.on('game_over', onGameStateSync);
 
     socket.on('game_settled', () => {
       refreshUser();
@@ -364,6 +378,12 @@ export default function App() {
       socket.off('match_invite_received');
       socket.off('match_reconnected');
       socket.off('match_started');
+      socket.off('ludo_dice_rolled', onGameStateSync);
+      socket.off('ludo_token_moved', onGameStateSync);
+      socket.off('chess_moved', onGameStateSync);
+      socket.off('carrom_struck', onGameStateSync);
+      socket.off('turn_timeout', onGameStateSync);
+      socket.off('game_over', onGameStateSync);
       socket.off('game_settled');
     };
   }, [socket]);
@@ -382,6 +402,8 @@ export default function App() {
     setCurrentMatch(match);
     setGameState(state);
     setView('game');
+    setMatchConnectedSplash(match);
+    setTimeout(() => setMatchConnectedSplash(null), 2600);
   };
 
   const handleLeaveGame = () => {
@@ -829,6 +851,52 @@ export default function App() {
         }}
         onClaimed={refreshUser}
       />
+
+      {/* Match Connected VS Splash Overlay */}
+      {matchConnectedSplash && (
+        <div
+          onClick={() => setMatchConnectedSplash(null)}
+          className="fixed inset-0 z-[85] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md cursor-pointer"
+        >
+          <div className="w-full max-w-sm rounded-3xl bg-gradient-to-b from-[#131b2e] to-[#080c16] border-2 border-amber-400/70 p-6 text-center shadow-[0_0_50px_rgba(245,158,11,0.35)] space-y-4">
+            <span className="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-black uppercase tracking-wider">
+              Match Connected!
+            </span>
+            <div className="flex items-center justify-center gap-4">
+              {(() => {
+                const me = matchConnectedSplash.players?.find(p => p.userId === currentUser?.id) || matchConnectedSplash.players?.[0];
+                const opp = matchConnectedSplash.players?.find(p => p.userId !== currentUser?.id) || matchConnectedSplash.players?.[1];
+                return (
+                  <>
+                    <div className="flex flex-col items-center gap-1.5 flex-1">
+                      <img
+                        src={me?.avatar || `https://api.dicebear.com/7.x/bottts/svg?seed=${me?.username}`}
+                        alt={me?.username}
+                        className="w-14 h-14 rounded-2xl border-2 border-emerald-400 bg-slate-900"
+                      />
+                      <span className="text-xs font-black text-white truncate max-w-[100px]">{me?.username || 'You'}</span>
+                    </div>
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 font-black text-sm flex items-center justify-center shadow-lg shrink-0">
+                      VS
+                    </div>
+                    <div className="flex flex-col items-center gap-1.5 flex-1">
+                      <img
+                        src={opp?.avatar || `https://api.dicebear.com/7.x/bottts/svg?seed=${opp?.username}`}
+                        alt={opp?.username}
+                        className="w-14 h-14 rounded-2xl border-2 border-rose-400 bg-slate-900"
+                      />
+                      <span className="text-xs font-black text-amber-300 truncate max-w-[100px]">{opp?.username || 'Opponent'}</span>
+                    </div>
+                  </>
+                );
+              })()}
+            </div>
+            <p className="text-xs text-slate-300 font-semibold">
+              Connected to <strong className="text-amber-300">{matchConnectedSplash.players?.find(p => p.userId !== currentUser?.id)?.username || 'Opponent'}</strong> • {(matchConnectedSplash.gameType || '').toUpperCase()} ({matchConnectedSplash.stake} BDT)
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Global Game Exit Confirmation Modal (Top: No, Continue | Bottom: Yes) */}
       {exitConfirmOpen && (

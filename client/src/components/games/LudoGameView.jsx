@@ -187,16 +187,18 @@ export default function LudoGameView({ match, gameState, currentUser, socket, on
   useEffect(() => {
     if (!socket) return;
 
-    socket.on('ludo_dice_rolled', (data) => {
+    const onDiceRolled = (data) => {
       sound.playDiceRoll();
+      if (data?.state) setLocalState(data.state);
       setRollingAnim(true);
       setTimeout(() => setRollingAnim(false), 500);
-      if (data.validMoves && isMyTurn) {
+      const turnUid = data?.state?.currentTurnUserId;
+      if (data.validMoves && turnUid === currentUser?.id) {
         setValidMoves(data.validMoves);
       }
-    });
+    };
 
-    socket.on('ludo_token_moved', ({ res, state }) => {
+    const onTokenMoved = ({ res, state }) => {
       setValidMoves([]);
       const prevState = stateRef.current;
 
@@ -272,31 +274,36 @@ export default function LudoGameView({ match, gameState, currentUser, socket, on
           }
         }, idx * 130);
       });
-    });
+    };
 
-    socket.on('chat_received', (msg) => {
+    const onChat = (msg) => {
       setChatHistory(prev => [...prev, msg]);
       if (chatBottomRef.current) {
         chatBottomRef.current.scrollIntoView({ behavior: 'smooth' });
       }
-    });
+    };
 
-    socket.on('game_settled', () => {
+    const onSettled = () => {
       sound.playWin();
       confetti({
         particleCount: 120,
         spread: 80,
         origin: { y: 0.6 }
       });
-    });
+    };
+
+    socket.on('ludo_dice_rolled', onDiceRolled);
+    socket.on('ludo_token_moved', onTokenMoved);
+    socket.on('chat_received', onChat);
+    socket.on('game_settled', onSettled);
 
     return () => {
-      socket.off('ludo_dice_rolled');
-      socket.off('ludo_token_moved');
-      socket.off('chat_received');
-      socket.off('game_settled');
+      socket.off('ludo_dice_rolled', onDiceRolled);
+      socket.off('ludo_token_moved', onTokenMoved);
+      socket.off('chat_received', onChat);
+      socket.off('game_settled', onSettled);
     };
-  }, [socket, isMyTurn]);
+  }, [socket, currentUser?.id]);
 
   // Handle dice roll
   const handleRollDice = () => {

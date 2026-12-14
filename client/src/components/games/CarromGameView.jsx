@@ -4,55 +4,90 @@ import { sound } from '../../utils/sound';
 import { Trophy, Clock, ArrowLeft, Send, Sparkles, Target, Zap } from 'lucide-react';
 
 export default function CarromGameView({ match, gameState, currentUser, socket, onLeave }) {
+  const [localState, setLocalState] = useState(gameState);
   const [strikerX, setStrikerX] = useState(300);
   const [angle, setAngle] = useState(90);
   const [power, setPower] = useState(65);
+  const [strikeAnim, setStrikeAnim] = useState(false);
+  const [actionBanner, setActionBanner] = useState('');
   const [chatMessage, setChatMessage] = useState('');
   const [chatHistory, setChatHistory] = useState([]);
   const [timeLeft, setTimeLeft] = useState(25);
   const chatBottomRef = useRef(null);
 
-  const players = gameState?.players || match?.players || [];
-  const currentTurnUserId = gameState?.currentTurnUserId;
+  useEffect(() => {
+    if (gameState) setLocalState(gameState);
+  }, [gameState]);
+
+  const activeGame = localState || gameState;
+  const players = activeGame?.players || match?.players || [];
+  const currentTurnUserId = activeGame?.currentTurnUserId;
   const isMyTurn = currentTurnUserId === currentUser?.id;
   const myPlayer = players.find(p => p.userId === currentUser?.id);
-  const coins = gameState?.coins || [];
-  const winner = gameState?.winner;
+  const coins = activeGame?.coins || [];
+  const winner = activeGame?.winner;
 
   // Countdown timer
   useEffect(() => {
-    if (!gameState?.turnDeadline) return;
+    if (!activeGame?.turnDeadline) return;
     const interval = setInterval(() => {
-      const remaining = Math.max(0, Math.ceil((gameState.turnDeadline - Date.now()) / 1000));
+      const remaining = Math.max(0, Math.ceil((activeGame.turnDeadline - Date.now()) / 1000));
       setTimeLeft(remaining);
     }, 250);
     return () => clearInterval(interval);
-  }, [gameState?.turnDeadline]);
+  }, [activeGame?.turnDeadline]);
 
   // Socket events
   useEffect(() => {
     if (!socket) return;
 
-    socket.on('carrom_struck', (data) => {
+    const onStruck = (data) => {
       sound.playTokenMove();
-    });
+      if (data?.state) setLocalState(data.state);
+      setStrikeAnim(true);
+      setTimeout(() => setStrikeAnim(false), 550);
+      const pocketed = data?.res?.pocketedCount || 0;
+      const nextP = data?.state?.players?.find(p => p.userId === data?.state?.currentTurnUserId);
+      setActionBanner(
+        pocketed > 0
+          ? `💥 Strike! ${pocketed} coin pocketed • ${nextP?.username || 'Player'}'s turn`
+          : `💥 Strike complete • ${nextP?.username || 'Player'}'s turn`
+      );
+      setTimeout(() => setActionBanner(''), 2500);
+    };
 
-    socket.on('chat_received', (msg) => {
+    const onTimeout = (data) => {
+      if (data?.state) setLocalState(data.state);
+    };
+
+    const onGameOver = (data) => {
+      if (data?.state) setLocalState(data.state);
+    };
+
+    const onChat = (msg) => {
       setChatHistory(prev => [...prev, msg]);
       if (chatBottomRef.current) {
         chatBottomRef.current.scrollIntoView({ behavior: 'smooth' });
       }
-    });
+    };
 
-    socket.on('game_settled', () => {
+    const onSettled = () => {
       sound.playWin();
       confetti({ particleCount: 110, spread: 75 });
-    });
+    };
+
+    socket.on('carrom_struck', onStruck);
+    socket.on('turn_timeout', onTimeout);
+    socket.on('game_over', onGameOver);
+    socket.on('chat_received', onChat);
+    socket.on('game_settled', onSettled);
 
     return () => {
-      socket.off('carrom_struck');
-      socket.off('chat_received');
-      socket.off('game_settled');
+      socket.off('carrom_struck', onStruck);
+      socket.off('turn_timeout', onTimeout);
+      socket.off('game_over', onGameOver);
+      socket.off('chat_received', onChat);
+      socket.off('game_settled', onSettled);
     };
   }, [socket]);
 
@@ -270,8 +305,8 @@ export default function CarromGameView({ match, gameState, currentUser, socket, 
                 />
               )}
 
-              {/* Active Striker (Emerald Glowing Striker from reference) */}
-              <g>
+              {/* Active Striker (Emerald Glowing Striker with Shot Flash) */}
+              <g className={strikeAnim ? 'animate-ping' : ''}>
                 <circle
                   cx={strikerX}
                   cy={myPlayer?.side === 'white' ? 483 : 117}
@@ -308,6 +343,11 @@ export default function CarromGameView({ match, gameState, currentUser, socket, 
                 />
               </g>
             </svg>
+            {actionBanner && (
+              <div className="mt-2 px-3 py-1 rounded-full bg-slate-950/90 border border-amber-400/60 text-amber-300 text-[11px] font-black shadow-lg text-center">
+                {actionBanner}
+              </div>
+            )}
           </div>
         </div>
 

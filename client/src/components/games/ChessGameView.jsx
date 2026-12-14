@@ -9,55 +9,82 @@ const PIECE_SYMBOLS = {
 };
 
 export default function ChessGameView({ match, gameState, currentUser, socket, onLeave }) {
+  const [localState, setLocalState] = useState(gameState);
   const [selectedSquare, setSelectedSquare] = useState(null); // { r, c }
+  const [lastMove, setLastMove] = useState(null);
   const [chatMessage, setChatMessage] = useState('');
   const [chatHistory, setChatHistory] = useState([]);
   const [timeLeft, setTimeLeft] = useState(30);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const chatBottomRef = useRef(null);
 
-  const players = gameState?.players || match?.players || [];
-  const currentTurn = gameState?.currentTurn || 'white';
+  useEffect(() => {
+    if (gameState) setLocalState(gameState);
+  }, [gameState]);
+
+  const activeGame = localState || gameState;
+  const players = activeGame?.players || match?.players || [];
+  const currentTurn = activeGame?.currentTurn || 'white';
   const myPlayer = players.find(p => p.userId === currentUser?.id);
   const isMyTurn = myPlayer && myPlayer.color === currentTurn;
-  const board = gameState?.board || [];
-  const winner = gameState?.winner;
+  const board = activeGame?.board || [];
+  const winner = activeGame?.winner;
 
   // Countdown timer
   useEffect(() => {
-    if (!gameState?.turnDeadline) return;
+    if (!activeGame?.turnDeadline) return;
     const interval = setInterval(() => {
-      const remaining = Math.max(0, Math.ceil((gameState.turnDeadline - Date.now()) / 1000));
+      const remaining = Math.max(0, Math.ceil((activeGame.turnDeadline - Date.now()) / 1000));
       setTimeLeft(remaining);
     }, 250);
     return () => clearInterval(interval);
-  }, [gameState?.turnDeadline]);
+  }, [activeGame?.turnDeadline]);
 
   // Socket events
   useEffect(() => {
     if (!socket) return;
 
-    socket.on('chess_moved', (data) => {
+    const onChessMoved = (data) => {
       sound.playChessMove();
       setSelectedSquare(null);
-    });
+      if (data?.state) setLocalState(data.state);
+      if (data?.res?.from && data?.res?.to) {
+        setLastMove({ from: data.res.from, to: data.res.to });
+      }
+    };
 
-    socket.on('chat_received', (msg) => {
+    const onTimeout = (data) => {
+      if (data?.state) setLocalState(data.state);
+    };
+
+    const onGameOver = (data) => {
+      if (data?.state) setLocalState(data.state);
+    };
+
+    const onChat = (msg) => {
       setChatHistory(prev => [...prev, msg]);
       if (chatBottomRef.current) {
         chatBottomRef.current.scrollIntoView({ behavior: 'smooth' });
       }
-    });
+    };
 
-    socket.on('game_settled', () => {
+    const onSettled = () => {
       sound.playWin();
       confetti({ particleCount: 100, spread: 70 });
-    });
+    };
+
+    socket.on('chess_moved', onChessMoved);
+    socket.on('turn_timeout', onTimeout);
+    socket.on('game_over', onGameOver);
+    socket.on('chat_received', onChat);
+    socket.on('game_settled', onSettled);
 
     return () => {
-      socket.off('chess_moved');
-      socket.off('chat_received');
-      socket.off('game_settled');
+      socket.off('chess_moved', onChessMoved);
+      socket.off('turn_timeout', onTimeout);
+      socket.off('game_over', onGameOver);
+      socket.off('chat_received', onChat);
+      socket.off('game_settled', onSettled);
     };
   }, [socket]);
 

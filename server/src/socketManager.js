@@ -182,6 +182,11 @@ class SocketManager {
           );
 
           if (matches.length >= targetCount - 1) {
+            // Shuffle matching opponents so multiple online players connect randomly
+            for (let i = matches.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              [matches[i], matches[j]] = [matches[j], matches[i]];
+            }
             const matchedOpponents = matches.slice(0, targetCount - 1);
             const matchedIds = matchedOpponents.map(m => m.userId);
             this.matchQueue = this.matchQueue.filter(q => !matchedIds.includes(q.userId));
