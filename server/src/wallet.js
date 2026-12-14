@@ -180,12 +180,6 @@ class WalletService {
    * Lock player's stake into Escrow for a Match
    */
   async lockStake(userId, stake, matchId) {
-    const settings = db.getSettings();
-    const minWd = parseFloat(settings.minWithdraw ?? 50);
-    if (amount < minWd) {
-      throw new Error(`Minimum withdrawal amount is ${minWd} BDT.`);
-    }
-
     const user = db.findUserById(userId);
     if (!user) throw new Error('User not found.');
     if (user.balance < stake) {
