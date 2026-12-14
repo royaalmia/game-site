@@ -45,6 +45,9 @@ export default function App() {
   const confirmExitGame = () => {
     setExitConfirmOpen(false);
     if (view === 'game') {
+      if (socket && currentMatch?.id && currentUser?.id) {
+        socket.emit('forfeit_match', { roomId: currentMatch.id, userId: currentUser.id });
+      }
       handleLeaveGame();
     } else {
       setView('main');
@@ -359,6 +362,7 @@ export default function App() {
       setView('game');
       setIncomingInvite(null);
       setMatchConnectedSplash(match);
+      refreshUser();
       setTimeout(() => setMatchConnectedSplash(null), 2600);
     });
 

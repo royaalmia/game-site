@@ -58,6 +58,10 @@ class SocketManager {
         for (const [roomId, room] of this.rooms.entries()) {
           const isPlayer = room.match.players.some(p => p.userId === userId);
           if (isPlayer && room.match.status === 'in_progress') {
+            if (room.disconnectTimers?.has(userId)) {
+              clearTimeout(room.disconnectTimers.get(userId));
+              room.disconnectTimers.delete(userId);
+            }
             socket.join(roomId);
             room.sockets.set(userId, socket.id);
             socket.emit('match_reconnected', {
@@ -466,6 +470,10 @@ class SocketManager {
         }
       });
 
+      socket.on('forfeit_match', async ({ roomId, userId }) => {
+        await this.forfeitPlayer(roomId, userId, 'Opponent exited the match');
+      });
+
       socket.on('send_chat', ({ roomId, userId, text, emoji }) => {
         const user = db.findUserById(userId);
         if (!user) return;
@@ -486,13 +494,22 @@ class SocketManager {
 
           this.broadcastOnlineStatus();
 
-          // Notify room of disconnect with 45s countdown
+          // Notify room of disconnect and auto-forfeit after 20s if not reconnected
           for (const [roomId, room] of this.rooms.entries()) {
             if (room.match.status === 'in_progress' && room.match.players.some(p => p.userId === currentUserId)) {
+              if (!room.disconnectTimers) room.disconnectTimers = new Map();
+              if (room.disconnectTimers.has(currentUserId)) {
+                clearTimeout(room.disconnectTimers.get(currentUserId));
+              }
+              const timer = setTimeout(() => {
+                this.forfeitPlayer(roomId, currentUserId, 'Opponent disconnected (network timeout)');
+              }, 20000);
+              room.disconnectTimers.set(currentUserId, timer);
+
               this.io.to(roomId).emit('player_status_change', {
                 userId: currentUserId,
                 status: 'disconnected',
-                message: 'Player disconnected. Waiting 45 seconds to reconnect...'
+                message: 'Opponent disconnected! Auto-win in 20 seconds if they do not return...'
               });
             }
           }
@@ -551,7 +568,8 @@ class SocketManager {
       match,
       engine,
       sockets: socketsMap,
-      timerInterval: null
+      timerInterval: null,
+      disconnectTimers: new Map()
     });
 
     const payload = {
@@ -601,10 +619,41 @@ class SocketManager {
     }, 1000);
   }
 
+  async forfeitPlayer(roomId, loserUserId, reason = 'Opponent forfeited') {
+    const room = this.rooms.get(roomId);
+    if (!room || room.match.status !== 'in_progress') return;
+    if (room.engine && room.engine.winner) return;
+
+    const remainingPlayers = room.match.players.filter(p => p.userId !== loserUserId && !p.forfeited);
+    if (remainingPlayers.length === 0) return;
+
+    const loser = room.match.players.find(p => p.userId === loserUserId);
+    if (loser) loser.forfeited = true;
+
+    // For 1v1 (or when only 1 active player remains), declare the active opponent as winner immediately
+    const opp = remainingPlayers[0];
+    if (room.engine) {
+      room.engine.winner = {
+        userId: opp.userId,
+        username: opp.username,
+        reason
+      };
+    }
+    this.io.to(roomId).emit('game_over', {
+      winner: room.engine?.winner || { userId: opp.userId, username: opp.username, reason },
+      state: room.engine ? room.engine.getState() : null
+    });
+    await this.handleGameOver(roomId, opp.userId);
+  }
+
   async handleGameOver(roomId, winnerUserId) {
     const room = this.rooms.get(roomId);
     if (!room) return;
     if (room.timerInterval) clearInterval(room.timerInterval);
+    if (room.disconnectTimers) {
+      for (const t of room.disconnectTimers.values()) clearTimeout(t);
+      room.disconnectTimers.clear();
+    }
 
     try {
       const settledMatch = await wallet.settleMatchPayout(roomId, winnerUserId);
