@@ -107,11 +107,12 @@ export default function App() {
     return { isAdmin: false, tab: 'home', profileSection: 'menu' };
   };
 
-  // Dedicated Secret /admin Route Detection (domain/admin)
+  // Dedicated Secret /admin & /pay Route Detection
   const [isAdminRoute, setIsAdminRoute] = useState(() => {
     const p = window.location.pathname.toLowerCase();
     return p === '/admin' || p.startsWith('/admin/') || window.location.hash.toLowerCase() === '#admin';
   });
+  const isPayRoute = window.location.pathname.toLowerCase().replace(/\/+$/, '') === '/pay';
 
   // Mobile Bottom Navigation Tab: 'home' | 'games' | 'recharge' | 'withdraw' | 'friends' | 'profile'
   const [activeTab, setActiveTab] = useState(() => {
@@ -460,6 +461,29 @@ export default function App() {
       });
     }
   };
+
+  // ========================================================
+  // 💳 Dedicated /pay New-Tab Payment Gateway Page
+  // ========================================================
+  if (isPayRoute) {
+    const params = new URLSearchParams(window.location.search);
+    const payMethod = params.get('method') || 'bKash';
+    const payAmount = params.get('amount') || '500';
+    return (
+      <div className="min-h-screen bg-[#070b14] py-6 px-3 flex items-start justify-center">
+        <WalletModal
+          isOpen={true}
+          asPage={true}
+          user={currentUser}
+          initialTab="deposit"
+          initialStep="number"
+          initialMethod={payMethod}
+          defaultAmount={payAmount}
+          onBalanceUpdate={refreshUser}
+        />
+      </div>
+    );
+  }
 
   // ========================================================
   // 🔒 Dedicated Secret /admin System (domain/admin)

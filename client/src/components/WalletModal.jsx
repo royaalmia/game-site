@@ -65,6 +65,8 @@ export default function WalletModal({
   user,
   onBalanceUpdate,
   initialTab = 'deposit',
+  initialStep = 'select',
+  initialMethod = 'bKash',
   defaultAmount = ''
 }) {
   const mode = initialTab === 'withdraw' ? 'withdraw' : 'deposit';
@@ -78,8 +80,8 @@ export default function WalletModal({
   );
 
   // Deposit Form (4-step: 'select' | 'number' | 'checkout' | 'success')
-  const [depositStep, setDepositStep] = useState('select');
-  const [depositMethod, setDepositMethod] = useState('bKash');
+  const [depositStep, setDepositStep] = useState(initialStep);
+  const [depositMethod, setDepositMethod] = useState(initialMethod);
   const [depositAmount, setDepositAmount] = useState(defaultAmount ? String(defaultAmount) : '500');
   const [senderNumber, setSenderNumber] = useState(availableNumbers[0] || '');
   const [trxId, setTrxId] = useState('');
@@ -132,7 +134,8 @@ export default function WalletModal({
     if (isOpen || asPage) {
       if (defaultAmount) setDepositAmount(String(defaultAmount));
       setError('');
-      setDepositStep('select');
+      setDepositStep(initialStep);
+      setDepositMethod(initialMethod);
       setThankYouPopup(null);
       setWithdrawMethod(user?.withdrawMethod || 'bKash');
       setSenderNumber(prev => (availableNumbers.includes(prev) ? prev : availableNumbers[0] || ''));
@@ -168,7 +171,14 @@ export default function WalletModal({
       setError(`Minimum deposit amount is ${minDeposit} BDT.`);
       return;
     }
-    setDepositStep('number');
+    const payUrl = `${window.location.origin}/pay?method=${encodeURIComponent(depositMethod)}&amount=${encodeURIComponent(numericAmount)}`;
+    const openedTab = window.open(payUrl, '_blank');
+    if (openedTab) {
+      if (onClose) onClose();
+    } else {
+      // Fallback if browser blocked popup
+      setDepositStep('number');
+    }
   };
 
   const handleDepositSubmit = async (e) => {
@@ -681,12 +691,21 @@ export default function WalletModal({
               type="button"
               onClick={() => {
                 setDepositStep('select');
-                if (onClose) {
-                  onClose();
-                } else {
-                  window.history.pushState({}, '', '/');
-                  window.dispatchEvent(new PopStateEvent('popstate'));
+                if (window.opener && !window.opener.closed) {
+                  try {
+                    window.opener.location.href = '/';
+                  } catch {}
+                  window.close();
+                  return;
                 }
+                window.close();
+                setTimeout(() => {
+                  if (onClose) {
+                    onClose();
+                  } else {
+                    window.location.href = '/';
+                  }
+                }, 150);
               }}
               className="w-full py-3.5 rounded-xl bg-[#1d4ed8] hover:bg-[#1e40af] text-white font-black text-sm shadow-lg cursor-pointer"
             >
