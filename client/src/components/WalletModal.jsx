@@ -400,10 +400,9 @@ export default function WalletModal({
 
             <button
               type="submit"
-              className="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-sm rounded-2xl shadow-lg flex items-center justify-center gap-2 cursor-pointer"
+              className="w-fit mx-auto px-6 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs rounded-xl shadow-lg flex items-center justify-center cursor-pointer"
             >
               <span>Proceed to Checkout ({numericAmount.toFixed(0)} BDT)</span>
-              <ArrowRight className="w-4 h-4" />
             </button>
           </form>
         )}
