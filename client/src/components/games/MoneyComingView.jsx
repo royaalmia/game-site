@@ -12,6 +12,8 @@ export default function MoneyComingView({ currentUser, onLeave, onBalanceChange,
   const [bonusReel, setBonusReel] = useState('2x');
   const [betIndex, setBetIndex] = useState(2); // default 5
   const [isSpinning, setIsSpinning] = useState(false);
+  const [spinningReels, setSpinningReels] = useState([false, false, false, false]);
+  const [landedReel, setLandedReel] = useState(-1);
   const [wheelSpinning, setWheelSpinning] = useState(false);
   const [balance, setBalance] = useState(currentUser?.balance || 0);
   const [lastWin, setLastWin] = useState(0);
@@ -42,9 +44,20 @@ export default function MoneyComingView({ currentUser, onLeave, onBalanceChange,
     setBannerMsg('');
     setLastWin(0);
     setIsSpinning(true);
-    if (soundEnabled) sound.playClick();
+    const activeSpin = [true, true, true, true];
+    setSpinningReels([...activeSpin]);
+    if (soundEnabled) sound.playSlotSpin();
 
-    const spinDelay = turboMode ? 220 : 520;
+    const NUM_SYMS = ['10', '5', '1', '0', '00'];
+    const BONUS_SYMS = ['NONE', '2x', '5x', '10x', 'RESPIN', 'WHEEL'];
+    const cycleTimer = setInterval(() => {
+      setReels(prev => prev.map((v, idx) => (activeSpin[idx] ? NUM_SYMS[Math.floor(Math.random() * NUM_SYMS.length)] : v)));
+      if (activeSpin[3]) {
+        setBonusReel(BONUS_SYMS[Math.floor(Math.random() * BONUS_SYMS.length)]);
+      }
+    }, 75);
+
+    const spinDelay = turboMode ? 120 : 280;
     try {
       const [res] = await Promise.all([
         apiFetch('/api/casino/money-coming/spin', {
@@ -54,8 +67,27 @@ export default function MoneyComingView({ currentUser, onLeave, onBalanceChange,
         new Promise(r => setTimeout(r, spinDelay))
       ]);
 
-      setReels(res.reels || ['1', '5', '0']);
-      setBonusReel(res.bonusReel || 'NONE');
+      const finalReels = res.reels || ['1', '5', '0'];
+      const finalBonus = res.bonusReel || 'NONE';
+      const stepDelay = turboMode ? 70 : 160;
+
+      for (let i = 0; i < 3; i++) {
+        activeSpin[i] = false;
+        setSpinningReels([...activeSpin]);
+        setLandedReel(i);
+        setReels(prev => prev.map((val, idx) => (idx === i ? finalReels[i] : val)));
+        if (soundEnabled) sound.playClick();
+        await new Promise(r => setTimeout(r, stepDelay));
+      }
+      await new Promise(r => setTimeout(r, turboMode ? 60 : 130));
+      activeSpin[3] = false;
+      setSpinningReels([...activeSpin]);
+      setLandedReel(3);
+      setBonusReel(finalBonus);
+      if (soundEnabled) sound.playClick();
+      clearInterval(cycleTimer);
+      setTimeout(() => setLandedReel(-1), 160);
+
       setBalance(res.newBalance);
       setLastWin(res.totalWin || 0);
       if (onBalanceChange) onBalanceChange();
@@ -75,6 +107,9 @@ export default function MoneyComingView({ currentUser, onLeave, onBalanceChange,
         }
       }
     } catch (err) {
+      clearInterval(cycleTimer);
+      setSpinningReels([false, false, false, false]);
+      setLandedReel(-1);
       setErrorMsg(err.message || 'Spin failed.');
       setAutoSpin(false);
     } finally {
@@ -176,16 +211,16 @@ export default function MoneyComingView({ currentUser, onLeave, onBalanceChange,
             {reels.map((num, idx) => (
               <div
                 key={idx}
-                className={`h-24 rounded-xl bg-gradient-to-b from-[#064e3b] via-[#10b981] to-[#022c22] border-2 border-yellow-300 flex items-center justify-center font-black text-3xl text-yellow-200 shadow-[inset_0_10px_14px_rgba(0,0,0,0.45),inset_0_-10px_14px_rgba(0,0,0,0.45)] drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] transition-all ${
-                  isSpinning ? 'blur-[2px] opacity-60 scale-95' : 'opacity-100 scale-100'
+                className={`h-24 rounded-xl bg-gradient-to-b from-[#064e3b] via-[#10b981] to-[#022c22] border-2 border-yellow-300 flex items-center justify-center font-black text-3xl text-yellow-200 shadow-[inset_0_10px_14px_rgba(0,0,0,0.45),inset_0_-10px_14px_rgba(0,0,0,0.45)] drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] transition-all duration-150 ${
+                  spinningReels[idx] ? 'blur-[1.5px] opacity-80 scale-95' : landedReel === idx ? 'translate-y-1.5 scale-105' : 'opacity-100 scale-100'
                 }`}
               >
                 {num}
               </div>
             ))}
             <div
-              className={`h-24 rounded-xl bg-gradient-to-b from-yellow-100 via-amber-400 to-amber-700 border-2 border-yellow-100 flex items-center justify-center font-black text-sm text-slate-950 shadow-[inset_0_8px_12px_rgba(120,53,15,0.3)] transition-all ${
-                isSpinning ? 'blur-[2px] opacity-60 scale-95' : 'opacity-100 scale-100'
+              className={`h-24 rounded-xl bg-gradient-to-b from-yellow-100 via-amber-400 to-amber-700 border-2 border-yellow-100 flex items-center justify-center font-black text-sm text-slate-950 shadow-[inset_0_8px_12px_rgba(120,53,15,0.3)] transition-all duration-150 ${
+                spinningReels[3] ? 'blur-[1.5px] opacity-80 scale-95' : landedReel === 3 ? 'translate-y-1.5 scale-105' : 'opacity-100 scale-100'
               }`}
             >
               {bonusReel === 'NONE' ? '—' : bonusReel}

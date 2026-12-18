@@ -243,6 +243,8 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
   const [grid, setGrid] = useState(INITIAL_DEMO_GRID);
   const [betIndex, setBetIndex] = useState(1); // default 10 Tk
   const [isSpinning, setIsSpinning] = useState(false);
+  const [spinningCols, setSpinningCols] = useState([false, false, false, false, false]);
+  const [landedCol, setLandedCol] = useState(-1);
   const [winningCells, setWinningCells] = useState([]);
   const [activeMultiplier, setActiveMultiplier] = useState(1);
   const [lastWin, setLastWin] = useState(0);
@@ -287,7 +289,24 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
     setWinningCells([]);
     setActiveMultiplier(usingFreeSpin ? 2 : 1);
     setIsSpinning(true);
+    const activeSpinCols = [true, true, true, true, true];
+    setSpinningCols([...activeSpinCols]);
     sound.playSlotSpin();
+
+    const SPIN_SYMS = ['A', 'K', 'Q', 'J', 'SPADE', 'HEART', 'DIAMOND', 'CLUB'];
+    const cycleTimer = setInterval(() => {
+      setGrid(prev =>
+        prev.map((col, cIdx) =>
+          activeSpinCols[cIdx]
+            ? col.map((_, rIdx) => ({
+                id: `spin-${cIdx}-${rIdx}-${Math.random()}`,
+                symbol: SPIN_SYMS[Math.floor(Math.random() * SPIN_SYMS.length)],
+                isGold: Math.random() < 0.18
+              }))
+            : col
+        )
+      );
+    }, 75);
 
     if (usingFreeSpin) {
       setFreeSpinsLeft((prev) => Math.max(0, prev - 1));
@@ -304,8 +323,18 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
         })
       });
 
-      await sleep(turboMode ? 220 : 480);
-      setGrid(res.initialGrid);
+      await sleep(turboMode ? 120 : 260);
+      const stepDelay = turboMode ? 55 : 135;
+      for (let c = 0; c < 5; c++) {
+        activeSpinCols[c] = false;
+        setSpinningCols([...activeSpinCols]);
+        setLandedCol(c);
+        setGrid(prev => prev.map((col, idx) => (idx === c ? res.initialGrid[c] : col)));
+        sound.playClick();
+        await sleep(stepDelay);
+      }
+      clearInterval(cycleTimer);
+      setLandedCol(-1);
       setIsSpinning(false);
 
       if (res.cascades && res.cascades.length > 0) {
@@ -359,6 +388,9 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
         }, turboMode ? 450 : 900);
       }
     } catch (err) {
+      clearInterval(cycleTimer);
+      setSpinningCols([false, false, false, false, false]);
+      setLandedCol(-1);
       setIsSpinning(false);
       setAutoSpin(false);
       setErrorMsg(err.message || 'Failed to spin. Please try again.');
@@ -474,14 +506,16 @@ export default function SuperAceView({ currentUser, onLeave, onBalanceChange, on
             {grid.map((column, colIdx) => (
               <div
                 key={colIdx}
-                className="flex flex-col gap-1.5 sm:gap-2 bg-black/15 p-0.5 rounded-xl border border-emerald-400/10"
+                className={`flex flex-col gap-1.5 sm:gap-2 bg-black/15 p-0.5 rounded-xl border border-emerald-400/10 transition-transform duration-150 ${
+                  landedCol === colIdx ? 'translate-y-1 scale-[1.02]' : ''
+                }`}
               >
                 {column.map((cell, rowIdx) => (
                   <PlayingCardTile
                     key={cell.id || `${colIdx}-${rowIdx}`}
                     cell={cell}
                     isWinning={isCellWinning(colIdx, rowIdx)}
-                    isSpinning={isSpinning}
+                    isSpinning={spinningCols[colIdx]}
                   />
                 ))}
               </div>

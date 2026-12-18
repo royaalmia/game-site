@@ -92,6 +92,8 @@ export default function FortuneGemsView({ currentUser, onLeave, onBalanceChange,
   const [multSym, setMultSym] = useState('500x');
   const [betIndex, setBetIndex] = useState(1);
   const [isSpinning, setIsSpinning] = useState(false);
+  const [spinningCols, setSpinningCols] = useState([false, false, false, false]);
+  const [landedCol, setLandedCol] = useState(-1);
   const [balance, setBalance] = useState(currentUser?.balance || 0);
   const [lastWin, setLastWin] = useState(0);
   const [bannerMsg, setBannerMsg] = useState('');
@@ -120,9 +122,26 @@ export default function FortuneGemsView({ currentUser, onLeave, onBalanceChange,
     setBannerMsg('');
     setLastWin(0);
     setIsSpinning(true);
-    if (soundEnabled) sound.playClick();
+    const activeSpin = [true, true, true, true];
+    setSpinningCols([...activeSpin]);
+    if (soundEnabled) sound.playSlotSpin();
 
-    const spinDelay = turboMode ? 220 : 520;
+    const GEM_SYMS = ['RUBY', 'SAPPHIRE', 'EMERALD', 'A', 'K', 'Q', 'J'];
+    const MULT_SYMS = ['1x', '2x', '3x', '5x', '10x', '100x', '500x'];
+    const cycleTimer = setInterval(() => {
+      setGrid(prev =>
+        prev.map((col, idx) =>
+          activeSpin[idx]
+            ? [0, 1, 2].map(() => GEM_SYMS[Math.floor(Math.random() * GEM_SYMS.length)])
+            : col
+        )
+      );
+      if (activeSpin[3]) {
+        setMultSym(MULT_SYMS[Math.floor(Math.random() * MULT_SYMS.length)]);
+      }
+    }, 75);
+
+    const spinDelay = turboMode ? 120 : 280;
     try {
       const [res] = await Promise.all([
         apiFetch('/api/casino/fortune-gems/spin', {
@@ -132,8 +151,27 @@ export default function FortuneGemsView({ currentUser, onLeave, onBalanceChange,
         new Promise(r => setTimeout(r, spinDelay))
       ]);
 
-      setGrid(res.grid || INITIAL_GRID);
-      setMultSym(res.multSym || '2x');
+      const finalGrid = res.grid || INITIAL_GRID;
+      const finalMult = res.multSym || '2x';
+      const stepDelay = turboMode ? 70 : 160;
+
+      for (let c = 0; c < 3; c++) {
+        activeSpin[c] = false;
+        setSpinningCols([...activeSpin]);
+        setLandedCol(c);
+        setGrid(prev => prev.map((col, idx) => (idx === c ? finalGrid[c] : col)));
+        if (soundEnabled) sound.playClick();
+        await new Promise(r => setTimeout(r, stepDelay));
+      }
+      await new Promise(r => setTimeout(r, turboMode ? 60 : 130));
+      activeSpin[3] = false;
+      setSpinningCols([...activeSpin]);
+      setLandedCol(3);
+      setMultSym(finalMult);
+      if (soundEnabled) sound.playClick();
+      clearInterval(cycleTimer);
+      setTimeout(() => setLandedCol(-1), 160);
+
       setBalance(res.newBalance);
       setLastWin(res.totalWin || 0);
       if (onBalanceChange) onBalanceChange();
@@ -146,6 +184,9 @@ export default function FortuneGemsView({ currentUser, onLeave, onBalanceChange,
         }
       }
     } catch (err) {
+      clearInterval(cycleTimer);
+      setSpinningCols([false, false, false, false]);
+      setLandedCol(-1);
       setErrorMsg(err.message || 'Spin failed.');
       setAutoSpin(false);
     } finally {
@@ -200,14 +241,23 @@ export default function FortuneGemsView({ currentUser, onLeave, onBalanceChange,
         <div className="p-3 bg-[#2c1909]">
           <div className="grid grid-cols-4 gap-2 bg-[#160b03] p-2.5 rounded-2xl border-2 border-amber-500/70 shadow-inner">
             {grid.map((col, cIdx) => (
-              <div key={cIdx} className={`flex flex-col gap-2 transition-all ${isSpinning ? 'blur-[2px] opacity-60' : 'opacity-100'}`}>
+              <div
+                key={cIdx}
+                className={`flex flex-col gap-2 transition-all duration-150 ${
+                  spinningCols[cIdx] ? 'blur-[1.5px] opacity-80 scale-95' : landedCol === cIdx ? 'translate-y-1.5 scale-105' : 'opacity-100'
+                }`}
+              >
                 {col.map((sym, rIdx) => (
                   <GemTile key={`${cIdx}-${rIdx}`} sym={sym} />
                 ))}
               </div>
             ))}
             {/* 4th Multiplier Reel */}
-            <div className={`flex flex-col gap-2 transition-all ${isSpinning ? 'blur-[2px] opacity-60' : 'opacity-100'}`}>
+            <div
+              className={`flex flex-col gap-2 transition-all duration-150 ${
+                spinningCols[3] ? 'blur-[1.5px] opacity-80 scale-95' : landedCol === 3 ? 'translate-y-1.5 scale-105' : 'opacity-100'
+              }`}
+            >
               <GemTile sym="ExNudge" isMult={true} />
               <GemTile sym={multSym} isMult={true} />
               <GemTile sym="100x" isMult={true} />

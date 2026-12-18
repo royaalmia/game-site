@@ -105,6 +105,8 @@ export default function Crazy777View({ currentUser, onLeave, onBalanceChange, on
   const [bonusReel, setBonusReel] = useState('RESPIN');
   const [betIndex, setBetIndex] = useState(2);
   const [isSpinning, setIsSpinning] = useState(false);
+  const [spinningReels, setSpinningReels] = useState([false, false, false, false]);
+  const [landedReel, setLandedReel] = useState(-1);
   const [balance, setBalance] = useState(currentUser?.balance || 0);
   const [lastWin, setLastWin] = useState(0);
   const [bannerMsg, setBannerMsg] = useState('');
@@ -133,9 +135,20 @@ export default function Crazy777View({ currentUser, onLeave, onBalanceChange, on
     setBannerMsg('');
     setLastWin(0);
     setIsSpinning(true);
-    if (soundEnabled) sound.playClick();
+    const activeSpin = [true, true, true, true];
+    setSpinningReels([...activeSpin]);
+    if (soundEnabled) sound.playSlotSpin();
 
-    const spinDelay = turboMode ? 220 : 520;
+    const MAIN_SYMS = ['777_FIRE', '777_RED', '7_SINGLE', 'BAR_GREEN', 'BAR_BLUE'];
+    const BONUS_SYMS = ['NONE', '2x', '5x', '10x', '$+', '$$+', 'RESPIN'];
+    const cycleTimer = setInterval(() => {
+      setReels(prev => prev.map((s, idx) => (activeSpin[idx] ? MAIN_SYMS[Math.floor(Math.random() * MAIN_SYMS.length)] : s)));
+      if (activeSpin[3]) {
+        setBonusReel(BONUS_SYMS[Math.floor(Math.random() * BONUS_SYMS.length)]);
+      }
+    }, 75);
+
+    const spinDelay = turboMode ? 120 : 280;
     try {
       const [res] = await Promise.all([
         apiFetch('/api/casino/crazy777/spin', {
@@ -145,8 +158,28 @@ export default function Crazy777View({ currentUser, onLeave, onBalanceChange, on
         new Promise(r => setTimeout(r, spinDelay))
       ]);
 
-      setReels(res.reels || reels);
-      setBonusReel(res.bonusReel || 'NONE');
+      const finalReels = res.reels || reels;
+      const finalBonus = res.bonusReel || 'NONE';
+      const stepDelay = turboMode ? 70 : 165;
+
+      for (let i = 0; i < 3; i++) {
+        activeSpin[i] = false;
+        setSpinningReels([...activeSpin]);
+        setLandedReel(i);
+        setReels(prev => prev.map((val, idx) => (idx === i ? finalReels[i] : val)));
+        if (soundEnabled) sound.playClick();
+        await new Promise(r => setTimeout(r, stepDelay));
+      }
+      // Extra suspense before 4th multiplier reel locks
+      await new Promise(r => setTimeout(r, turboMode ? 60 : 140));
+      activeSpin[3] = false;
+      setSpinningReels([...activeSpin]);
+      setLandedReel(3);
+      setBonusReel(finalBonus);
+      if (soundEnabled) sound.playClick();
+      clearInterval(cycleTimer);
+      setTimeout(() => setLandedReel(-1), 160);
+
       setBalance(res.newBalance);
       setLastWin(res.totalWin || 0);
       if (onBalanceChange) onBalanceChange();
@@ -159,6 +192,9 @@ export default function Crazy777View({ currentUser, onLeave, onBalanceChange, on
         }
       }
     } catch (err) {
+      clearInterval(cycleTimer);
+      setSpinningReels([false, false, false, false]);
+      setLandedReel(-1);
       setErrorMsg(err.message || 'Spin failed.');
       setAutoSpin(false);
     } finally {
@@ -232,8 +268,8 @@ export default function Crazy777View({ currentUser, onLeave, onBalanceChange, on
               {reels.map((sym, idx) => (
                 <div
                   key={idx}
-                  className={`relative h-24 rounded-xl bg-gradient-to-b from-slate-300 via-white to-slate-300 border border-slate-400 flex items-center justify-center shadow-[inset_0_10px_14px_rgba(0,0,0,0.28),inset_0_-10px_14px_rgba(0,0,0,0.28)] transition-all ${
-                    isSpinning ? 'blur-[2px] opacity-60 scale-95' : 'opacity-100 scale-100'
+                  className={`relative h-24 rounded-xl bg-gradient-to-b from-slate-300 via-white to-slate-300 border border-slate-400 flex items-center justify-center shadow-[inset_0_10px_14px_rgba(0,0,0,0.28),inset_0_-10px_14px_rgba(0,0,0,0.28)] transition-all duration-150 ${
+                    spinningReels[idx] ? 'blur-[1.5px] opacity-80 scale-95' : landedReel === idx ? 'translate-y-1.5 scale-105' : 'opacity-100 scale-100'
                   }`}
                 >
                   <ReelSymbol type={sym} />
@@ -241,8 +277,8 @@ export default function Crazy777View({ currentUser, onLeave, onBalanceChange, on
               ))}
               {/* 4th Special Multiplier Reel */}
               <div
-                className={`relative h-24 rounded-xl bg-gradient-to-b from-amber-200 via-yellow-50 to-amber-300 border-2 border-amber-600 flex items-center justify-center shadow-[inset_0_10px_14px_rgba(120,53,15,0.25),inset_0_-10px_14px_rgba(120,53,15,0.25)] transition-all ${
-                  isSpinning ? 'blur-[2px] opacity-60 scale-95' : 'opacity-100 scale-100'
+                className={`relative h-24 rounded-xl bg-gradient-to-b from-amber-200 via-yellow-50 to-amber-300 border-2 border-amber-600 flex items-center justify-center shadow-[inset_0_10px_14px_rgba(120,53,15,0.25),inset_0_-10px_14px_rgba(120,53,15,0.25)] transition-all duration-150 ${
+                  spinningReels[3] ? 'blur-[1.5px] opacity-80 scale-95' : landedReel === 3 ? 'translate-y-1.5 scale-105' : 'opacity-100 scale-100'
                 }`}
               >
                 <ReelSymbol type={bonusReel} />
