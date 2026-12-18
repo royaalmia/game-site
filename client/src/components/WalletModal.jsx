@@ -61,6 +61,7 @@ function PaymentMethodLogo({ method, customUrl, size = 'md' }) {
 export default function WalletModal({
   isOpen = true,
   asPage = false,
+  standaloneGateway = false,
   onClose,
   user,
   onBalanceUpdate,
@@ -253,7 +254,7 @@ export default function WalletModal({
   const withdrawHistory = (summary?.recentTransactions || []).filter(tx => tx.type === 'withdraw');
 
   const content = (
-    <div className={`${asPage ? 'max-w-md mx-auto pb-28 px-4' : 'bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full overflow-hidden shadow-2xl flex flex-col max-h-[92vh]'} relative`}>
+    <div className={`${asPage ? `w-full max-w-md mx-auto ${standaloneGateway ? '' : 'pb-28 px-4'}` : 'bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full overflow-hidden shadow-2xl flex flex-col max-h-[92vh]'} relative`}>
       {/* Thank You Popup Overlay */}
       {thankYouPopup && (
         <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-5">
@@ -297,7 +298,8 @@ export default function WalletModal({
         </div>
       )}
 
-      {/* Top Bar */}
+      {/* Top Bar (Hidden in standalone /pay tab) */}
+      {!standaloneGateway && (
       <div className={`${asPage ? 'mb-3 flex items-center justify-between' : 'p-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/60'}`}>
         {asPage ? (
           <>
@@ -330,6 +332,7 @@ export default function WalletModal({
           </>
         )}
       </div>
+      )}
 
       {/* Body */}
       <div className={`${asPage ? '' : 'p-4 sm:p-5 overflow-y-auto flex-1'} text-xs space-y-4`}>

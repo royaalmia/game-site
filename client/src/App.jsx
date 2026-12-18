@@ -470,10 +470,11 @@ export default function App() {
     const payMethod = params.get('method') || 'bKash';
     const payAmount = params.get('amount') || '500';
     return (
-      <div className="min-h-screen bg-[#070b14] py-6 px-3 flex items-start justify-center">
+      <div className="min-h-screen bg-[#eef3f9] px-3 py-6 flex items-center justify-center">
         <WalletModal
           isOpen={true}
           asPage={true}
+          standaloneGateway={true}
           user={currentUser}
           initialTab="deposit"
           initialStep="number"
