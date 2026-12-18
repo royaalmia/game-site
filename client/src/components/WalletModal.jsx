@@ -77,12 +77,24 @@ export default function WalletModal({
     new Set([user?.phone, user?.altPhone].map(n => (n || '').trim()).filter(Boolean))
   );
 
-  // Deposit Form (2-step: 'select' | 'checkout')
+  // Deposit Form (4-step: 'select' | 'number' | 'checkout' | 'success')
   const [depositStep, setDepositStep] = useState('select');
   const [depositMethod, setDepositMethod] = useState('bKash');
   const [depositAmount, setDepositAmount] = useState(defaultAmount ? String(defaultAmount) : '500');
   const [senderNumber, setSenderNumber] = useState(availableNumbers[0] || '');
   const [trxId, setTrxId] = useState('');
+  const [lastTrxId, setLastTrxId] = useState('');
+  const [copiedAmount, setCopiedAmount] = useState(false);
+  const [countdownSec, setCountdownSec] = useState(899); // 14m 59s
+
+  useEffect(() => {
+    if (depositStep !== 'checkout') return;
+    setCountdownSec(899);
+    const t = setInterval(() => {
+      setCountdownSec(s => (s > 0 ? s - 1 : 0));
+    }, 1000);
+    return () => clearInterval(t);
+  }, [depositStep]);
 
   // Withdraw Form
   const [withdrawMethod, setWithdrawMethod] = useState(user?.withdrawMethod || 'bKash');
@@ -101,8 +113,8 @@ export default function WalletModal({
   };
 
   const PROVIDER_STYLE = {
-    bKash: { bg: 'bg-[#e2136e]', label: 'BKASH Deposit' },
-    Nagad: { bg: 'bg-[#f7941d]', label: 'NAGAD Deposit' },
+    bKash: { bg: 'bg-[#d81b60]', label: 'BKASH Deposit' },
+    Nagad: { bg: 'bg-gradient-to-r from-[#e52d27] to-[#f7941d]', label: 'NAGAD Deposit' },
     Rocket: { bg: 'bg-[#8c3494]', label: 'ROCKET Deposit' }
   };
 
@@ -156,7 +168,7 @@ export default function WalletModal({
       setError(`Minimum deposit amount is ${minDeposit} BDT.`);
       return;
     }
-    setDepositStep('checkout');
+    setDepositStep('number');
   };
 
   const handleDepositSubmit = async (e) => {
@@ -166,6 +178,7 @@ export default function WalletModal({
       setError('Transaction ID (TrxID) is required!');
       return;
     }
+    const cleanTrx = trxId.trim().toUpperCase();
     setLoading(true);
     try {
       await apiFetch('/api/wallet/deposit', {
@@ -174,15 +187,15 @@ export default function WalletModal({
           method: depositMethod,
           senderNumber: senderNumber.trim() || 'Not provided',
           amount: numericAmount,
-          transactionId: trxId.trim().toUpperCase()
+          transactionId: cleanTrx
         })
       });
 
       setLastSubmittedAmount(numericAmount);
-      setThankYouPopup('deposit');
+      setLastTrxId(cleanTrx);
       setSenderNumber(availableNumbers[0] || '');
       setTrxId('');
-      setDepositStep('select');
+      setDepositStep('success');
       sound.playWin();
       confetti({ particleCount: 60, spread: 55 });
       fetchWalletSummary();
@@ -385,176 +398,301 @@ export default function WalletModal({
           </form>
         )}
 
-        {/* ==================== RECHARGE STEP 2: PAYMENT CHECKOUT (MATCHING SCREENSHOT) ==================== */}
-        {mode === 'deposit' && depositStep === 'checkout' && (
-          <form onSubmit={handleDepositSubmit} className="bg-white text-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-200">
-            {/* Green Amount Header */}
-            <div className="bg-[#0d7a5f] text-white p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="text-2xl font-black font-mono tracking-tight">
-                    BDT {numericAmount.toFixed(2)}
-                  </div>
-                  <div className="text-[11px] text-emerald-100 mt-0.5">
-                    Do not send more or less than this exact amount
-                  </div>
+        {/* ==================== RECHARGE STEP 2A: SENDER NUMBER (SCREENSHOT #1) ==================== */}
+        {mode === 'deposit' && depositStep === 'number' && (
+          <div className="bg-white text-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-200">
+            {/* Merchant Header */}
+            <div className="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setDepositStep('select')}
+                  className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-700 cursor-pointer"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+                <div className="w-8 h-8 rounded-lg bg-[#1d4ed8] text-white font-black text-xs flex items-center justify-center">
+                  B
                 </div>
-                <span className="text-[10px] font-black tracking-wider uppercase bg-white/15 px-2.5 py-1 rounded-lg">
-                  PAY SERVICE
-                </span>
+                <div>
+                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider leading-none">
+                    PAYING TO
+                  </div>
+                  <div className="text-xs font-black text-slate-900 mt-0.5">BD999.LIVE</div>
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider leading-none">
+                  TOTAL DUE
+                </div>
+                <div className="text-sm font-black text-slate-900 font-mono mt-0.5">
+                  {numericAmount.toLocaleString()} BDT
+                </div>
               </div>
             </div>
 
-            <div className="p-4 space-y-4">
-              {/* Exact Amount Warning */}
-              <div className="bg-rose-50 border border-rose-200 rounded-xl p-3 text-center text-[11px] text-rose-600 font-semibold leading-relaxed">
-                If you change the amount (BDT {numericAmount.toFixed(2)}), your deposit will not be credited.
+            {/* Method Row */}
+            <div className="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <PaymentMethodLogo method={depositMethod} customUrl={activeDepositLogo} size="sm" />
+                <span className="text-xs font-black text-slate-900">{depositMethod}</span>
               </div>
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-black uppercase">
+                INSTANT
+              </span>
+            </div>
 
-              {/* Wallet Provider Banner */}
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1.5">Wallet Provider</label>
-                <div className={`${(PROVIDER_STYLE[depositMethod]?.bg) || 'bg-slate-800'} text-white rounded-xl p-3 flex items-center gap-3 shadow-md`}>
-                  <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center p-1 shrink-0">
-                    <PaymentMethodLogo method={depositMethod} customUrl={activeDepositLogo} size="sm" />
+            {/* Branded Colored Sender Number Banner */}
+            <div className={`${PROVIDER_STYLE[depositMethod]?.bg || 'bg-[#d81b60]'} px-5 py-7 text-center space-y-4`}>
+              <p className="text-white text-xs sm:text-sm font-bold">
+                Enter the {depositMethod} number you will pay from.
+              </p>
+
+              {availableNumbers.length === 0 ? (
+                <div className="bg-white rounded-xl p-3 text-xs text-rose-600 font-bold">
+                  No phone number found. Please add your number in My Profile.
+                </div>
+              ) : availableNumbers.length === 1 ? (
+                <div className="bg-white rounded-xl py-3 px-4 text-slate-900 font-mono font-black text-base tracking-wider shadow-md flex items-center justify-center gap-2">
+                  <span>{availableNumbers[0]}</span>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-2">
+                  {availableNumbers.map((num, idx) => (
+                    <button
+                      key={num}
+                      type="button"
+                      onClick={() => setSenderNumber(num)}
+                      className={`py-2.5 px-3 rounded-xl font-mono text-xs font-black transition cursor-pointer ${
+                        senderNumber === num
+                          ? 'bg-white text-slate-950 ring-2 ring-yellow-300 shadow-lg'
+                          : 'bg-white/20 text-white hover:bg-white/30'
+                      }`}
+                    >
+                      <span className="block text-[9px] uppercase opacity-75">
+                        {idx === 0 ? 'Primary' : 'Alternative'}
+                      </span>
+                      {num}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Bottom Cancel / Submit */}
+            <div className="p-4 grid grid-cols-2 gap-3 bg-white">
+              <button
+                type="button"
+                onClick={() => setDepositStep('select')}
+                className="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-xs cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={availableNumbers.length === 0}
+                onClick={() => {
+                  if (!senderNumber && availableNumbers[0]) setSenderNumber(availableNumbers[0]);
+                  setDepositStep('checkout');
+                }}
+                className="py-3 rounded-xl bg-[#1d4ed8] hover:bg-[#1e40af] disabled:opacity-50 text-white font-black text-xs shadow-md cursor-pointer"
+              >
+                Submit
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ==================== RECHARGE STEP 2B: SEND MONEY + TRXID (SCREENSHOT #2) ==================== */}
+        {mode === 'deposit' && depositStep === 'checkout' && (
+          <form onSubmit={handleDepositSubmit} className="bg-white text-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-200">
+            {/* Merchant Header */}
+            <div className="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setDepositStep('number')}
+                  className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-700 cursor-pointer"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+                <div className="w-8 h-8 rounded-lg bg-[#1d4ed8] text-white font-black text-xs flex items-center justify-center">
+                  B
+                </div>
+                <div>
+                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider leading-none">
+                    PAYING TO
                   </div>
-                  <span className="text-sm font-black tracking-wide">
-                    {PROVIDER_STYLE[depositMethod]?.label || `${depositMethod.toUpperCase()} Deposit`}
-                  </span>
+                  <div className="text-xs font-black text-slate-900 mt-0.5">BD999.LIVE</div>
                 </div>
               </div>
+              <div className="text-right">
+                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider leading-none">
+                  TOTAL DUE
+                </div>
+                <div className="text-sm font-black text-slate-900 font-mono mt-0.5">
+                  {numericAmount.toLocaleString()} BDT
+                </div>
+              </div>
+            </div>
 
-              {/* Wallet No + Copy */}
-              <div>
-                <label className="text-xs font-bold text-slate-800 block">
-                  Wallet No <span className="text-rose-500">*</span>
-                </label>
-                <span className="text-[11px] text-slate-500 block mb-1.5">
-                  Send Money only to this {depositMethod} number
-                </span>
-                <div className="flex items-center justify-between bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2.5">
-                  <span className="font-mono font-black text-base text-slate-900 tracking-wide">
-                    {activeDepositNumber}
-                  </span>
+            {/* Method Row */}
+            <div className="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <PaymentMethodLogo method={depositMethod} customUrl={activeDepositLogo} size="sm" />
+                <span className="text-xs font-black text-slate-900">{depositMethod}</span>
+              </div>
+              <span className="text-[10px] font-mono font-bold text-slate-500">
+                From: {senderNumber || availableNumbers[0]}
+              </span>
+            </div>
+
+            <div className="p-4 space-y-3">
+              {/* Instruction Box */}
+              <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200/70 text-xs text-slate-800 leading-relaxed">
+                Open your <strong>{depositMethod}</strong> app, choose{' '}
+                <strong className="text-blue-600">Send Money</strong>, then send exactly{' '}
+                <strong className="text-blue-600">{numericAmount.toLocaleString()} BDT</strong>.
+              </div>
+
+              {/* Number + Exact Amount Copy Card */}
+              <div className="border border-slate-200 rounded-2xl divide-y divide-slate-100">
+                <div className="p-3 flex items-center justify-between">
+                  <div>
+                    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                      <span className="text-blue-600">SEND MONEY</span> TO THIS NUMBER
+                    </div>
+                    <div className="text-base font-mono font-black text-slate-900 mt-0.5">
+                      {activeDepositNumber}
+                    </div>
+                  </div>
                   <button
                     type="button"
                     onClick={() => copyToClipboard(activeDepositNumber)}
-                    className="p-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center gap-1 text-[11px] font-bold cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-blue-600 text-xs font-bold cursor-pointer"
                   >
-                    {copiedNumber ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                    <span>{copiedNumber ? 'Copied' : 'Copy'}</span>
+                    {copiedNumber ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
+
+                <div className="p-3 flex items-center justify-between">
+                  <div>
+                    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                      SEND EXACTLY
+                    </div>
+                    <div className="text-base font-mono font-black text-blue-600 mt-0.5">
+                      {numericAmount.toLocaleString()} BDT
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(String(numericAmount));
+                      setCopiedAmount(true);
+                      setTimeout(() => setCopiedAmount(false), 1800);
+                    }}
+                    className="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-blue-600 text-xs font-bold cursor-pointer"
+                  >
+                    {copiedAmount ? 'Copied' : 'Copy'}
                   </button>
                 </div>
               </div>
 
-              {/* Sender Mobile Number (Locked to Registered / Profile Numbers) */}
-              <div>
-                <label className="text-xs font-bold text-slate-800 block mb-1">
-                  Your Sender Number
-                </label>
-                {availableNumbers.length === 0 ? (
-                  <div className="w-full bg-rose-50 border border-rose-300 rounded-xl px-3.5 py-2.5 text-xs text-rose-700 font-bold">
-                    No phone number found. Please add your number in My Profile.
-                  </div>
-                ) : availableNumbers.length === 1 ? (
-                  <div className="w-full bg-slate-100 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 font-mono font-bold flex items-center justify-between">
-                    <span>{availableNumbers[0]}</span>
-                    <span className="text-[10px] font-sans font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
-                      Default
-                    </span>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 gap-2">
-                    {availableNumbers.map((num, idx) => (
-                      <button
-                        key={num}
-                        type="button"
-                        onClick={() => setSenderNumber(num)}
-                        className={`px-3 py-2.5 rounded-xl border-2 text-left transition cursor-pointer ${
-                          senderNumber === num
-                            ? 'border-emerald-600 bg-emerald-50 text-emerald-950'
-                            : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
-                        }`}
-                      >
-                        <span className="text-[10px] font-bold uppercase text-slate-500 block">
-                          {idx === 0 ? 'Primary' : 'Alternative'}
-                        </span>
-                        <span className="text-xs font-mono font-black">{num}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
+              {/* Waiting Countdown Row */}
+              <div className="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+                <span className="flex items-center gap-2 font-bold text-blue-600">
+                  <span className="w-2.5 h-2.5 rounded-full bg-blue-600 animate-pulse" />
+                  Waiting for your payment...
+                </span>
+                <span className="font-mono font-bold text-slate-600">
+                  {Math.floor(countdownSec / 60)}m {String(countdownSec % 60).padStart(2, '0')}s left
+                </span>
               </div>
 
-              {/* TrxID Required Box */}
+              {/* Extra TrxID Input Box */}
               <div>
-                <label className="text-xs font-bold text-slate-800 block mb-1">
-                  Enter Transaction ID (TrxID) <span className="text-rose-600 font-black">(Required)</span>
+                <label className="text-xs font-bold text-slate-700 block mb-1">
+                  Enter Transaction ID (TrxID) <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="TrxID is required!"
+                  placeholder="e.g. BKA9X23KLP"
                   value={trxId}
                   onChange={(e) => setTrxId(e.target.value)}
-                  className="w-full bg-white border-2 border-rose-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 font-mono uppercase focus:outline-none focus:border-rose-600 placeholder:text-slate-400"
+                  className="w-full bg-slate-50 border border-slate-300 focus:border-blue-600 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 font-mono uppercase outline-none"
                 />
               </div>
 
-              {/* 4-Icon Send Money Visual Guide */}
-              <div className="border border-slate-200 rounded-2xl p-3 bg-slate-50 space-y-2">
-                <div className="grid grid-cols-4 gap-2 text-center">
-                  <div className="border-2 border-rose-500 rounded-xl p-2 bg-white shadow-sm">
-                    <div className="w-8 h-8 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-1">
-                      <Send className="w-4 h-4" />
-                    </div>
-                    <span className="text-[10px] font-black text-rose-600 block leading-tight">Send Money</span>
-                  </div>
-                  <div className="p-2 opacity-50">
-                    <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-1">
-                      <Smartphone className="w-4 h-4" />
-                    </div>
-                    <span className="text-[10px] font-semibold text-slate-600 block leading-tight">Recharge</span>
-                  </div>
-                  <div className="p-2 opacity-50">
-                    <div className="w-8 h-8 rounded-full bg-cyan-100 text-cyan-700 flex items-center justify-center mx-auto mb-1">
-                      <Banknote className="w-4 h-4" />
-                    </div>
-                    <span className="text-[10px] font-semibold text-slate-600 block leading-tight">Cash Out</span>
-                  </div>
-                  <div className="p-2 opacity-50">
-                    <div className="w-8 h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto mb-1">
-                      <ShoppingBag className="w-4 h-4" />
-                    </div>
-                    <span className="text-[10px] font-semibold text-slate-600 block leading-tight">Payment</span>
-                  </div>
-                </div>
-                <div className="text-center text-xs font-black text-rose-600 uppercase tracking-wide">
-                  Send Money Only
-                </div>
-              </div>
-
-              {/* Warning Notice */}
-              <div className="text-[11px] text-slate-600 space-y-1 leading-relaxed">
-                <div className="font-black text-slate-900">Notice:</div>
-                <p className="text-rose-600 font-bold">
-                  Please enter the Transaction ID accurately, otherwise verification will fail.
-                </p>
-                <p>
-                  Make sure you send money from your personal {depositMethod} wallet to the {depositMethod} number above.
-                </p>
-              </div>
-
-              {/* Confirm Payment Button */}
+              {/* Blue Submit Button */}
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3.5 bg-[#1a56db] hover:bg-[#1e40af] text-white font-black text-sm rounded-xl shadow-lg transition cursor-pointer disabled:opacity-50"
+                className="w-full py-3.5 bg-[#1d4ed8] hover:bg-[#1e40af] text-white font-black text-sm rounded-xl shadow-lg transition cursor-pointer disabled:opacity-50"
               >
-                {loading ? 'Verifying...' : 'Confirm Payment'}
+                {loading ? 'Submitting...' : 'Submit'}
               </button>
             </div>
           </form>
+        )}
+
+        {/* ==================== RECHARGE STEP 3: SUCCESS RECEIPT (SCREENSHOT #3) ==================== */}
+        {mode === 'deposit' && depositStep === 'success' && (
+          <div className="bg-white text-slate-900 rounded-3xl p-6 shadow-2xl border border-slate-200 text-center space-y-5">
+            <div className="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center mx-auto text-emerald-600">
+              <Check className="w-8 h-8 stroke-[2.8]" />
+            </div>
+
+            <div>
+              <h3 className="text-xl font-black text-slate-900">Payment Submitted</h3>
+              <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                Your deposit request has been received and is waiting for Admin verification.
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-slate-500">Merchant</span>
+                <span className="font-black text-slate-900">BD999.LIVE</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-slate-500">Method</span>
+                <span className="font-black text-slate-900">{depositMethod}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-slate-500">Reference</span>
+                <span className="font-mono font-black text-slate-900">{lastTrxId}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-slate-500">Amount Paid</span>
+                <span className="font-mono font-black text-blue-600">
+                  {lastSubmittedAmount.toLocaleString()} BDT
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-slate-500">Status</span>
+                <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-black text-[11px]">
+                  Processing
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setDepositStep('select');
+                if (onClose) {
+                  onClose();
+                } else {
+                  window.history.pushState({}, '', '/');
+                  window.dispatchEvent(new PopStateEvent('popstate'));
+                }
+              }}
+              className="w-full py-3.5 rounded-xl bg-[#1d4ed8] hover:bg-[#1e40af] text-white font-black text-sm shadow-lg cursor-pointer"
+            >
+              Go Home
+            </button>
+          </div>
         )}
 
         {/* ==================== 2. WITHDRAW VIEW (ONLY WITHDRAW + WITHDRAW HISTORY) ==================== */}
